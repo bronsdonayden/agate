@@ -17,11 +17,11 @@ import { argmax } from '../../src/argmax.js';
 const picker = document.getElementById('scan') as HTMLInputElement;
 const status = document.getElementById('status')!;
 
-// ONNX Runtime still loads a small wasm file even on WebGPU
-ort.env.wasm.wasmPaths = '/node_modules/onnxruntime-web/dist/';
+// ONNX Runtime still loads a small wasm file even on WebGPU so grab it from a CDN
+ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 
 // load the model and borrow its GPU so the model and our steps share one device
-const session = await ort.InferenceSession.create('/models/spleen_ct/model.onnx', {
+const session = await ort.InferenceSession.create('../../models/spleen_ct/model.onnx', {
   executionProviders: ['webgpu'],
   preferredOutputLocation: 'gpu-buffer',
 });

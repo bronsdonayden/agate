@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "esbuild examples/niivue/main.ts --bundle --format=esm --sourcemap --outdir=examples/niivue --servedir=. --serve=8000",
+    "build": "esbuild examples/niivue/main.ts --bundle --format=esm --outdir=examples/niivue",
     "check": "tsc --noEmit"
   },
   "dependencies": {
