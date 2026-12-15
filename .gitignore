@@ -2,4 +2,4 @@
 # installed packages and the model weights stay out of git
 
 node_modules/
-models/*/model.onnx
+
