@@ -20,7 +20,7 @@ export interface Volume {
 // the same thing in normal memory before upload and after readback
 export interface HostVolume {
   header: Header;
-  data: Float32Array;
+  data: Float32Array<ArrayBuffer>;
 }
 
 export function voxelCount(header: Header): number {
