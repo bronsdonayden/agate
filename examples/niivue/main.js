@@ -74113,6 +74113,7 @@ function argmax(device2, volume) {
 // examples/niivue/main.ts
 var picker = document.getElementById("scan");
 var status = document.getElementById("status");
+var download = document.getElementById("download");
 K.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 var session = await Pc.create("../../models/spleen_ct/model.onnx", {
   executionProviders: ["webgpu"],
@@ -74139,6 +74140,8 @@ picker.onchange = async () => {
   const seconds = (performance.now() - started) / 1e3;
   status.textContent = `done in ${seconds.toFixed(1)} s`;
   const maskFile = new File([toNifti(mask)], "mask.nii");
+  download.href = URL.createObjectURL(maskFile);
+  download.hidden = false;
   await viewer.loadVolumes([
     { url: file, name: file.name },
     { url: maskFile, name: maskFile.name, colormap: "red", opacity: 0.5 }

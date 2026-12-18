@@ -1,0 +1,4 @@
+monai
+nibabel
+onnxruntime
+torch==2.8.0

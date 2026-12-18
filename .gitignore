@@ -1,5 +1,8 @@
 # .gitignore
-# installed packages and the model weights stay out of git
+# installed packages and test masks stay out of git
 
 node_modules/
-
+.venv/
+*mask.nii
+data/
+test/page.js

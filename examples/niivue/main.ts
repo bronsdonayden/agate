@@ -16,6 +16,7 @@ import { argmax } from '../../src/argmax.js';
 
 const picker = document.getElementById('scan') as HTMLInputElement;
 const status = document.getElementById('status')!;
+const download = document.getElementById('download') as HTMLAnchorElement;
 
 // ONNX Runtime still loads a small wasm file even on WebGPU so grab it from a CDN
 ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
@@ -51,6 +52,9 @@ picker.onchange = async () => {
   status.textContent = `done in ${seconds.toFixed(1)} s`;
 
   const maskFile = new File([toNifti(mask)], 'mask.nii');
+  // lets you save the mask to check it with compare.py
+  download.href = URL.createObjectURL(maskFile);
+  download.hidden = false;
   await viewer.loadVolumes([
     { url: file, name: file.name },
     { url: maskFile, name: maskFile.name, colormap: 'red', opacity: 0.5 },
