@@ -17,7 +17,18 @@ As of right now this is a super early version. You can hand agate a contract.jso
 }
 ```
 
-Then `const volume = await runContract(device, session, contract, scan)` runs every step on the GPU. `model` is relative to the contract file, and a step agate doesn't know throws an error with its name. You can also call the functions yourself in the same order like `examples/niivue/main.ts` does.
+Then one call segments a scan:
+
+```ts
+import { segment, toNifti } from './src/index.js';
+
+const mask = await segment('/models/spleen_ct/contract.json', file);
+const maskFile = new File([toNifti(mask)], 'mask.nii');
+```
+
+`file` is a `.nii` or `.nii.gz` as a File or an ArrayBuffer. The contract and model load on the first call and get reused after. `model` is relative to the contract file, and a step agate doesn't know throws an error with its name.
+
+For more control, `runContract(device, session, contract, scan)` runs a contract with your own ONNX Runtime session, and every step is exported so you can call them yourself like `examples/niivue/main.ts` does.
 
 ## Testing against MONAI
 

@@ -1,8 +1,8 @@
 // toNifti.ts
-// Writes a volume as a plain NIfTI file so NiiVue can show it
+// Writes a volume as a plain NIfTI file so NiiVue or Python can open it
 // const file = new File([toNifti(mask)], 'mask.nii')
 
-import type { HostVolume } from '../../src/volume.js';
+import type { HostVolume } from './volume.js';
 
 export function toNifti(volume: HostVolume): ArrayBuffer {
   const { shape, channels, affine } = volume.header;

@@ -5,7 +5,7 @@ import * as ort from 'onnxruntime-web/webgpu';
 import NiiVue from '@niivue/niivue';
 import { readback, upload } from '../../src/gpu.js';
 import { loadNifti } from '../../src/nifti.js';
-import { toNifti } from './toNifti.js';
+import { toNifti } from '../../src/toNifti.js';
 import { orient } from '../../src/orient.js';
 import { spacing } from '../../src/spacing.js';
 import { scaleIntensity } from '../../src/scaleIntensity.js';
