@@ -5,4 +5,4 @@ node_modules/
 .venv/
 *mask.nii
 data/
-test/page.js
+test/bundle.js

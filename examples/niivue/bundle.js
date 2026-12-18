@@ -73621,7 +73621,7 @@ async function loadNifti(file) {
   return { header: { shape, channels: 1, affine }, data };
 }
 
-// examples/niivue/toNifti.ts
+// src/toNifti.ts
 function toNifti(volume) {
   const { shape, channels, affine } = volume.header;
   const file = new ArrayBuffer(352 + volume.data.byteLength);

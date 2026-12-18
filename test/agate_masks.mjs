@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 // work from the repo root no matter where this was started
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-await build({ entryPoints: ['test/page.ts'], bundle: true, format: 'esm', outdir: 'test' });
+await build({ entryPoints: ['test/page.ts'], bundle: true, format: 'esm', outfile: 'test/bundle.js' });
 // start empty so masks from an older run can never pass the check
 await rm('data/agate', { recursive: true, force: true });
 await mkdir('data/agate');
