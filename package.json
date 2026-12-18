@@ -4,8 +4,8 @@
   "description": "WebGPU steps for running medical segmentation models in the browser",
   "type": "module",
   "scripts": {
-    "start": "esbuild examples/niivue/main.ts --bundle --format=esm --sourcemap --outfile=examples/niivue/bundle.js --servedir=. --serve=8000",
-    "build": "esbuild examples/niivue/main.ts --bundle --format=esm --outfile=examples/niivue/bundle.js",
+    "start": "esbuild examples/niivue/main.ts examples/byhand/main.ts --bundle --format=esm --sourcemap --outdir=examples --entry-names=[dir]/bundle --servedir=. --serve=8000",
+    "build": "esbuild examples/niivue/main.ts examples/byhand/main.ts --bundle --format=esm --outdir=examples --entry-names=[dir]/bundle",
     "check": "tsc --noEmit"
   },
   "dependencies": {

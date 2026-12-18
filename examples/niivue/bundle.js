@@ -3903,4140 +3903,6 @@ var require_nifti = __commonJS({
   }
 });
 
-// node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs
-var nn = Object.defineProperty;
-var Oc = Object.getOwnPropertyDescriptor;
-var Mc = Object.getOwnPropertyNames;
-var Cc = Object.prototype.hasOwnProperty;
-var on = ((a2) => typeof __require < "u" ? __require : typeof Proxy < "u" ? new Proxy(a2, { get: (r4, s3) => (typeof __require < "u" ? __require : r4)[s3] }) : a2)(function(a2) {
-  if (typeof __require < "u") return __require.apply(this, arguments);
-  throw Error('Dynamic require of "' + a2 + '" is not supported');
-});
-var G = (a2, r4, s3) => () => {
-  if (s3) throw s3[0];
-  try {
-    return a2 && (r4 = a2(a2 = 0)), r4;
-  } catch (f3) {
-    throw s3 = [f3], f3;
-  }
-};
-var Mt = (a2, r4) => {
-  for (var s3 in r4) nn(a2, s3, { get: r4[s3], enumerable: true });
-};
-var Dc = (a2, r4, s3, f3) => {
-  if (r4 && typeof r4 == "object" || typeof r4 == "function") for (let i3 of Mc(r4)) !Cc.call(a2, i3) && i3 !== s3 && nn(a2, i3, { get: () => r4[i3], enumerable: !(f3 = Oc(r4, i3)) || f3.enumerable });
-  return a2;
-};
-var Kt = (a2) => Dc(nn({}, "__esModule", { value: true }), a2);
-var Ct;
-var qe;
-var Wa;
-var st;
-var Fa;
-var Ga;
-var $a;
-var Qt = G(() => {
-  "use strict";
-  Ct = /* @__PURE__ */ new Map(), qe = [], Wa = /* @__PURE__ */ new WeakMap(), st = (a2, r4, s3) => {
-    if (r4 && typeof r4.init == "function" && typeof r4.createInferenceSessionHandler == "function") {
-      let f3 = Ct.get(a2);
-      if (f3 === void 0) Ct.set(a2, { backend: r4, priority: s3 });
-      else {
-        if (f3.priority > s3) return;
-        if (f3.priority === s3 && f3.backend !== r4) throw new Error(`cannot register backend "${a2}" using priority ${s3}`);
-      }
-      if (s3 >= 0) {
-        let i3 = qe.indexOf(a2);
-        i3 !== -1 && qe.splice(i3, 1);
-        for (let p3 = 0; p3 < qe.length; p3++) if (Ct.get(qe[p3]).priority <= s3) {
-          qe.splice(p3, 0, a2);
-          return;
-        }
-        qe.push(a2);
-      }
-      return;
-    }
-    throw new TypeError("not a valid backend");
-  }, Fa = async (a2) => {
-    let r4 = Ct.get(a2);
-    if (!r4) return "backend not found.";
-    if (r4.initialized) return r4.backend;
-    if (r4.aborted) return r4.error;
-    {
-      let s3 = !!r4.initPromise;
-      try {
-        if (!s3) {
-          let f3 = r4.backend, i3 = Wa.get(f3);
-          r4.initPromise = i3 ? i3.then(async () => f3.init(a2), async () => f3.init(a2)) : f3.init(a2), Wa.set(f3, r4.initPromise);
-        }
-        return await r4.initPromise, r4.initialized = true, r4.backend;
-      } catch (f3) {
-        return s3 || (r4.error = `${f3}`, r4.aborted = true), r4.error;
-      } finally {
-        delete r4.initPromise;
-      }
-    }
-  }, Ga = async (a2) => {
-    let r4 = a2.executionProviders || [], s3 = r4.map((b3) => typeof b3 == "string" ? b3 : b3.name), f3 = s3.length === 0 ? qe : s3, i3, p3 = [], g3 = /* @__PURE__ */ new Set();
-    for (let b3 of f3) {
-      let v3 = await Fa(b3);
-      typeof v3 == "string" ? p3.push({ name: b3, err: v3 }) : (i3 || (i3 = v3), i3 === v3 && g3.add(b3));
-    }
-    if (!i3) throw new Error(`no available backend found. ERR: ${p3.map((b3) => `[${b3.name}] ${b3.err}`).join(", ")}`);
-    for (let { name: b3, err: v3 } of p3) s3.includes(b3) && console.warn(`removing requested execution provider "${b3}" from session options because it is not available: ${v3}`);
-    let d3 = r4.filter((b3) => g3.has(typeof b3 == "string" ? b3 : b3.name));
-    return [i3, new Proxy(a2, { get: (b3, v3) => v3 === "executionProviders" ? d3 : Reflect.get(b3, v3) })];
-  }, $a = async () => {
-    let a2 = [];
-    for (let s3 of qe) {
-      if (typeof Ct.get(s3).backend.createLoraAdapterHandler != "function") continue;
-      let f3 = await Fa(s3);
-      if (typeof f3 != "string") return f3;
-      a2.push({ name: s3, err: f3 });
-    }
-    let r4 = a2.length === 0 ? "" : ` ERR: ${a2.map((s3) => `[${s3.name}] ${s3.err}`).join(", ")}`;
-    throw new Error(`no available backend supports LoRA adapters.${r4}`);
-  };
-});
-var za = G(() => {
-  "use strict";
-  Qt();
-});
-var Va;
-var ja = G(() => {
-  "use strict";
-  Va = "1.31.1";
-});
-var Ha;
-var oe;
-var an = G(() => {
-  "use strict";
-  ja();
-  Ha = "warning", oe = { wasm: {}, webgl: {}, webgpu: {}, versions: { common: Va }, set logLevel(a2) {
-    if (a2 !== void 0) {
-      if (typeof a2 != "string" || ["verbose", "info", "warning", "error", "fatal"].indexOf(a2) === -1) throw new Error(`Unsupported logging level: ${a2}`);
-      Ha = a2;
-    }
-  }, get logLevel() {
-    return Ha;
-  } };
-  Object.defineProperty(oe, "logLevel", { enumerable: true });
-});
-var K;
-var qa = G(() => {
-  "use strict";
-  an();
-  K = oe;
-});
-var Ya;
-var Ja;
-var xe;
-var Le;
-var Ye;
-var Je;
-var er = G(() => {
-  "use strict";
-  an();
-  Ya = (a2, r4) => {
-    (typeof oe.trace > "u" ? !oe.wasm.trace : !oe.trace) || console.timeStamp(`${a2}::ORT::${r4}`);
-  }, Ja = (a2, r4) => {
-    let s3 = new Error().stack?.split(/\r\n|\r|\n/g) || [], f3 = false;
-    for (let i3 = 0; i3 < s3.length; i3++) {
-      if (f3 && !s3[i3].includes("TRACE_FUNC")) {
-        let p3 = `FUNC_${a2}::${s3[i3].trim().split(" ")[1]}`;
-        r4 && (p3 += `::${r4}`), Ya("CPU", p3);
-        return;
-      }
-      s3[i3].includes("TRACE_FUNC") && (f3 = true);
-    }
-  }, xe = (a2) => {
-    (typeof oe.trace > "u" ? !oe.wasm.trace : !oe.trace) || Ja("BEGIN", a2);
-  }, Le = (a2) => {
-    (typeof oe.trace > "u" ? !oe.wasm.trace : !oe.trace) || Ja("END", a2);
-  }, Ye = (a2) => {
-    (typeof oe.trace > "u" ? !oe.wasm.trace : !oe.trace) || console.time(`ORT::${a2}`);
-  }, Je = (a2) => {
-    (typeof oe.trace > "u" ? !oe.wasm.trace : !oe.trace) || console.timeEnd(`ORT::${a2}`);
-  };
-});
-var wt;
-var sn = G(() => {
-  "use strict";
-  Qt();
-  er();
-  wt = class a2 {
-    constructor(r4, s3) {
-      this.backend = r4, this.handler = s3;
-    }
-    static async create(r4) {
-      if (xe(), typeof r4 != "string" && !(r4 instanceof Uint8Array)) throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
-      let s3 = await $a(), f3 = await s3.createLoraAdapterHandler(r4);
-      return Le(), new a2(s3, f3);
-    }
-    async release() {
-      return this.handler.dispose();
-    }
-  };
-});
-var Xa;
-var Za;
-var Ka = G(() => {
-  "use strict";
-  Xa = (a2, r4) => {
-    let s3 = typeof document < "u" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
-    s3.width = a2.dims[3], s3.height = a2.dims[2];
-    let f3 = s3.getContext("2d");
-    if (f3 != null) {
-      let i3, p3;
-      r4?.tensorLayout !== void 0 && r4.tensorLayout === "NHWC" ? (i3 = a2.dims[2], p3 = a2.dims[3]) : (i3 = a2.dims[3], p3 = a2.dims[2]);
-      let g3 = r4?.format !== void 0 ? r4.format : "RGB", d3 = r4?.norm, b3, v3;
-      d3 === void 0 || d3.mean === void 0 ? b3 = [255, 255, 255, 255] : typeof d3.mean == "number" ? b3 = [d3.mean, d3.mean, d3.mean, d3.mean] : (b3 = [d3.mean[0], d3.mean[1], d3.mean[2], 0], d3.mean[3] !== void 0 && (b3[3] = d3.mean[3])), d3 === void 0 || d3.bias === void 0 ? v3 = [0, 0, 0, 0] : typeof d3.bias == "number" ? v3 = [d3.bias, d3.bias, d3.bias, d3.bias] : (v3 = [d3.bias[0], d3.bias[1], d3.bias[2], 0], d3.bias[3] !== void 0 && (v3[3] = d3.bias[3]));
-      let T3 = p3 * i3, S3 = 0, E3 = T3, x3 = T3 * 2, L4 = -1;
-      g3 === "RGBA" ? (S3 = 0, E3 = T3, x3 = T3 * 2, L4 = T3 * 3) : g3 === "RGB" ? (S3 = 0, E3 = T3, x3 = T3 * 2) : g3 === "RBG" && (S3 = 0, x3 = T3, E3 = T3 * 2);
-      for (let D3 = 0; D3 < p3; D3++) for (let H6 = 0; H6 < i3; H6++) {
-        let B5 = (a2.data[S3++] - v3[0]) * b3[0], O3 = (a2.data[E3++] - v3[1]) * b3[1], Y7 = (a2.data[x3++] - v3[2]) * b3[2], R4 = L4 === -1 ? 255 : (a2.data[L4++] - v3[3]) * b3[3];
-        f3.fillStyle = "rgba(" + B5 + "," + O3 + "," + Y7 + "," + R4 + ")", f3.fillRect(H6, D3, 1, 1);
-      }
-      if ("toDataURL" in s3) return s3.toDataURL();
-      throw new Error("toDataURL is not supported");
-    } else throw new Error("Can not access image data");
-  }, Za = (a2, r4) => {
-    let s3 = typeof document < "u" ? document.createElement("canvas").getContext("2d") : new OffscreenCanvas(1, 1).getContext("2d"), f3;
-    if (s3 != null) {
-      let i3, p3, g3;
-      r4?.tensorLayout !== void 0 && r4.tensorLayout === "NHWC" ? (i3 = a2.dims[2], p3 = a2.dims[1], g3 = a2.dims[3]) : (i3 = a2.dims[3], p3 = a2.dims[2], g3 = a2.dims[1]);
-      let d3 = r4 !== void 0 && r4.format !== void 0 ? r4.format : "RGB", b3 = r4?.norm, v3, T3;
-      b3 === void 0 || b3.mean === void 0 ? v3 = [255, 255, 255, 255] : typeof b3.mean == "number" ? v3 = [b3.mean, b3.mean, b3.mean, b3.mean] : (v3 = [b3.mean[0], b3.mean[1], b3.mean[2], 255], b3.mean[3] !== void 0 && (v3[3] = b3.mean[3])), b3 === void 0 || b3.bias === void 0 ? T3 = [0, 0, 0, 0] : typeof b3.bias == "number" ? T3 = [b3.bias, b3.bias, b3.bias, b3.bias] : (T3 = [b3.bias[0], b3.bias[1], b3.bias[2], 0], b3.bias[3] !== void 0 && (T3[3] = b3.bias[3]));
-      let S3 = p3 * i3;
-      if (r4 !== void 0 && (r4.format !== void 0 && g3 === 4 && r4.format !== "RGBA" || g3 === 3 && r4.format !== "RGB" && r4.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
-      let E3 = 4, x3 = 0, L4 = 1, D3 = 2, H6 = 3, B5 = 0, O3 = S3, Y7 = S3 * 2, R4 = -1;
-      d3 === "RGBA" ? (B5 = 0, O3 = S3, Y7 = S3 * 2, R4 = S3 * 3) : d3 === "RGB" ? (B5 = 0, O3 = S3, Y7 = S3 * 2) : d3 === "RBG" && (B5 = 0, Y7 = S3, O3 = S3 * 2), f3 = s3.createImageData(i3, p3);
-      for (let V6 = 0; V6 < p3 * i3; x3 += E3, L4 += E3, D3 += E3, H6 += E3, V6++) f3.data[x3] = (a2.data[B5++] - T3[0]) * v3[0], f3.data[L4] = (a2.data[O3++] - T3[1]) * v3[1], f3.data[D3] = (a2.data[Y7++] - T3[2]) * v3[2], f3.data[H6] = R4 === -1 ? 255 : (a2.data[R4++] - T3[3]) * v3[3];
-    } else throw new Error("Can not access image data");
-    return f3;
-  };
-});
-var un;
-var Qa;
-var es;
-var ts;
-var rs;
-var ns;
-var os = G(() => {
-  "use strict";
-  tr();
-  un = (a2, r4) => {
-    if (a2 === void 0) throw new Error("Image buffer must be defined");
-    if (r4.height === void 0 || r4.width === void 0) throw new Error("Image height and width must be defined");
-    if (r4.tensorLayout === "NHWC") throw new Error("NHWC Tensor layout is not supported yet");
-    let { height: s3, width: f3 } = r4, i3 = r4.norm ?? { mean: 255, bias: 0 }, p3, g3;
-    typeof i3.mean == "number" ? p3 = [i3.mean, i3.mean, i3.mean, i3.mean] : p3 = [i3.mean[0], i3.mean[1], i3.mean[2], i3.mean[3] ?? 255], typeof i3.bias == "number" ? g3 = [i3.bias, i3.bias, i3.bias, i3.bias] : g3 = [i3.bias[0], i3.bias[1], i3.bias[2], i3.bias[3] ?? 0];
-    let d3 = r4.format !== void 0 ? r4.format : "RGBA", b3 = r4.tensorFormat !== void 0 && r4.tensorFormat !== void 0 ? r4.tensorFormat : "RGB", v3 = s3 * f3, T3 = b3 === "RGBA" ? new Float32Array(v3 * 4) : new Float32Array(v3 * 3), S3 = 4, E3 = 0, x3 = 1, L4 = 2, D3 = 3, H6 = 0, B5 = v3, O3 = v3 * 2, Y7 = -1;
-    d3 === "RGB" && (S3 = 3, E3 = 0, x3 = 1, L4 = 2, D3 = -1), b3 === "RGBA" ? Y7 = v3 * 3 : b3 === "RBG" ? (H6 = 0, O3 = v3, B5 = v3 * 2) : b3 === "BGR" && (O3 = 0, B5 = v3, H6 = v3 * 2);
-    for (let V6 = 0; V6 < v3; V6++, E3 += S3, L4 += S3, x3 += S3, D3 += S3) T3[H6++] = (a2[E3] + g3[0]) / p3[0], T3[B5++] = (a2[x3] + g3[1]) / p3[1], T3[O3++] = (a2[L4] + g3[2]) / p3[2], Y7 !== -1 && D3 !== -1 && (T3[Y7++] = (a2[D3] + g3[3]) / p3[3]);
-    return b3 === "RGBA" ? new ie("float32", T3, [1, 4, s3, f3]) : new ie("float32", T3, [1, 3, s3, f3]);
-  }, Qa = async (a2, r4) => {
-    let s3 = typeof HTMLImageElement < "u" && a2 instanceof HTMLImageElement, f3 = typeof ImageData < "u" && a2 instanceof ImageData, i3 = typeof ImageBitmap < "u" && a2 instanceof ImageBitmap, p3 = typeof a2 == "string", g3, d3 = r4 ?? {}, b3 = () => {
-      if (typeof document < "u") return document.createElement("canvas");
-      if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(1, 1);
-      throw new Error("Canvas is not supported");
-    }, v3 = (T3) => typeof HTMLCanvasElement < "u" && T3 instanceof HTMLCanvasElement || T3 instanceof OffscreenCanvas ? T3.getContext("2d") : null;
-    if (s3) {
-      let T3 = b3();
-      T3.width = a2.width, T3.height = a2.height;
-      let S3 = v3(T3);
-      if (S3 != null) {
-        let E3 = a2.height, x3 = a2.width;
-        if (r4 !== void 0 && r4.resizedHeight !== void 0 && r4.resizedWidth !== void 0 && (E3 = r4.resizedHeight, x3 = r4.resizedWidth), r4 !== void 0) {
-          if (d3 = r4, r4.tensorFormat !== void 0) throw new Error("Image input config format must be RGBA for HTMLImageElement");
-          d3.tensorFormat = "RGBA", d3.height = E3, d3.width = x3;
-        } else d3.tensorFormat = "RGBA", d3.height = E3, d3.width = x3;
-        S3.drawImage(a2, 0, 0), g3 = S3.getImageData(0, 0, x3, E3).data;
-      } else throw new Error("Can not access image data");
-    } else if (f3) {
-      let T3, S3;
-      if (r4 !== void 0 && r4.resizedWidth !== void 0 && r4.resizedHeight !== void 0 ? (T3 = r4.resizedHeight, S3 = r4.resizedWidth) : (T3 = a2.height, S3 = a2.width), r4 !== void 0 && (d3 = r4), d3.format = "RGBA", d3.height = T3, d3.width = S3, r4 !== void 0) {
-        let E3 = b3();
-        E3.width = S3, E3.height = T3;
-        let x3 = v3(E3);
-        if (x3 != null) x3.putImageData(a2, 0, 0), g3 = x3.getImageData(0, 0, S3, T3).data;
-        else throw new Error("Can not access image data");
-      } else g3 = a2.data;
-    } else if (i3) {
-      if (r4 === void 0) throw new Error("Please provide image config with format for Imagebitmap");
-      let T3 = b3();
-      T3.width = a2.width, T3.height = a2.height;
-      let S3 = v3(T3);
-      if (S3 != null) {
-        let E3 = a2.height, x3 = a2.width;
-        return S3.drawImage(a2, 0, 0, x3, E3), g3 = S3.getImageData(0, 0, x3, E3).data, d3.height = E3, d3.width = x3, un(g3, d3);
-      } else throw new Error("Can not access image data");
-    } else {
-      if (p3) return new Promise((T3, S3) => {
-        let E3 = b3(), x3 = v3(E3);
-        if (!a2 || !x3) return S3();
-        let L4 = new Image();
-        L4.crossOrigin = "Anonymous", L4.src = a2, L4.onload = () => {
-          E3.width = L4.width, E3.height = L4.height, x3.drawImage(L4, 0, 0, E3.width, E3.height);
-          let D3 = x3.getImageData(0, 0, E3.width, E3.height);
-          d3.height = E3.height, d3.width = E3.width, T3(un(D3.data, d3));
-        };
-      });
-      throw new Error("Input data provided is not supported - aborted tensor creation");
-    }
-    if (g3 !== void 0) return un(g3, d3);
-    throw new Error("Input data provided is not supported - aborted tensor creation");
-  }, es = (a2, r4) => {
-    let { width: s3, height: f3, download: i3, dispose: p3 } = r4, g3 = [1, f3, s3, 4];
-    return new ie({ location: "texture", type: "float32", texture: a2, dims: g3, download: i3, dispose: p3 });
-  }, ts = (a2, r4) => {
-    let { dataType: s3, dims: f3, download: i3, dispose: p3 } = r4;
-    return new ie({ location: "gpu-buffer", type: s3 ?? "float32", gpuBuffer: a2, dims: f3, download: i3, dispose: p3 });
-  }, rs = (a2, r4) => {
-    let { dataType: s3, dims: f3, download: i3, dispose: p3 } = r4;
-    return new ie({ location: "ml-tensor", type: s3 ?? "float32", mlTensor: a2, dims: f3, download: i3, dispose: p3 });
-  }, ns = (a2, r4, s3) => new ie({ location: "cpu-pinned", type: a2, data: r4, dims: s3 ?? [r4.length] });
-});
-var it;
-var Dt;
-var as;
-var ss;
-var is = G(() => {
-  "use strict";
-  it = /* @__PURE__ */ new Map([["float32", Float32Array], ["uint8", Uint8Array], ["int8", Int8Array], ["uint16", Uint16Array], ["int16", Int16Array], ["int32", Int32Array], ["bool", Uint8Array], ["float64", Float64Array], ["uint32", Uint32Array], ["int4", Uint8Array], ["uint4", Uint8Array]]), Dt = /* @__PURE__ */ new Map([[Float32Array, "float32"], [Uint8Array, "uint8"], [Int8Array, "int8"], [Uint16Array, "uint16"], [Int16Array, "int16"], [Int32Array, "int32"], [Float64Array, "float64"], [Uint32Array, "uint32"]]), as = false, ss = () => {
-    if (!as) {
-      as = true;
-      let a2 = typeof BigInt64Array < "u" && BigInt64Array.from, r4 = typeof BigUint64Array < "u" && BigUint64Array.from, s3 = globalThis.Float16Array, f3 = typeof s3 < "u" && s3.from;
-      a2 && (it.set("int64", BigInt64Array), Dt.set(BigInt64Array, "int64")), r4 && (it.set("uint64", BigUint64Array), Dt.set(BigUint64Array, "uint64")), f3 ? (it.set("float16", s3), Dt.set(s3, "float16")) : it.set("float16", Uint16Array);
-    }
-  };
-});
-var us;
-var fs;
-var cs = G(() => {
-  "use strict";
-  tr();
-  us = (a2) => {
-    let r4 = 1;
-    for (let s3 = 0; s3 < a2.length; s3++) {
-      let f3 = a2[s3];
-      if (typeof f3 != "number" || !Number.isSafeInteger(f3)) throw new TypeError(`dims[${s3}] must be an integer, got: ${f3}`);
-      if (f3 < 0) throw new RangeError(`dims[${s3}] must be a non-negative integer, got: ${f3}`);
-      r4 *= f3;
-    }
-    return r4;
-  }, fs = (a2, r4) => {
-    switch (a2.location) {
-      case "cpu":
-        return new ie(a2.type, a2.data, r4);
-      case "cpu-pinned":
-        return new ie({ location: "cpu-pinned", data: a2.data, type: a2.type, dims: r4 });
-      case "texture":
-        return new ie({ location: "texture", texture: a2.texture, type: a2.type, dims: r4 });
-      case "gpu-buffer":
-        return new ie({ location: "gpu-buffer", gpuBuffer: a2.gpuBuffer, type: a2.type, dims: r4 });
-      case "ml-tensor":
-        return new ie({ location: "ml-tensor", mlTensor: a2.mlTensor, type: a2.type, dims: r4 });
-      default:
-        throw new Error(`tensorReshape: tensor location ${a2.location} is not supported`);
-    }
-  };
-});
-var ie;
-var tr = G(() => {
-  "use strict";
-  Ka();
-  os();
-  is();
-  cs();
-  ie = class {
-    constructor(r4, s3, f3) {
-      ss();
-      let i3, p3;
-      if (typeof r4 == "object" && "location" in r4) switch (this.dataLocation = r4.location, i3 = r4.type, p3 = r4.dims, r4.location) {
-        case "cpu-pinned": {
-          let d3 = it.get(i3);
-          if (!d3) throw new TypeError(`unsupported type "${i3}" to create tensor from pinned buffer`);
-          if (!(r4.data instanceof d3)) throw new TypeError(`buffer should be of type ${d3.name}`);
-          this.cpuData = r4.data;
-          break;
-        }
-        case "texture": {
-          if (i3 !== "float32") throw new TypeError(`unsupported type "${i3}" to create tensor from texture`);
-          this.gpuTextureData = r4.texture, this.downloader = r4.download, this.disposer = r4.dispose;
-          break;
-        }
-        case "gpu-buffer": {
-          if (i3 !== "float32" && i3 !== "float16" && i3 !== "int32" && i3 !== "int64" && i3 !== "uint32" && i3 !== "uint8" && i3 !== "bool" && i3 !== "uint4" && i3 !== "int4") throw new TypeError(`unsupported type "${i3}" to create tensor from gpu buffer`);
-          this.gpuBufferData = r4.gpuBuffer, this.downloader = r4.download, this.disposer = r4.dispose;
-          break;
-        }
-        case "ml-tensor": {
-          if (i3 !== "float32" && i3 !== "float16" && i3 !== "int32" && i3 !== "int64" && i3 !== "uint32" && i3 !== "uint64" && i3 !== "int8" && i3 !== "uint8" && i3 !== "bool" && i3 !== "uint4" && i3 !== "int4") throw new TypeError(`unsupported type "${i3}" to create tensor from MLTensor`);
-          this.mlTensorData = r4.mlTensor, this.downloader = r4.download, this.disposer = r4.dispose;
-          break;
-        }
-        default:
-          throw new Error(`Tensor constructor: unsupported location '${this.dataLocation}'`);
-      }
-      else {
-        let d3, b3;
-        if (typeof r4 == "string") if (i3 = r4, b3 = f3, r4 === "string") {
-          if (!Array.isArray(s3)) throw new TypeError("A string tensor's data must be a string array.");
-          d3 = s3;
-        } else {
-          let v3 = it.get(r4);
-          if (v3 === void 0) throw new TypeError(`Unsupported tensor type: ${r4}.`);
-          if (Array.isArray(s3)) {
-            if (r4 === "float16" && v3 === Uint16Array || r4 === "uint4" || r4 === "int4") throw new TypeError(`Creating a ${r4} tensor from number array is not supported. Please use ${v3.name} as data.`);
-            r4 === "uint64" || r4 === "int64" ? d3 = v3.from(s3, BigInt) : d3 = v3.from(s3);
-          } else if (s3 instanceof v3) d3 = s3;
-          else if (s3 instanceof Uint8ClampedArray) if (r4 === "uint8") d3 = Uint8Array.from(s3);
-          else throw new TypeError("A Uint8ClampedArray tensor's data must be type of uint8");
-          else if (r4 === "float16" && s3 instanceof Uint16Array && v3 !== Uint16Array) d3 = new globalThis.Float16Array(s3.buffer, s3.byteOffset, s3.length);
-          else throw new TypeError(`A ${i3} tensor's data must be type of ${v3}`);
-        }
-        else if (b3 = s3, Array.isArray(r4)) {
-          if (r4.length === 0) throw new TypeError("Tensor type cannot be inferred from an empty array.");
-          let v3 = typeof r4[0];
-          if (v3 === "string") i3 = "string", d3 = r4;
-          else if (v3 === "boolean") i3 = "bool", d3 = Uint8Array.from(r4);
-          else throw new TypeError(`Invalid element type of data array: ${v3}.`);
-        } else if (r4 instanceof Uint8ClampedArray) i3 = "uint8", d3 = Uint8Array.from(r4);
-        else {
-          let v3 = Dt.get(r4.constructor);
-          if (v3 === void 0) throw new TypeError(`Unsupported type for tensor data: ${r4.constructor}.`);
-          i3 = v3, d3 = r4;
-        }
-        if (b3 === void 0) b3 = [d3.length];
-        else if (!Array.isArray(b3)) throw new TypeError("A tensor's dims must be a number array");
-        p3 = b3, this.cpuData = d3, this.dataLocation = "cpu";
-      }
-      let g3 = us(p3);
-      if (this.cpuData && g3 !== this.cpuData.length && !((i3 === "uint4" || i3 === "int4") && Math.ceil(g3 / 2) === this.cpuData.length)) throw new Error(`Tensor's size(${g3}) does not match data length(${this.cpuData.length}).`);
-      this.type = i3, this.dims = p3, this.size = g3;
-    }
-    static async fromImage(r4, s3) {
-      return Qa(r4, s3);
-    }
-    static fromTexture(r4, s3) {
-      return es(r4, s3);
-    }
-    static fromGpuBuffer(r4, s3) {
-      return ts(r4, s3);
-    }
-    static fromMLTensor(r4, s3) {
-      return rs(r4, s3);
-    }
-    static fromPinnedBuffer(r4, s3, f3) {
-      return ns(r4, s3, f3);
-    }
-    toDataURL(r4) {
-      return Xa(this, r4);
-    }
-    toImageData(r4) {
-      return Za(this, r4);
-    }
-    get data() {
-      if (this.ensureValid(), !this.cpuData) throw new Error("The data is not on CPU. Use `getData()` to download GPU data to CPU, or use `texture` or `gpuBuffer` property to access the GPU data directly.");
-      return this.cpuData;
-    }
-    get location() {
-      return this.dataLocation;
-    }
-    get texture() {
-      if (this.ensureValid(), !this.gpuTextureData) throw new Error("The data is not stored as a WebGL texture.");
-      return this.gpuTextureData;
-    }
-    get gpuBuffer() {
-      if (this.ensureValid(), !this.gpuBufferData) throw new Error("The data is not stored as a WebGPU buffer.");
-      return this.gpuBufferData;
-    }
-    get mlTensor() {
-      if (this.ensureValid(), !this.mlTensorData) throw new Error("The data is not stored as a WebNN MLTensor.");
-      return this.mlTensorData;
-    }
-    async getData(r4) {
-      switch (this.ensureValid(), this.dataLocation) {
-        case "cpu":
-        case "cpu-pinned":
-          return this.data;
-        case "texture":
-        case "gpu-buffer":
-        case "ml-tensor": {
-          if (!this.downloader) throw new Error("The current tensor is not created with a specified data downloader.");
-          if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
-          try {
-            this.isDownloading = true;
-            let s3 = await this.downloader();
-            return this.downloader = void 0, this.dataLocation = "cpu", this.cpuData = s3, r4 && this.disposer && (this.disposer(), this.disposer = void 0), s3;
-          } finally {
-            this.isDownloading = false;
-          }
-        }
-        default:
-          throw new Error(`cannot get data from location: ${this.dataLocation}`);
-      }
-    }
-    dispose() {
-      if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
-      this.disposer && (this.disposer(), this.disposer = void 0), this.cpuData = void 0, this.gpuTextureData = void 0, this.gpuBufferData = void 0, this.mlTensorData = void 0, this.downloader = void 0, this.isDownloading = void 0, this.dataLocation = "none";
-    }
-    ensureValid() {
-      if (this.dataLocation === "none") throw new Error("The tensor is disposed.");
-    }
-    reshape(r4) {
-      if (this.ensureValid(), this.downloader || this.disposer) throw new Error("Cannot reshape a tensor that owns GPU resource.");
-      return fs(this, r4);
-    }
-  };
-});
-var Ie;
-var fn = G(() => {
-  "use strict";
-  tr();
-  Ie = ie;
-});
-var rr;
-var ds = G(() => {
-  "use strict";
-  Qt();
-  sn();
-  fn();
-  er();
-  rr = class a2 {
-    constructor(r4, s3) {
-      this.handler = r4, this.backend = s3;
-    }
-    async run(r4, s3, f3) {
-      xe(), Ye("InferenceSession.run");
-      let i3 = {}, p3 = {};
-      if (typeof r4 != "object" || r4 === null || r4 instanceof Ie || Array.isArray(r4)) throw new TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");
-      let g3 = true;
-      if (typeof s3 == "object") {
-        if (s3 === null) throw new TypeError("Unexpected argument[1]: cannot be null.");
-        if (s3 instanceof Ie) throw new TypeError("'fetches' cannot be a Tensor");
-        if (Array.isArray(s3)) {
-          if (s3.length === 0) throw new TypeError("'fetches' cannot be an empty array.");
-          g3 = false;
-          for (let T3 of s3) {
-            if (typeof T3 != "string") throw new TypeError("'fetches' must be a string array or an object.");
-            if (this.outputNames.indexOf(T3) === -1) throw new RangeError(`'fetches' contains invalid output name: ${T3}.`);
-            i3[T3] = null;
-          }
-          if (typeof f3 == "object" && f3 !== null) p3 = f3;
-          else if (typeof f3 < "u") throw new TypeError("'options' must be an object.");
-        } else {
-          let T3 = false, S3 = Object.getOwnPropertyNames(s3);
-          for (let E3 of this.outputNames) if (S3.indexOf(E3) !== -1) {
-            let x3 = s3[E3];
-            (x3 === null || x3 instanceof Ie) && (T3 = true, g3 = false, i3[E3] = x3);
-          }
-          if (T3) {
-            if (typeof f3 == "object" && f3 !== null) p3 = f3;
-            else if (typeof f3 < "u") throw new TypeError("'options' must be an object.");
-          } else p3 = s3;
-        }
-      } else if (typeof s3 < "u") throw new TypeError("Unexpected argument[1]: must be 'fetches' or 'options'.");
-      for (let T3 of this.inputNames) if (typeof r4[T3] > "u") throw new Error(`input '${T3}' is missing in 'feeds'.`);
-      if (g3) for (let T3 of this.outputNames) i3[T3] = null;
-      let d3;
-      if (p3.activeLoraAdapters !== void 0) {
-        if (!Array.isArray(p3.activeLoraAdapters)) throw new TypeError("'activeLoraAdapters' must be an array.");
-        d3 = p3.activeLoraAdapters.map((T3) => {
-          if (!(T3 instanceof wt)) throw new TypeError("'activeLoraAdapters' must be an array of LoraAdapter objects.");
-          if (T3.backend !== this.backend) throw new Error("LoRA adapter was created by a different backend than the session.");
-          return T3.handler;
-        });
-      }
-      let b3 = await this.handler.run(r4, i3, p3, d3), v3 = {};
-      for (let T3 in b3) if (Object.hasOwnProperty.call(b3, T3)) {
-        let S3 = b3[T3];
-        S3 instanceof Ie ? v3[T3] = S3 : v3[T3] = new Ie(S3.type, S3.data, S3.dims);
-      }
-      return Je("InferenceSession.run"), Le(), v3;
-    }
-    async release() {
-      return this.handler.dispose();
-    }
-    static async create(r4, s3, f3, i3) {
-      xe(), Ye("InferenceSession.create");
-      let p3, g3 = {};
-      if (typeof r4 == "string") {
-        if (p3 = r4, typeof s3 == "object" && s3 !== null) g3 = s3;
-        else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
-      } else if (r4 instanceof Uint8Array) {
-        if (p3 = r4, typeof s3 == "object" && s3 !== null) g3 = s3;
-        else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
-      } else if (r4 instanceof ArrayBuffer || typeof SharedArrayBuffer < "u" && r4 instanceof SharedArrayBuffer) {
-        let T3 = r4, S3 = 0, E3 = r4.byteLength;
-        if (typeof s3 == "object" && s3 !== null) g3 = s3;
-        else if (typeof s3 == "number") {
-          if (S3 = s3, !Number.isSafeInteger(S3)) throw new RangeError("'byteOffset' must be an integer.");
-          if (S3 < 0 || S3 >= T3.byteLength) throw new RangeError(`'byteOffset' is out of range [0, ${T3.byteLength}).`);
-          if (E3 = r4.byteLength - S3, typeof f3 == "number") {
-            if (E3 = f3, !Number.isSafeInteger(E3)) throw new RangeError("'byteLength' must be an integer.");
-            if (E3 <= 0 || S3 + E3 > T3.byteLength) throw new RangeError(`'byteLength' is out of range (0, ${T3.byteLength - S3}].`);
-            if (typeof i3 == "object" && i3 !== null) g3 = i3;
-            else if (typeof i3 < "u") throw new TypeError("'options' must be an object.");
-          } else if (typeof f3 < "u") throw new TypeError("'byteLength' must be a number.");
-        } else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
-        p3 = new Uint8Array(T3, S3, E3);
-      } else throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
-      let [d3, b3] = await Ga(g3), v3 = await d3.createInferenceSessionHandler(p3, b3);
-      return Je("InferenceSession.create"), Le(), new a2(v3, d3);
-    }
-    startProfiling() {
-      this.handler.startProfiling();
-    }
-    endProfiling() {
-      this.handler.endProfiling();
-    }
-    get inputNames() {
-      return this.handler.inputNames;
-    }
-    get outputNames() {
-      return this.handler.outputNames;
-    }
-    get inputMetadata() {
-      return this.handler.inputMetadata;
-    }
-    get outputMetadata() {
-      return this.handler.outputMetadata;
-    }
-  };
-});
-var Pc;
-var ls = G(() => {
-  "use strict";
-  ds();
-  Pc = rr;
-});
-var Uc;
-var ps = G(() => {
-  "use strict";
-  sn();
-  Uc = wt;
-});
-var ms = G(() => {
-  "use strict";
-});
-var hs = G(() => {
-  "use strict";
-});
-var bs = G(() => {
-  "use strict";
-});
-var gs = G(() => {
-  "use strict";
-});
-var cn = {};
-Mt(cn, { InferenceSession: () => Pc, LoraAdapter: () => Uc, TRACE: () => Ya, TRACE_EVENT_BEGIN: () => Ye, TRACE_EVENT_END: () => Je, TRACE_FUNC_BEGIN: () => xe, TRACE_FUNC_END: () => Le, Tensor: () => Ie, env: () => K, registerBackend: () => st });
-var We = G(() => {
-  "use strict";
-  za();
-  qa();
-  ls();
-  ps();
-  fn();
-  ms();
-  hs();
-  er();
-  bs();
-  gs();
-});
-var nr = G(() => {
-  "use strict";
-});
-var Ts = {};
-Mt(Ts, { default: () => _c });
-var ws;
-var vs;
-var _c;
-var Es = G(() => {
-  "use strict";
-  dn();
-  Xe();
-  or();
-  ws = "ort-wasm-proxy-worker", vs = globalThis.self?.name === ws;
-  vs && (self.onmessage = (a2) => {
-    let { type: r4, in: s3 } = a2.data;
-    try {
-      switch (r4) {
-        case "init-wasm":
-          ar(s3.wasm).then(() => {
-            sr(s3).then(() => {
-              postMessage({ type: r4 });
-            }, (f3) => {
-              postMessage({ type: r4, err: f3 });
-            });
-          }, (f3) => {
-            postMessage({ type: r4, err: f3 });
-          });
-          break;
-        case "init-ep": {
-          let { epName: f3, env: i3 } = s3;
-          ir(i3, f3).then(() => {
-            postMessage({ type: r4 });
-          }, (p3) => {
-            postMessage({ type: r4, err: p3 });
-          });
-          break;
-        }
-        case "copy-from": {
-          let { buffer: f3 } = s3, i3 = Pt(f3);
-          postMessage({ type: r4, out: i3 });
-          break;
-        }
-        case "create": {
-          let { model: f3, options: i3 } = s3;
-          ur(f3, i3).then((p3) => {
-            postMessage({ type: r4, out: p3 });
-          }, (p3) => {
-            postMessage({ type: r4, err: p3 });
-          });
-          break;
-        }
-        case "release":
-          fr(s3), postMessage({ type: r4 });
-          break;
-        case "run": {
-          let { sessionId: f3, inputIndices: i3, inputs: p3, outputIndices: g3, options: d3 } = s3;
-          cr(f3, i3, p3, g3, new Array(g3.length).fill(null), d3).then((b3) => {
-            b3.some((v3) => v3[3] !== "cpu") ? postMessage({ type: r4, err: "Proxy does not support non-cpu tensor location." }) : postMessage({ type: r4, out: b3 }, lr([...p3, ...b3]));
-          }, (b3) => {
-            postMessage({ type: r4, err: b3 });
-          });
-          break;
-        }
-        case "end-profiling":
-          dr(s3), postMessage({ type: r4 });
-          break;
-        default:
-      }
-    } catch (f3) {
-      postMessage({ type: r4, err: f3 });
-    }
-  });
-  _c = vs ? null : (a2) => new Worker(a2 ?? ge, { type: "module", name: ws });
-});
-var As = {};
-Mt(As, { default: () => Rc });
-async function Ss(a2 = {}) {
-  var r4 = a2, s3 = !!globalThis.window, f3 = !!globalThis.WorkerGlobalScope, i3 = f3 && self.name?.startsWith("em-pthread");
-  r4.mountExternalData = (e14, t) => {
-    e14.startsWith("./") && (e14 = e14.substring(2)), (r4.md || (r4.md = /* @__PURE__ */ new Map())).set(e14, t);
-  }, r4.unmountExternalData = () => {
-    delete r4.md, delete r4.af, delete r4.$e, delete r4.bf;
-  }, globalThis.SharedArrayBuffer ?? new WebAssembly.Memory({ initial: 0, maximum: 0, shared: true }).buffer.constructor;
-  let p3 = () => {
-    let e14 = (t) => (...n3) => {
-      let o3 = Me2;
-      return n3 = t(...n3), Me2 != o3 ? new Promise((u3, c2) => {
-        Wr4 = { resolve: u3, reject: c2 };
-      }) : n3;
-    };
-    ((t) => {
-      for (let n3 of t) r4[n3] = e14(r4[n3]);
-    })("_OrtAppendExecutionProvider _OrtAppendExecutionProviderV2 _OrtCreateSession _OrtRun _OrtRunWithBinding _OrtBindInput".split(" ")), typeof jsepRunAsync < "u" && (r4._OrtRun = jsepRunAsync(r4._OrtRun), r4._OrtRunWithBinding = jsepRunAsync(r4._OrtRunWithBinding)), p3 = void 0;
-  };
-  r4.asyncInit = () => {
-    p3?.();
-  };
-  var g3, d3, b3 = (e14, t) => {
-    throw t;
-  }, v3 = import.meta.url, T3 = "";
-  if (s3 || f3) {
-    try {
-      T3 = new URL(".", v3).href;
-    } catch {
-    }
-    f3 && (d3 = (e14) => {
-      var t = new XMLHttpRequest();
-      return t.open("GET", e14, false), t.responseType = "arraybuffer", t.send(null), new Uint8Array(t.response);
-    }), g3 = async (e14) => {
-      if (J6(e14)) return new Promise((n3, o3) => {
-        var u3 = new XMLHttpRequest();
-        u3.open("GET", e14, true), u3.responseType = "arraybuffer", u3.onload = () => {
-          u3.status == 200 || u3.status == 0 && u3.response ? n3(u3.response) : o3(u3.status);
-        }, u3.onerror = o3, u3.send(null);
-      });
-      var t = await fetch(e14, { credentials: "same-origin" });
-      if (t.ok) return t.arrayBuffer();
-      throw Error(t.status + " : " + t.url);
-    };
-  }
-  var S3, E3, x3, L4, D3, H6, B5 = console.log.bind(console), O3 = console.error.bind(console), Y7 = B5, R4 = O3, V6 = false, J6 = (e14) => e14.startsWith("file://");
-  function l3() {
-    je3.buffer != ee3.buffer && de3();
-  }
-  if (i3) {
-    let e14 = function(t) {
-      try {
-        var n3 = t.data, o3 = n3.gd;
-        if (o3 === "load") {
-          let u3 = [];
-          self.onmessage = (c2) => u3.push(c2), H6 = () => {
-            postMessage({ gd: "loaded" });
-            for (let c2 of u3) e14(c2);
-            self.onmessage = e14;
-          };
-          for (let c2 of n3.Ce) r4[c2] && !r4[c2].proxy || (r4[c2] = (...h3) => {
-            postMessage({ gd: "callHandler", Be: c2, args: h3 });
-          }, c2 == "print" && (Y7 = r4[c2]), c2 == "printErr" && (R4 = r4[c2]));
-          je3 = n3.Ue, de3(), E3 = n3.Ve, pt3(), Zt5();
-        } else if (o3 === "run") {
-          (function(u3) {
-            var c2 = (l3(), w3)[u3 + 52 >>> 2 >>> 0];
-            u3 = (l3(), w3)[u3 + 56 >>> 2 >>> 0], Ho2(c2, c2 - u3), U7(c2);
-          })(n3.cd), Zr3(n3.cd, 0, 0, 1, 0, 0), xn4(), Rr4(n3.cd), Q7 || (Io2(), Q7 = true);
-          try {
-            gi3(n3.He, n3.rd);
-          } catch (u3) {
-            if (u3 != "unwind") throw u3;
-          }
-        } else n3.target !== "setimmediate" && (o3 === "checkMailbox" ? Q7 && Gt5() : o3 && (R4(`worker: received unknown command ${o3}`), R4(n3)));
-      } catch (u3) {
-        throw Go2(), u3;
-      }
-    };
-    var dd2 = e14, Q7 = false;
-    self.onunhandledrejection = (t) => {
-      throw t.reason || t;
-    }, self.onmessage = e14;
-  }
-  var ee3, te3, De2, Be2, M4, w3, ne3, Ee3, P3, ce3, Ke2, X7 = false;
-  function de3() {
-    var e14 = je3.buffer;
-    r4.HEAP8 = ee3 = new Int8Array(e14), De2 = new Int16Array(e14), r4.HEAPU8 = te3 = new Uint8Array(e14), Be2 = new Uint16Array(e14), r4.HEAP32 = M4 = new Int32Array(e14), r4.HEAPU32 = w3 = new Uint32Array(e14), ne3 = new Float32Array(e14), Ee3 = new Float64Array(e14), P3 = new BigInt64Array(e14), ce3 = new BigUint64Array(e14);
-  }
-  function re3() {
-    X7 = true, i3 ? H6() : ke3.ic();
-  }
-  function Z7(e14) {
-    throw R4(e14 = "Aborted(" + e14 + ")"), V6 = true, e14 = new WebAssembly.RuntimeError(e14 + ". Build with -sASSERTIONS for more info."), D3?.(e14), e14;
-  }
-  function Or4() {
-    return { a: { qa: $f, f: yi3, E: wi3, j: vi3, p: Ti3, l: Ei3, fa: Si3, b: Ai3, da: xi3, hc: Cn4, r: Li3, ea: _n4, Wa: Rn4, dc: Nn4, fc: kn4, Xa: Wn4, Ua: Fn4, Na: Gn4, Ta: $n4, oa: zn4, ec: Vn4, bc: jn4, Va: Hn4, cc: qn4, ab: Ii3, Da: Oi3, Yb: Mi3, Wb: Di3, Ca: Ui2, O: _i3, K: Ri3, Xb: Ni3, ka: Vi3, Zb: ji3, Qa: Hi2, $b: Yi2, Ga: Ji2, Ub: Xi2, Ea: Zi2, Pa: Rr4, Za: Ki2, V: ru2, n: iu2, c: Ur4, sb: uu2, w: fu2, N: cu2, B: du2, k: lu2, o: to2, tb: pu2, J: mu2, T: hu2, g: bu2, u: gu2, m: yu2, i: wu2, Ka: vu2, La: Tu2, Ma: Eu2, Ia: ao2, Ja: so2, Vb: io2, cb: Au2, $a: Iu2, U: Bu2, rb: Ou2, Fa: Mu2, _a: xu2, Z: Cu2, Ya: Du2, ac: Pu2, I: Su2, fb: Uu2, $: _u2, pa: Ht5, _b: Nu2, eb: Ru2, db: ku2, nb: Zu2, A: Ku2, sa: Qu2, ra: ef2, pb: tf2, _: rf2, v: nf2, mb: of2, lb: af2, kb: sf2, ob: uf2, ib: ff2, hb: cf2, gb: df2, Ra: wo2, Sa: vo2, gc: Qe2, Y: To2, Ha: Eo2, ma: So2, Oa: Ao2, la: xo2, Hb: Ic2, va: Tc2, Ib: Lc2, wa: vc2, H: ic2, e: Hf2, s: Vf2, x: zf2, D: nc2, Kb: gc2, W: bc2, z: Xf2, xa: yc2, ba: Ec2, ha: hc2, Lb: mc2, Ba: Yf2, za: fc2, Nb: dc2, ya: pc2, Ob: cc2, ua: xc2, ca: wc2, d: jf2, C: Jf2, q: qf2, Gb: Bc2, t: Kf2, y: ac2, F: Zf2, G: Qf2, L: sc2, Pb: uc2, R: Sc2, ia: rc2, aa: Ac2, Rb: tc2, Aa: ec3, Mb: lc2, Qb: oc2, h: pf2, a: je3, bb: ye2, Jb: mf2, X: hf2, M: bf2, na: gf2, Fb: yf2, ja: wf2, S: vf2, Cb: Tf2, Db: Ef2, xb: Sf2, yb: Af2, P: xf2, zb: Lf2, Ab: If2, ta: Bf2, Tb: Of2, qb: Mf2, Q: Cf2, jb: Df2, Eb: Pf2, ub: Uf2, vb: Rf2, wb: Nf2, ga: kf2, Bb: Wf2, Sb: Ff2 } };
-  }
-  async function pt3() {
-    function e14(o3, u3) {
-      var c2 = ke3 = o3.exports;
-      o3 = {};
-      for (let [h3, m3] of Object.entries(c2)) typeof m3 == "function" ? (c2 = Qi2(m3), o3[h3] = c2) : o3[h3] = m3;
-      return ke3 = o3, ke3 = function() {
-        var h3 = ke3, m3 = (A4) => (F4) => A4(F4) >>> 0, y3 = (A4) => () => A4() >>> 0;
-        return (h3 = Object.assign({}, h3)).jc = m3(h3.jc), h3.Uc = y3(h3.Uc), h3.Wc = m3(h3.Wc), h3.Id = /* @__PURE__ */ ((A4) => (F4, j4) => A4(F4, j4) >>> 0)(h3.Id), h3.Nd = m3(h3.Nd), h3.Od = y3(h3.Od), h3.Sd = m3(h3.Sd), h3;
-      }(), Sn4.push(ke3.zd), Lo2 = (o3 = ke3).jc, Io2 = o3.kc, r4._OrtInit = o3.lc, r4._OrtGetLastError = o3.mc, r4._OrtCreateSessionOptions = o3.nc, r4._OrtAppendExecutionProvider = o3.oc, r4._OrtGetEpDevices = o3.pc, r4._OrtEpDevice_EpName = o3.qc, r4._OrtAppendExecutionProviderV2 = o3.rc, r4._OrtAddFreeDimensionOverride = o3.sc, r4._OrtAddSessionConfigEntry = o3.tc, r4._OrtReleaseSessionOptions = o3.uc, r4._OrtCreateSession = o3.vc, r4._OrtReleaseSession = o3.wc, r4._OrtGetInputOutputCount = o3.xc, r4._OrtGetInputOutputMetadata = o3.yc, r4._OrtFree = o3.zc, r4._OrtCreateTensor = o3.Ac, r4._OrtGetTensorData = o3.Bc, r4._OrtReleaseTensor = o3.Cc, r4._OrtCreateLoraAdapter = o3.Dc, r4._OrtReleaseLoraAdapter = o3.Ec, r4._OrtCreateRunOptions = o3.Fc, r4._OrtAddRunConfigEntry = o3.Gc, r4._OrtRunOptionsAddActiveLoraAdapter = o3.Hc, r4._OrtReleaseRunOptions = o3.Ic, r4._OrtCreateBinding = o3.Jc, r4._OrtBindInput = o3.Kc, r4._OrtBindOutput = o3.Lc, r4._OrtClearBoundOutputs = o3.Mc, r4._OrtReleaseBinding = o3.Nc, r4._OrtRunWithBinding = o3.Oc, r4._OrtRun = o3.Pc, r4._OrtEndProfiling = o3.Qc, Bo2 = r4._OrtCreateWebGpuInstance = o3.Rc, r4._wgpuCreateInstance = o3.Sc, jr4 = r4._OrtGetWebGpuDevice = o3.Tc, Jt5 = o3.Uc, ve2 = r4._free = o3.Vc, nt2 = r4._malloc = o3.Wc, Oo2 = r4._wgpuBufferRelease = o3.Xc, Mo2 = o3.Yc, Co2 = o3.Zc, Do2 = o3._c, Po2 = o3.$c, Uo2 = o3.ad, _o2 = o3.dd, Ro2 = o3.ed, No2 = o3.od, ko2 = o3.pd, Wo2 = o3.qd, Hr4 = o3.sd, qr4 = o3.td, Yr3 = o3.ud, Jr4 = o3.vd, Bt5 = o3.wd, Xr3 = o3.xd, Fo2 = o3.yd, Zr3 = o3.Bd, Go2 = o3.Cd, $o2 = o3.Dd, zo2 = o3.Ed, Kr4 = o3.Fd, Vo2 = o3.Gd, jo2 = o3.Hd, Qr3 = o3.Id, W7 = o3.Jd, Ot5 = o3.Kd, Ho2 = o3.Ld, U7 = o3.Md, Xt5 = o3.Nd, _3 = o3.Od, qo2 = o3.Pd, en5 = o3.Qd, Yo2 = o3.Rd, Jo2 = o3.Sd, Xo2 = o3.Td, tn5 = o3.Ud, Zo2 = o3.Vd, Ko2 = o3.Wd, Qo2 = o3.Xd, ea2 = o3.Yd, ta2 = o3.Zd, ra2 = o3._d, na2 = o3.$d, oa2 = o3.ae, aa2 = o3.be, sa2 = o3.ce, ia2 = o3.de, ua2 = o3.ee, fa2 = o3.fe, ca2 = o3.ge, da2 = o3.he, la2 = o3.ie, pa2 = o3.je, ma2 = o3.ke, ha2 = o3.le, ba2 = o3.me, ga2 = o3.oe, ya = o3.pe, wa2 = o3.qe, va2 = o3.re, Ta2 = o3.se, Ea2 = o3.te, Sa2 = o3.ue, Aa2 = o3.Ie, xa2 = o3.Je, La2 = o3.Ke, Ia2 = o3.Le, Ba2 = o3.Me, Oa2 = o3.Ne, Ma2 = o3.Oe, Ca2 = o3.Pe, Da2 = o3.Qe, Pa2 = o3.Re, Ua2 = o3.Te, _a3 = o3.vf, Ra2 = o3.wf, Na2 = o3.xf, ka2 = o3.yf, E3 = u3, ke3;
-    }
-    var t, n3 = Or4();
-    return r4.instantiateWasm ? new Promise((o3) => {
-      r4.instantiateWasm(n3, (u3, c2) => {
-        o3(e14(u3, c2));
-      });
-    }) : i3 ? e14(new WebAssembly.Instance(E3, Or4()), E3) : (Ke2 ??= r4.locateFile ? r4.locateFile ? r4.locateFile("ort-wasm-simd-threaded.asyncify.wasm", T3) : T3 + "ort-wasm-simd-threaded.asyncify.wasm" : new URL("ort-wasm-simd-threaded.asyncify.wasm", import.meta.url).href, t = await async function(o3) {
-      var u3 = Ke2;
-      if (!S3 && !J6(u3)) try {
-        var c2 = fetch(u3, { credentials: "same-origin" });
-        return await WebAssembly.instantiateStreaming(c2, o3);
-      } catch (h3) {
-        R4(`wasm streaming compile failed: ${h3}`), R4("falling back to ArrayBuffer instantiation");
-      }
-      return async function(h3, m3) {
-        try {
-          var y3 = await async function(A4) {
-            if (!S3) try {
-              var F4 = await g3(A4);
-              return new Uint8Array(F4);
-            } catch {
-            }
-            if (A4 == Ke2 && S3) A4 = new Uint8Array(S3);
-            else {
-              if (!d3) throw "both async and sync fetching of the wasm failed";
-              A4 = d3(A4);
-            }
-            return A4;
-          }(h3);
-          return await WebAssembly.instantiate(y3, m3);
-        } catch (A4) {
-          R4(`failed to asynchronously prepare wasm: ${A4}`), Z7(A4);
-        }
-      }(u3, o3);
-    }(n3), e14(t.instance, t.module));
-  }
-  class $e2 {
-    name = "ExitStatus";
-    constructor(t) {
-      this.message = `Program terminated with exit(${t})`, this.status = t;
-    }
-  }
-  var xt4 = (e14) => {
-    e14.terminate(), e14.onmessage = () => {
-    };
-  }, kt5 = [], be2 = 0, he2 = null, ze2 = (e14) => {
-    Pe2.length == 0 && (In4(), Ln4(Pe2[0]));
-    var t = Pe2.pop();
-    if (!t) return 6;
-    Lt5.push(t), et3[e14.cd] = t, t.cd = e14.cd;
-    var n3 = { gd: "run", He: e14.Ge, rd: e14.rd, cd: e14.cd };
-    return t.postMessage(n3, e14.we), 0;
-  }, k3 = 0, N4 = (e14, t, ...n3) => {
-    var o3, u3 = 16 * n3.length, c2 = _3(), h3 = Xt5(u3), m3 = h3 >>> 3;
-    for (o3 of n3) typeof o3 == "bigint" ? ((l3(), P3)[m3++ >>> 0] = 1n, (l3(), P3)[m3++ >>> 0] = o3) : ((l3(), P3)[m3++ >>> 0] = 0n, (l3(), Ee3)[m3++ >>> 0] = o3);
-    return e14 = $o2(e14, 0, u3, h3, t), U7(c2), e14;
-  };
-  function ye2(e14) {
-    if (i3) return N4(0, 1, e14);
-    if (x3 = e14, !(0 < k3)) {
-      for (var t of Lt5) xt4(t);
-      for (t of Pe2) xt4(t);
-      Pe2 = [], Lt5 = [], et3 = {}, V6 = true;
-    }
-    b3(0, new $e2(e14));
-  }
-  function Ve2(e14) {
-    if (i3) return N4(1, 0, e14);
-    Qe2(e14);
-  }
-  var Qe2 = (e14) => {
-    if (x3 = e14, i3) throw Ve2(e14), "unwind";
-    ye2(e14);
-  }, Pe2 = [], Lt5 = [], Sn4 = [], et3 = {}, An4 = (e14) => {
-    var t = e14.cd;
-    delete et3[t], Pe2.push(e14), Lt5.splice(Lt5.indexOf(e14), 1), e14.cd = 0, zo2(t);
-  };
-  function xn4() {
-    Sn4.forEach((e14) => e14());
-  }
-  var Ln4 = (e14) => new Promise((t) => {
-    e14.onmessage = (u3) => {
-      var c2 = u3.data;
-      if (u3 = c2.gd, c2.nd && c2.nd != Jt5()) {
-        var h3 = et3[c2.nd];
-        h3 ? h3.postMessage(c2, c2.we) : R4(`Internal error! Worker sent a message "${u3}" to target pthread ${c2.nd}, but that thread no longer exists!`);
-      } else u3 === "checkMailbox" ? Gt5() : u3 === "spawnThread" ? ze2(c2) : u3 === "cleanupThread" ? le3(() => {
-        An4(et3[c2.Se]);
-      }) : u3 === "loaded" ? (e14.loaded = true, t(e14)) : c2.target === "setimmediate" ? e14.postMessage(c2) : u3 === "uncaughtException" ? e14.onerror(c2.error) : u3 === "callHandler" ? r4[c2.Be](...c2.args) : u3 && R4(`worker sent an unknown command ${u3}`);
-    }, e14.onerror = (u3) => {
-      throw R4(`worker sent an error! ${u3.filename}:${u3.lineno}: ${u3.message}`), u3;
-    };
-    var n3, o3 = [];
-    for (n3 of []) r4.propertyIsEnumerable(n3) && o3.push(n3);
-    e14.postMessage({ gd: "load", Ce: o3, Ue: je3, Ve: E3 });
-  });
-  function In4() {
-    var e14 = new Worker((() => {
-      let t = URL;
-      return import.meta.url > "file:" && import.meta.url < "file;" ? new t("ort.webgpu.bundle.min.mjs", import.meta.url) : new URL(import.meta.url);
-    })(), { type: "module", workerData: "em-pthread", name: "em-pthread" });
-    Pe2.push(e14);
-  }
-  var je3, gi3 = (e14, t) => {
-    k3 = 0, e14 = tn5(e14, t), 0 < k3 ? x3 = e14 : Kr4(e14);
-  }, Wt5 = [], Ft5 = 0, ae3 = (e14) => -9007199254740992 > e14 || 9007199254740992 < e14 ? NaN : Number(e14);
-  function yi3(e14) {
-    var t = new Mr4(e14 >>>= 0);
-    return (l3(), ee3)[t.hd + 12 >>> 0] == 0 && (Bn4(t, true), Ft5--), On4(t, false), Wt5.push(t), Jo2(e14);
-  }
-  var mt3 = 0, wi3 = () => {
-    W7(0, 0);
-    var e14 = Wt5.pop();
-    qo2(e14.Ad), mt3 = 0;
-  };
-  function Bn4(e14, t) {
-    t = t ? 1 : 0, (l3(), ee3)[e14.hd + 12 >>> 0] = t;
-  }
-  function On4(e14, t) {
-    t = t ? 1 : 0, (l3(), ee3)[e14.hd + 13 >>> 0] = t;
-  }
-  class Mr4 {
-    constructor(t) {
-      this.Ad = t, this.hd = t - 24;
-    }
-  }
-  var Cr4 = (e14) => {
-    var t = mt3;
-    if (!t) return Ot5(0), 0;
-    var n3 = new Mr4(t);
-    (l3(), w3)[n3.hd + 16 >>> 2 >>> 0] = t;
-    var o3 = (l3(), w3)[n3.hd + 4 >>> 2 >>> 0];
-    if (!o3) return Ot5(0), t;
-    for (var u3 of e14) {
-      if (u3 === 0 || u3 === o3) break;
-      if (Yo2(u3, o3, n3.hd + 16)) return Ot5(u3), t;
-    }
-    return Ot5(o3), t;
-  };
-  function vi3() {
-    return Cr4([]);
-  }
-  function Ti3(e14) {
-    return Cr4([e14 >>> 0]);
-  }
-  function Ei3(e14, t, n3, o3) {
-    return Cr4([e14 >>> 0, t >>> 0, n3 >>> 0, o3 >>> 0]);
-  }
-  var Si3 = () => {
-    var e14 = Wt5.pop();
-    e14 || Z7("no exception to throw");
-    var t = e14.Ad;
-    throw (l3(), ee3)[e14.hd + 13 >>> 0] == 0 && (Wt5.push(e14), On4(e14, true), Bn4(e14, false), Ft5++), en5(t), mt3 = t;
-  };
-  function Ai3(e14, t, n3) {
-    var o3 = new Mr4(e14 >>>= 0);
-    throw t >>>= 0, n3 >>>= 0, (l3(), w3)[o3.hd + 16 >>> 2 >>> 0] = 0, (l3(), w3)[o3.hd + 4 >>> 2 >>> 0] = t, (l3(), w3)[o3.hd + 8 >>> 2 >>> 0] = n3, en5(e14), Ft5++, mt3 = e14;
-  }
-  var xi3 = () => Ft5;
-  function Mn4(e14, t, n3, o3) {
-    return i3 ? N4(2, 1, e14, t, n3, o3) : Cn4(e14, t, n3, o3);
-  }
-  function Cn4(e14, t, n3, o3) {
-    if (e14 >>>= 0, t >>>= 0, n3 >>>= 0, o3 >>>= 0, !globalThis.SharedArrayBuffer) return 6;
-    var u3 = [];
-    return i3 && u3.length === 0 ? Mn4(e14, t, n3, o3) : (e14 = { Ge: n3, cd: e14, rd: o3, we: u3 }, i3 ? (e14.gd = "spawnThread", postMessage(e14, u3), 0) : ze2(e14));
-  }
-  function Li3(e14) {
-    throw mt3 ||= e14 >>> 0, mt3;
-  }
-  var Dn4 = globalThis.TextDecoder && new TextDecoder(), Pn4 = (e14, t, n3, o3) => {
-    if (n3 = t + n3, o3) return n3;
-    for (; e14[t] && !(t >= n3); ) ++t;
-    return t;
-  }, Un4 = (e14, t = 0, n3, o3) => {
-    if (16 < (n3 = Pn4(e14, t >>>= 0, n3, o3)) - t && e14.buffer && Dn4) return Dn4.decode(e14.buffer instanceof ArrayBuffer ? e14.subarray(t, n3) : e14.slice(t, n3));
-    for (o3 = ""; t < n3; ) {
-      var u3 = e14[t++];
-      if (128 & u3) {
-        var c2 = 63 & e14[t++];
-        if ((224 & u3) == 192) o3 += String.fromCharCode((31 & u3) << 6 | c2);
-        else {
-          var h3 = 63 & e14[t++];
-          65536 > (u3 = (240 & u3) == 224 ? (15 & u3) << 12 | c2 << 6 | h3 : (7 & u3) << 18 | c2 << 12 | h3 << 6 | 63 & e14[t++]) ? o3 += String.fromCharCode(u3) : (u3 -= 65536, o3 += String.fromCharCode(55296 | u3 >> 10, 56320 | 1023 & u3));
-        }
-      } else o3 += String.fromCharCode(u3);
-    }
-    return o3;
-  }, ht3 = (e14, t, n3) => (e14 >>>= 0) ? Un4((l3(), te3), e14, t, n3) : "";
-  function _n4(e14, t, n3) {
-    return i3 ? N4(3, 1, e14, t, n3) : 0;
-  }
-  function Rn4(e14, t) {
-    if (i3) return N4(4, 1, e14, t);
-  }
-  function Nn4(e14, t) {
-    if (i3) return N4(5, 1, e14, t);
-  }
-  function kn4(e14, t, n3) {
-    if (i3) return N4(6, 1, e14, t, n3);
-  }
-  function Wn4(e14, t, n3) {
-    return i3 ? N4(7, 1, e14, t, n3) : 0;
-  }
-  function Fn4(e14, t) {
-    if (i3) return N4(8, 1, e14, t);
-  }
-  function Gn4(e14, t, n3) {
-    if (i3) return N4(9, 1, e14, t, n3);
-  }
-  function $n4(e14, t, n3, o3) {
-    if (i3) return N4(10, 1, e14, t, n3, o3);
-  }
-  function zn4(e14, t, n3, o3) {
-    if (i3) return N4(11, 1, e14, t, n3, o3);
-  }
-  function Vn4(e14, t, n3, o3) {
-    if (i3) return N4(12, 1, e14, t, n3, o3);
-  }
-  function jn4(e14) {
-    if (i3) return N4(13, 1, e14);
-  }
-  function Hn4(e14, t) {
-    if (i3) return N4(14, 1, e14, t);
-  }
-  function qn4(e14, t, n3) {
-    if (i3) return N4(15, 1, e14, t, n3);
-  }
-  var Ii3 = () => Z7(""), Oe3 = (e14) => {
-    e14 >>>= 0;
-    for (var t = ""; ; ) {
-      var n3 = (l3(), te3)[e14++ >>> 0];
-      if (!n3) return t;
-      t += String.fromCharCode(n3);
-    }
-  }, Dr4 = {}, Pr4 = {}, Bi3 = {}, bt4 = class extends Error {
-    constructor(e14) {
-      super(e14), this.name = "BindingError";
-    }
-  };
-  function Ue2(e14, t, n3 = {}) {
-    return function(o3, u3, c2 = {}) {
-      var h3 = u3.name;
-      if (!o3) throw new bt4(`type "${h3}" must have a positive integer typeid pointer`);
-      if (Pr4.hasOwnProperty(o3)) {
-        if (c2.De) return;
-        throw new bt4(`Cannot register type '${h3}' twice`);
-      }
-      Pr4[o3] = u3, delete Bi3[o3], Dr4.hasOwnProperty(o3) && (u3 = Dr4[o3], delete Dr4[o3], u3.forEach((m3) => m3()));
-    }(e14, t, n3);
-  }
-  var Yn4 = (e14, t, n3) => {
-    switch (t) {
-      case 1:
-        return n3 ? (o3) => (l3(), ee3)[o3 >>> 0] : (o3) => (l3(), te3)[o3 >>> 0];
-      case 2:
-        return n3 ? (o3) => (l3(), De2)[o3 >>> 1 >>> 0] : (o3) => (l3(), Be2)[o3 >>> 1 >>> 0];
-      case 4:
-        return n3 ? (o3) => (l3(), M4)[o3 >>> 2 >>> 0] : (o3) => (l3(), w3)[o3 >>> 2 >>> 0];
-      case 8:
-        return n3 ? (o3) => (l3(), P3)[o3 >>> 3 >>> 0] : (o3) => (l3(), ce3)[o3 >>> 3 >>> 0];
-      default:
-        throw new TypeError(`invalid integer width (${t}): ${e14}`);
-    }
-  };
-  function Oi3(e14, t, n3, o3, u3) {
-    e14 >>>= 0, n3 >>>= 0, t = Oe3(t >>> 0);
-    let c2 = (h3) => h3;
-    if (o3 = o3 === 0n) {
-      let h3 = 8 * n3;
-      c2 = (m3) => BigInt.asUintN(h3, m3), u3 = c2(u3);
-    }
-    Ue2(e14, { name: t, bd: c2, kd: (h3, m3) => (typeof m3 == "number" && (m3 = BigInt(m3)), m3), jd: Yn4(t, n3, !o3), ld: null });
-  }
-  function Mi3(e14, t, n3, o3) {
-    Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd: function(u3) {
-      return !!u3;
-    }, kd: function(u3, c2) {
-      return c2 ? n3 : o3;
-    }, jd: function(u3) {
-      return this.bd((l3(), te3)[u3 >>> 0]);
-    }, ld: null });
-  }
-  var Jn4 = [], tt2 = [0, 1, , 1, null, 1, true, 1, false, 1];
-  function Ur4(e14) {
-    9 < (e14 >>>= 0) && --tt2[e14 + 1] === 0 && (tt2[e14] = void 0, Jn4.push(e14));
-  }
-  var we2 = (e14) => {
-    if (!e14) throw new bt4(`Cannot use deleted val. handle = ${e14}`);
-    return tt2[e14];
-  }, Se2 = (e14) => {
-    switch (e14) {
-      case void 0:
-        return 2;
-      case null:
-        return 4;
-      case true:
-        return 6;
-      case false:
-        return 8;
-      default:
-        let t = Jn4.pop() || tt2.length;
-        return tt2[t] = e14, tt2[t + 1] = 1, t;
-    }
-  };
-  function _r4(e14) {
-    return this.bd((l3(), w3)[e14 >>> 2 >>> 0]);
-  }
-  var Ci3 = { name: "emscripten::val", bd: (e14) => {
-    var t = we2(e14);
-    return Ur4(e14), t;
-  }, kd: (e14, t) => Se2(t), jd: _r4, ld: null };
-  function Di3(e14) {
-    return Ue2(e14 >>> 0, Ci3);
-  }
-  var Pi3 = (e14, t) => {
-    switch (t) {
-      case 4:
-        return function(n3) {
-          return this.bd((l3(), ne3)[n3 >>> 2 >>> 0]);
-        };
-      case 8:
-        return function(n3) {
-          return this.bd((l3(), Ee3)[n3 >>> 3 >>> 0]);
-        };
-      default:
-        throw new TypeError(`invalid float width (${t}): ${e14}`);
-    }
-  };
-  function Ui2(e14, t, n3) {
-    n3 >>>= 0, Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd: (o3) => o3, kd: (o3, u3) => u3, jd: Pi3(t, n3), ld: null });
-  }
-  function _i3(e14, t, n3, o3, u3) {
-    e14 >>>= 0, n3 >>>= 0, t = Oe3(t >>> 0);
-    let c2 = (m3) => m3;
-    if (o3 === 0) {
-      var h3 = 32 - 8 * n3;
-      c2 = (m3) => m3 << h3 >>> h3, u3 = c2(u3);
-    }
-    Ue2(e14, { name: t, bd: c2, kd: (m3, y3) => y3, jd: Yn4(t, n3, o3 !== 0), ld: null });
-  }
-  function Ri3(e14, t, n3) {
-    function o3(c2) {
-      var h3 = (l3(), w3)[c2 >>> 2 >>> 0];
-      return c2 = (l3(), w3)[c2 + 4 >>> 2 >>> 0], new u3((l3(), ee3).buffer, c2, h3);
-    }
-    var u3 = [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array][t];
-    Ue2(e14 >>>= 0, { name: n3 = Oe3(n3 >>> 0), bd: o3, jd: o3 }, { De: true });
-  }
-  var _e2 = (e14, t, n3) => {
-    var o3 = (l3(), te3);
-    if (t >>>= 0, 0 < n3) {
-      var u3 = t;
-      n3 = t + n3 - 1;
-      for (var c2 = 0; c2 < e14.length; ++c2) {
-        var h3 = e14.codePointAt(c2);
-        if (127 >= h3) {
-          if (t >= n3) break;
-          o3[t++ >>> 0] = h3;
-        } else if (2047 >= h3) {
-          if (t + 1 >= n3) break;
-          o3[t++ >>> 0] = 192 | h3 >> 6, o3[t++ >>> 0] = 128 | 63 & h3;
-        } else if (65535 >= h3) {
-          if (t + 2 >= n3) break;
-          o3[t++ >>> 0] = 224 | h3 >> 12, o3[t++ >>> 0] = 128 | h3 >> 6 & 63, o3[t++ >>> 0] = 128 | 63 & h3;
-        } else {
-          if (t + 3 >= n3) break;
-          o3[t++ >>> 0] = 240 | h3 >> 18, o3[t++ >>> 0] = 128 | h3 >> 12 & 63, o3[t++ >>> 0] = 128 | h3 >> 6 & 63, o3[t++ >>> 0] = 128 | 63 & h3, c2++;
-        }
-      }
-      o3[t >>> 0] = 0, e14 = t - u3;
-    } else e14 = 0;
-    return e14;
-  }, Re2 = (e14) => {
-    for (var t = 0, n3 = 0; n3 < e14.length; ++n3) {
-      var o3 = e14.charCodeAt(n3);
-      127 >= o3 ? t++ : 2047 >= o3 ? t += 2 : 55296 <= o3 && 57343 >= o3 ? (t += 4, ++n3) : t += 3;
-    }
-    return t;
-  };
-  function Ni3(e14, t) {
-    Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd(n3) {
-      var o3 = (l3(), w3)[n3 >>> 2 >>> 0];
-      return o3 = ht3(n3 + 4, o3, true), ve2(n3), o3;
-    }, kd(n3, o3) {
-      o3 instanceof ArrayBuffer && (o3 = new Uint8Array(o3));
-      var u3 = typeof o3 == "string";
-      if (!(u3 || ArrayBuffer.isView(o3) && o3.BYTES_PER_ELEMENT == 1)) throw new bt4("Cannot pass non-string to std::string");
-      var c2 = u3 ? Re2(o3) : o3.length, h3 = nt2(4 + c2 + 1), m3 = h3 + 4;
-      return (l3(), w3)[h3 >>> 2 >>> 0] = c2, u3 ? _e2(o3, m3, c2 + 1) : (l3(), te3).set(o3, m3 >>> 0), n3 !== null && n3.push(ve2, h3), h3;
-    }, jd: _r4, ld(n3) {
-      ve2(n3);
-    } });
-  }
-  var Xn4 = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, ki3 = (e14, t, n3) => {
-    if (e14 >>>= 1, 16 < (t = Pn4((l3(), Be2), e14, t / 2, n3)) - e14 && Xn4) return Xn4.decode((l3(), Be2).slice(e14, t));
-    for (n3 = ""; e14 < t; ++e14) {
-      var o3 = (l3(), Be2)[e14 >>> 0];
-      n3 += String.fromCharCode(o3);
-    }
-    return n3;
-  }, Wi2 = (e14, t, n3) => {
-    if (n3 ??= 2147483647, 2 > n3) return 0;
-    var o3 = t;
-    n3 = (n3 -= 2) < 2 * e14.length ? n3 / 2 : e14.length;
-    for (var u3 = 0; u3 < n3; ++u3) {
-      var c2 = e14.charCodeAt(u3);
-      (l3(), De2)[t >>> 1 >>> 0] = c2, t += 2;
-    }
-    return (l3(), De2)[t >>> 1 >>> 0] = 0, t - o3;
-  }, Fi3 = (e14) => 2 * e14.length, Gi2 = (e14, t, n3) => {
-    var o3 = "";
-    e14 >>>= 2;
-    for (var u3 = 0; !(u3 >= t / 4); u3++) {
-      var c2 = (l3(), w3)[e14 + u3 >>> 0];
-      if (!c2 && !n3) break;
-      o3 += String.fromCodePoint(c2);
-    }
-    return o3;
-  }, $i2 = (e14, t, n3) => {
-    if (t >>>= 0, n3 ??= 2147483647, 4 > n3) return 0;
-    var o3 = t;
-    n3 = o3 + n3 - 4;
-    for (var u3 = 0; u3 < e14.length; ++u3) {
-      var c2 = e14.codePointAt(u3);
-      if (65535 < c2 && u3++, (l3(), M4)[t >>> 2 >>> 0] = c2, (t += 4) + 4 > n3) break;
-    }
-    return (l3(), M4)[t >>> 2 >>> 0] = 0, t - o3;
-  }, zi3 = (e14) => {
-    for (var t = 0, n3 = 0; n3 < e14.length; ++n3) 65535 < e14.codePointAt(n3) && n3++, t += 4;
-    return t;
-  };
-  function Vi3(e14, t, n3) {
-    if (e14 >>>= 0, t >>>= 0, n3 = Oe3(n3 >>>= 0), t === 2) var o3 = ki3, u3 = Wi2, c2 = Fi3;
-    else o3 = Gi2, u3 = $i2, c2 = zi3;
-    Ue2(e14, { name: n3, bd: (h3) => {
-      var m3 = (l3(), w3)[h3 >>> 2 >>> 0];
-      return m3 = o3(h3 + 4, m3 * t, true), ve2(h3), m3;
-    }, kd: (h3, m3) => {
-      if (typeof m3 != "string") throw new bt4(`Cannot pass non-string to C++ string type ${n3}`);
-      var y3 = c2(m3), A4 = nt2(4 + y3 + t);
-      return (l3(), w3)[A4 >>> 2 >>> 0] = y3 / t, u3(m3, A4 + 4, y3 + t), h3 !== null && h3.push(ve2, A4), A4;
-    }, jd: _r4, ld(h3) {
-      ve2(h3);
-    } });
-  }
-  function ji3(e14, t) {
-    Ue2(e14 >>>= 0, { Ee: true, name: t = Oe3(t >>> 0), bd: () => {
-    }, kd: () => {
-    } });
-  }
-  function Hi2(e14) {
-    Zr3(e14 >>> 0, !f3, 1, !s3, 131072, false), xn4();
-  }
-  var le3 = (e14) => {
-    if (!V6) try {
-      if (e14(), !(0 < k3)) try {
-        i3 ? Jt5() && Kr4(x3) : Qe2(x3);
-      } catch (t) {
-        t instanceof $e2 || t == "unwind" || b3(0, t);
-      }
-    } catch (t) {
-      t instanceof $e2 || t == "unwind" || b3(0, t);
-    }
-  }, qi2 = !Atomics.waitAsync || globalThis.navigator?.userAgent && 91 > Number((navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./) || [])[2]);
-  function Rr4(e14) {
-    e14 >>>= 0, qi2 || (Atomics.waitAsync((l3(), M4), e14 >>> 2, e14).value.then(Gt5), e14 += 128, Atomics.store((l3(), M4), e14 >>> 2, 1));
-  }
-  var Gt5 = () => le3(() => {
-    var e14 = Jt5();
-    e14 && (Rr4(e14), jo2());
-  });
-  function Yi2(e14, t) {
-    (e14 >>>= 0) == t >>> 0 ? setTimeout(Gt5) : i3 ? postMessage({ nd: e14, gd: "checkMailbox" }) : (e14 = et3[e14]) && e14.postMessage({ gd: "checkMailbox" });
-  }
-  var Nr4 = [];
-  function Ji2(e14, t, n3, o3, u3) {
-    for (t >>>= 0, u3 >>>= 0, Nr4.length = 0, n3 = u3 >>> 3, o3 = u3 + o3 >>> 3; n3 < o3; ) {
-      var c2;
-      c2 = (l3(), P3)[n3++ >>> 0] ? (l3(), P3)[n3++ >>> 0] : (l3(), Ee3)[n3++ >>> 0], Nr4.push(c2);
-    }
-    return (t ? rn5[t] : Gf2[e14])(...Nr4);
-  }
-  var Xi2 = () => {
-    k3 = 0;
-  };
-  function Zi2(e14) {
-    e14 >>>= 0, i3 ? postMessage({ gd: "cleanupThread", Se: e14 }) : An4(et3[e14]);
-  }
-  function Ki2(e14) {
-  }
-  var $t4 = (e14) => {
-    try {
-      e14();
-    } catch (t) {
-      Z7(t);
-    }
-  };
-  function Qi2(e14) {
-    var t = (...n3) => {
-      zt5.push(e14);
-      try {
-        return e14(...n3);
-      } finally {
-        V6 || (zt5.pop(), Me2 && He2 === 1 && zt5.length === 0 && (He2 = 0, k3 += 1, $t4(Ra2), typeof Fibers < "u" && Fibers.df()));
-      }
-    };
-    return Qn4.set(e14, t), t;
-  }
-  var He2 = 0, Me2 = null, Zn4 = 0, zt5 = [], kr4 = /* @__PURE__ */ new Map(), Kn4 = /* @__PURE__ */ new Map(), Qn4 = /* @__PURE__ */ new Map(), eu2 = 0, Wr4 = null, tu2 = [], eo2 = (e14) => function(t) {
-    if (!V6) {
-      if (He2 === 0) {
-        var n3 = false, o3 = false;
-        t((u3 = 0) => {
-          if (!V6 && (Zn4 = u3, n3 = true, o3)) {
-            He2 = 2, $t4(() => Na2(Me2)), typeof MainLoop < "u" && MainLoop.Ae && MainLoop.resume(), u3 = false;
-            try {
-              var c2 = function() {
-                var y3 = (l3(), M4)[Me2 + 8 >>> 2 >>> 0];
-                return y3 = Kn4.get(y3), y3 = Qn4.get(y3), --k3, y3();
-              }();
-            } catch (y3) {
-              c2 = y3, u3 = true;
-            }
-            var h3 = false;
-            if (!Me2) {
-              var m3 = Wr4;
-              m3 && (Wr4 = null, (u3 ? m3.reject : m3.resolve)(c2), h3 = true);
-            }
-            if (u3 && !h3) throw c2;
-          }
-        }), o3 = true, n3 || (He2 = 1, Me2 = function() {
-          var u3 = nt2(65548), c2 = u3 + 12;
-          if ((l3(), w3)[u3 >>> 2 >>> 0] = c2, (l3(), w3)[u3 + 4 >>> 2 >>> 0] = c2 + 65536, c2 = zt5[0], !kr4.has(c2)) {
-            var h3 = eu2++;
-            kr4.set(c2, h3), Kn4.set(h3, c2);
-          }
-          return c2 = kr4.get(c2), (l3(), M4)[u3 + 8 >>> 2 >>> 0] = c2, u3;
-        }(), typeof MainLoop < "u" && MainLoop.Ae && MainLoop.pause(), $t4(() => _a3(Me2)));
-      } else He2 === 2 ? (He2 = 0, $t4(ka2), ve2(Me2), Me2 = null, tu2.forEach(le3)) : Z7(`invalid state: ${He2}`);
-      return Zn4;
-    }
-  }((t) => {
-    e14().then(t);
-  });
-  function ru2(e14) {
-    return e14 >>>= 0, eo2(async () => {
-      var t = await we2(e14);
-      return Se2(t);
-    });
-  }
-  var Fr4 = [], nu2 = (e14) => {
-    var t = Fr4.length;
-    return Fr4.push(e14), t;
-  }, ou2 = (e14, t) => {
-    for (var n3 = Array(e14), o3 = 0; o3 < e14; ++o3) {
-      var u3 = o3, c2 = (l3(), w3)[t + 4 * o3 >>> 2 >>> 0], h3 = Pr4[c2];
-      if (h3 === void 0) throw e14 = `parameter ${o3}`, c2 = Lo2(c2), t = Oe3(c2), ve2(c2), new bt4(`${e14} has unknown type ${t}`);
-      n3[u3] = h3;
-    }
-    return n3;
-  }, au2 = (e14, t, n3) => {
-    var o3 = [];
-    return e14 = e14(o3, n3), o3.length && ((l3(), w3)[t >>> 2 >>> 0] = Se2(o3)), e14;
-  }, su2 = {}, Vt5 = (e14) => {
-    var t = su2[e14];
-    return t === void 0 ? Oe3(e14) : t;
-  };
-  function iu2(e14, t, n3) {
-    var [o3, ...u3] = ou2(e14, t >>> 0);
-    t = o3.kd.bind(o3);
-    var c2 = u3.map((y3) => y3.jd.bind(y3));
-    e14--;
-    var h3 = { toValue: we2 };
-    switch (e14 = c2.map((y3, A4) => {
-      var F4 = `argFromPtr${A4}`;
-      return h3[F4] = y3, `${F4}(args${A4 ? "+" + 8 * A4 : ""})`;
-    }), n3) {
-      case 0:
-        var m3 = "toValue(handle)";
-        break;
-      case 2:
-        m3 = "new (toValue(handle))";
-        break;
-      case 3:
-        m3 = "";
-        break;
-      case 1:
-        h3.getStringOrSymbol = Vt5, m3 = "toValue(handle)[getStringOrSymbol(methodName)]";
-    }
-    return m3 += `(${e14})`, o3.Ee || (h3.toReturnWire = t, h3.emval_returnValue = au2, m3 = `return emval_returnValue(toReturnWire, destructorsRef, ${m3})`), m3 = `return function (handle, methodName, destructorsRef, args) {
-  ${m3}
-  }`, n3 = new Function(Object.keys(h3), m3)(...Object.values(h3)), m3 = `methodCaller<(${u3.map((y3) => y3.name)}) => ${o3.name}>`, nu2(Object.defineProperty(n3, "name", { value: m3 }));
-  }
-  function uu2(e14, t) {
-    return t >>>= 0, (e14 = we2(e14 >>> 0)) == we2(t);
-  }
-  function fu2(e14) {
-    return (e14 >>>= 0) ? (e14 = Vt5(e14), Se2(globalThis[e14])) : Se2(globalThis);
-  }
-  function cu2(e14) {
-    return e14 = Vt5(e14 >>> 0), Se2(r4[e14]);
-  }
-  function du2(e14, t) {
-    return t >>>= 0, e14 = we2(e14 >>> 0), t = we2(t), Se2(e14[t]);
-  }
-  function lu2(e14) {
-    9 < (e14 >>>= 0) && (tt2[e14 + 1] += 1);
-  }
-  function to2(e14, t, n3, o3, u3) {
-    return Fr4[e14 >>> 0](t >>> 0, n3 >>> 0, o3 >>> 0, u3 >>> 0);
-  }
-  function pu2(e14, t, n3, o3, u3) {
-    return to2(e14 >>> 0, t >>> 0, n3 >>> 0, o3 >>> 0, u3 >>> 0);
-  }
-  function mu2() {
-    return Se2([]);
-  }
-  function hu2(e14) {
-    e14 = we2(e14 >>> 0);
-    for (var t = Array(e14.length), n3 = 0; n3 < e14.length; n3++) t[n3] = e14[n3];
-    return Se2(t);
-  }
-  function bu2(e14) {
-    return Se2(Vt5(e14 >>> 0));
-  }
-  function gu2() {
-    return Se2({});
-  }
-  function yu2(e14) {
-    for (var t = we2(e14 >>>= 0); t.length; ) {
-      var n3 = t.pop();
-      t.pop()(n3);
-    }
-    Ur4(e14);
-  }
-  function wu2(e14, t, n3) {
-    t >>>= 0, n3 >>>= 0, e14 = we2(e14 >>> 0), t = we2(t), n3 = we2(n3), e14[t] = n3;
-  }
-  function vu2(e14, t) {
-    e14 = ae3(e14), t >>>= 0, e14 = new Date(1e3 * e14), (l3(), M4)[t >>> 2 >>> 0] = e14.getUTCSeconds(), (l3(), M4)[t + 4 >>> 2 >>> 0] = e14.getUTCMinutes(), (l3(), M4)[t + 8 >>> 2 >>> 0] = e14.getUTCHours(), (l3(), M4)[t + 12 >>> 2 >>> 0] = e14.getUTCDate(), (l3(), M4)[t + 16 >>> 2 >>> 0] = e14.getUTCMonth(), (l3(), M4)[t + 20 >>> 2 >>> 0] = e14.getUTCFullYear() - 1900, (l3(), M4)[t + 24 >>> 2 >>> 0] = e14.getUTCDay(), e14 = (e14.getTime() - Date.UTC(e14.getUTCFullYear(), 0, 1, 0, 0, 0, 0)) / 864e5 | 0, (l3(), M4)[t + 28 >>> 2 >>> 0] = e14;
-  }
-  var ro2 = (e14) => e14 % 4 == 0 && (e14 % 100 != 0 || e14 % 400 == 0), no2 = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335], oo2 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-  function Tu2(e14, t) {
-    e14 = ae3(e14), t >>>= 0, e14 = new Date(1e3 * e14), (l3(), M4)[t >>> 2 >>> 0] = e14.getSeconds(), (l3(), M4)[t + 4 >>> 2 >>> 0] = e14.getMinutes(), (l3(), M4)[t + 8 >>> 2 >>> 0] = e14.getHours(), (l3(), M4)[t + 12 >>> 2 >>> 0] = e14.getDate(), (l3(), M4)[t + 16 >>> 2 >>> 0] = e14.getMonth(), (l3(), M4)[t + 20 >>> 2 >>> 0] = e14.getFullYear() - 1900, (l3(), M4)[t + 24 >>> 2 >>> 0] = e14.getDay();
-    var n3 = (ro2(e14.getFullYear()) ? no2 : oo2)[e14.getMonth()] + e14.getDate() - 1 | 0;
-    (l3(), M4)[t + 28 >>> 2 >>> 0] = n3, (l3(), M4)[t + 36 >>> 2 >>> 0] = -60 * e14.getTimezoneOffset(), n3 = new Date(e14.getFullYear(), 6, 1).getTimezoneOffset();
-    var o3 = new Date(e14.getFullYear(), 0, 1).getTimezoneOffset();
-    e14 = 0 | (n3 != o3 && e14.getTimezoneOffset() == Math.min(o3, n3)), (l3(), M4)[t + 32 >>> 2 >>> 0] = e14;
-  }
-  function Eu2(e14) {
-    e14 >>>= 0;
-    var t = new Date((l3(), M4)[e14 + 20 >>> 2 >>> 0] + 1900, (l3(), M4)[e14 + 16 >>> 2 >>> 0], (l3(), M4)[e14 + 12 >>> 2 >>> 0], (l3(), M4)[e14 + 8 >>> 2 >>> 0], (l3(), M4)[e14 + 4 >>> 2 >>> 0], (l3(), M4)[e14 >>> 2 >>> 0], 0), n3 = (l3(), M4)[e14 + 32 >>> 2 >>> 0], o3 = t.getTimezoneOffset(), u3 = new Date(t.getFullYear(), 6, 1).getTimezoneOffset(), c2 = new Date(t.getFullYear(), 0, 1).getTimezoneOffset(), h3 = Math.min(c2, u3);
-    return 0 > n3 ? (l3(), M4)[e14 + 32 >>> 2 >>> 0] = +(u3 != c2 && h3 == o3) : 0 < n3 != (h3 == o3) && (u3 = Math.max(c2, u3), t.setTime(t.getTime() + 6e4 * ((0 < n3 ? h3 : u3) - o3))), (l3(), M4)[e14 + 24 >>> 2 >>> 0] = t.getDay(), n3 = (ro2(t.getFullYear()) ? no2 : oo2)[t.getMonth()] + t.getDate() - 1 | 0, (l3(), M4)[e14 + 28 >>> 2 >>> 0] = n3, (l3(), M4)[e14 >>> 2 >>> 0] = t.getSeconds(), (l3(), M4)[e14 + 4 >>> 2 >>> 0] = t.getMinutes(), (l3(), M4)[e14 + 8 >>> 2 >>> 0] = t.getHours(), (l3(), M4)[e14 + 12 >>> 2 >>> 0] = t.getDate(), (l3(), M4)[e14 + 16 >>> 2 >>> 0] = t.getMonth(), (l3(), M4)[e14 + 20 >>> 2 >>> 0] = t.getYear(), e14 = t.getTime(), BigInt(isNaN(e14) ? -1 : e14 / 1e3);
-  }
-  function ao2(e14, t, n3, o3, u3, c2, h3) {
-    return i3 ? N4(16, 1, e14, t, n3, o3, u3, c2, h3) : -52;
-  }
-  function so2(e14, t, n3, o3, u3, c2) {
-    if (i3) return N4(17, 1, e14, t, n3, o3, u3, c2);
-  }
-  var It5 = {}, Su2 = () => performance.timeOrigin + performance.now();
-  function io2(e14, t) {
-    if (i3) return N4(18, 1, e14, t);
-    if (It5[e14] && (clearTimeout(It5[e14].id), delete It5[e14]), !t) return 0;
-    var n3 = setTimeout(() => {
-      delete It5[e14], le3(() => Vo2(e14, performance.timeOrigin + performance.now()));
-    }, t);
-    return It5[e14] = { id: n3, cf: t }, 0;
-  }
-  function Au2(e14, t, n3, o3) {
-    e14 >>>= 0, t >>>= 0, n3 >>>= 0, o3 >>>= 0;
-    var u3 = (/* @__PURE__ */ new Date()).getFullYear(), c2 = new Date(u3, 0, 1).getTimezoneOffset();
-    u3 = new Date(u3, 6, 1).getTimezoneOffset();
-    var h3 = Math.max(c2, u3);
-    (l3(), w3)[e14 >>> 2 >>> 0] = 60 * h3, (l3(), M4)[t >>> 2 >>> 0] = +(c2 != u3), e14 = (t = (m3) => {
-      var y3 = Math.abs(m3);
-      return `UTC${0 <= m3 ? "-" : "+"}${String(Math.floor(y3 / 60)).padStart(2, "0")}${String(y3 % 60).padStart(2, "0")}`;
-    })(c2), t = t(u3), u3 < c2 ? (_e2(e14, n3, 17), _e2(t, o3, 17)) : (_e2(e14, o3, 17), _e2(t, n3, 17));
-  }
-  var xu2 = () => Date.now(), Lu2 = 1;
-  function Iu2(e14, t, n3) {
-    if (n3 >>>= 0, !(0 <= e14 && 3 >= e14)) return 28;
-    if (e14 === 0) e14 = Date.now();
-    else {
-      if (!Lu2) return 52;
-      e14 = performance.timeOrigin + performance.now();
-    }
-    return e14 = Math.round(1e6 * e14), (l3(), P3)[n3 >>> 3 >>> 0] = BigInt(e14), 0;
-  }
-  var Gr4 = [], uo2 = (e14, t) => {
-    Gr4.length = 0;
-    for (var n3; n3 = (l3(), te3)[e14++ >>> 0]; ) {
-      var o3 = n3 != 105;
-      t += (o3 &= n3 != 112) && t % 8 ? 4 : 0, Gr4.push(n3 == 112 ? (l3(), w3)[t >>> 2 >>> 0] : n3 == 106 ? (l3(), P3)[t >>> 3 >>> 0] : n3 == 105 ? (l3(), M4)[t >>> 2 >>> 0] : (l3(), Ee3)[t >>> 3 >>> 0]), t += o3 ? 8 : 4;
-    }
-    return Gr4;
-  };
-  function Bu2(e14, t, n3) {
-    return e14 >>>= 0, t = uo2(t >>> 0, n3 >>> 0), rn5[e14](...t);
-  }
-  function Ou2(e14, t, n3) {
-    return e14 >>>= 0, t = uo2(t >>> 0, n3 >>> 0), rn5[e14](...t);
-  }
-  var Mu2 = () => {
-  };
-  function Cu2(e14, t) {
-    return R4(ht3(e14 >>> 0, t >>> 0));
-  }
-  var Du2 = () => {
-    throw k3 += 1, "unwind";
-  };
-  function Pu2() {
-    return 4294901760;
-  }
-  var Uu2 = () => 1, _u2 = () => navigator.hardwareConcurrency, rt2 = {}, fo2 = (e14) => {
-    var t = Re2(e14) + 1, n3 = nt2(t);
-    return n3 && _e2(e14, n3, t), n3;
-  }, jt5 = (e14) => {
-    var t;
-    return (t = /\bwasm-function\[\d+\]:(0x[0-9a-f]+)/.exec(e14)) ? +t[1] : (t = /:(\d+):\d+(?:\)|$)/.exec(e14)) ? 2147483648 | +t[1] : 0;
-  }, co2 = (e14) => {
-    for (var t of e14) (e14 = jt5(t)) && (rt2[e14] = t);
-  };
-  function Ru2() {
-    var e14 = Error().stack.toString().split(`
-`);
-    return e14[0] == "Error" && e14.shift(), co2(e14), rt2.ne = jt5(e14[3]), rt2.Fe = e14, rt2.ne;
-  }
-  function Ht5(e14) {
-    if (!(e14 = rt2[e14 >>> 0])) return 0;
-    var t;
-    if (t = /^\s+at .*\.wasm\.(.*) \(.*\)$/.exec(e14)) e14 = t[1];
-    else if (t = /^\s+at (.*) \(.*\)$/.exec(e14)) e14 = t[1];
-    else {
-      if (!(t = /^(.+?)@/.exec(e14))) return 0;
-      e14 = t[1];
-    }
-    return ve2(Ht5.ve ?? 0), Ht5.ve = fo2(e14), Ht5.ve;
-  }
-  function Nu2(e14) {
-    e14 >>>= 0;
-    var t = (l3(), te3).length;
-    if (e14 <= t || 4294901760 < e14) return false;
-    for (var n3 = 1; 4 >= n3; n3 *= 2) {
-      var o3 = t * (1 + 0.2 / n3);
-      o3 = Math.min(o3, e14 + 100663296);
-      e: {
-        o3 = (Math.min(4294901760, 65536 * Math.ceil(Math.max(e14, o3) / 65536)) - je3.buffer.byteLength + 65535) / 65536 | 0;
-        try {
-          je3.grow(o3), de3();
-          var u3 = 1;
-          break e;
-        } catch {
-        }
-        u3 = void 0;
-      }
-      if (u3) return true;
-    }
-    return false;
-  }
-  function ku2(e14, t, n3) {
-    if (e14 >>>= 0, t >>>= 0, rt2.ne == e14) var o3 = rt2.Fe;
-    else (o3 = Error().stack.toString().split(`
-`))[0] == "Error" && o3.shift(), co2(o3);
-    for (var u3 = 3; o3[u3] && jt5(o3[u3]) != e14; ) ++u3;
-    for (e14 = 0; e14 < n3 && o3[e14 + u3]; ++e14) (l3(), M4)[t + 4 * e14 >>> 2 >>> 0] = jt5(o3[e14 + u3]);
-    return e14;
-  }
-  var Ce2 = (e14) => {
-    var t = Re2(e14) + 1, n3 = Xt5(t);
-    return _e2(e14, n3, t), n3;
-  }, gt3 = (e14) => (l3(), w3)[e14 >>> 2 >>> 0] + 4294967296 * (l3(), M4)[e14 + 4 >>> 2 >>> 0], se3 = [], lo2 = (e14, t) => {
-    se3[e14 >>> 0] = t;
-  }, Ne2 = [], qt5 = [], yt4 = (e14, t) => {
-    qt5[e14] = new Promise((n3) => t.finally(() => n3(e14)));
-  }, C3 = (e14) => {
-    if (e14) return se3[e14 >>> 0];
-  }, $r3 = (e14, t) => {
-    for (e14 = (l3(), w3)[e14 >>> 2 >>> 0]; e14; e14 = (l3(), w3)[e14 >>> 2 >>> 0]) t[(l3(), M4)[e14 + 4 >>> 2 >>> 0]](e14);
-  }, Yt5 = (e14, t, n3) => {
-    (l3(), w3)[e14 >>> 2 >>> 0] = t, (l3(), w3)[e14 + 4 >>> 2 >>> 0] = n3;
-  }, po2 = (e14) => {
-    var t = (l3(), w3)[e14 >>> 2 >>> 0];
-    return e14 = (l3(), w3)[e14 + 4 >>> 2 >>> 0], ht3(t, e14);
-  }, Ae3 = (e14) => {
-    var t = (l3(), w3)[e14 >>> 2 >>> 0];
-    return e14 = (l3(), w3)[e14 + 4 >>> 2 >>> 0], t ? ht3(t, e14) : e14 === 0 ? "" : void 0;
-  }, Wu2 = (e14) => {
-    var t = Ae3(e14 + 4), n3 = (n3 = (l3(), w3)[e14 + 12 >>> 2 >>> 0]) ? C3(n3) : "auto";
-    if (e14 += 16) {
-      var o3 = C3((l3(), w3)[e14 + 4 >>> 2 >>> 0]), u3 = (l3(), w3)[e14 + 16 >>> 2 >>> 0], c2 = (l3(), w3)[e14 + 20 >>> 2 >>> 0];
-      if (u3) {
-        for (var h3 = {}, m3 = 0; m3 < u3; ++m3) {
-          var y3 = c2 + 24 * m3;
-          h3[po2(y3 + 4)] = (l3(), Ee3)[y3 + 16 >>> 3 >>> 0];
-        }
-        u3 = h3;
-      } else u3 = void 0;
-      e14 = { module: o3, constants: u3, entryPoint: Ae3(e14 + 8) };
-    } else e14 = void 0;
-    return { label: t, layout: n3, compute: e14 };
-  }, mo2 = (e14, t) => {
-    function n3(c2, h3, m3, y3 = 0) {
-      c2 = e14[c2] ?? y3, (l3(), w3)[h3 + m3 >>> 2 >>> 0] = c2;
-    }
-    function o3(c2, h3, m3, y3 = 0) {
-      h3 += m3, c2 = e14[c2] ?? y3, (l3(), w3)[h3 >>> 2 >>> 0] = c2, y3 = (l3(), w3)[h3 >>> 2 >>> 0], (l3(), w3)[h3 + 4 >>> 2 >>> 0] = (c2 - y3) / 4294967296;
-    }
-    var u3 = (l3(), w3)[t >>> 2 >>> 0];
-    n3("maxTextureDimension1D", t, 4), n3("maxTextureDimension2D", t, 8), n3("maxTextureDimension3D", t, 12), n3("maxTextureArrayLayers", t, 16), n3("maxBindGroups", t, 20), n3("maxBindGroupsPlusVertexBuffers", t, 24), n3("maxBindingsPerBindGroup", t, 28), n3("maxDynamicUniformBuffersPerPipelineLayout", t, 32), n3("maxDynamicStorageBuffersPerPipelineLayout", t, 36), n3("maxSampledTexturesPerShaderStage", t, 40), n3("maxSamplersPerShaderStage", t, 44), n3("maxStorageBuffersPerShaderStage", t, 48), n3("maxStorageTexturesPerShaderStage", t, 52), n3("maxUniformBuffersPerShaderStage", t, 56), n3("minUniformBufferOffsetAlignment", t, 80), n3("minStorageBufferOffsetAlignment", t, 84), o3("maxUniformBufferBindingSize", t, 64), o3("maxStorageBufferBindingSize", t, 72), n3("maxVertexBuffers", t, 88), o3("maxBufferSize", t, 96), n3("maxVertexAttributes", t, 104), n3("maxVertexBufferArrayStride", t, 108), n3("maxInterStageShaderVariables", t, 112), n3("maxColorAttachments", t, 116), n3("maxColorAttachmentBytesPerSample", t, 120), n3("maxComputeWorkgroupStorageSize", t, 124), n3("maxComputeInvocationsPerWorkgroup", t, 128), n3("maxComputeWorkgroupSizeX", t, 132), n3("maxComputeWorkgroupSizeY", t, 136), n3("maxComputeWorkgroupSizeZ", t, 140), n3("maxComputeWorkgroupsPerDimension", t, 144), n3("maxImmediateSize", t, 148), u3 !== 0 && (l3(), n3("maxStorageBuffersInVertexStage", u3, 8, e14.maxStorageBuffersPerShaderStage), n3("maxStorageBuffersInFragmentStage", u3, 16, e14.maxStorageBuffersPerShaderStage), n3("maxStorageTexturesInVertexStage", u3, 12, e14.maxStorageTexturesPerShaderStage), n3("maxStorageTexturesInFragmentStage", u3, 20, e14.maxStorageTexturesPerShaderStage));
-  }, Fu2 = (e14, t) => {
-    (l3(), w3)[t + 52 >>> 2 >>> 0] = e14.subgroupMinSize, (l3(), w3)[t + 56 >>> 2 >>> 0] = e14.subgroupMaxSize;
-    var n3 = fo2(e14.vendor + e14.architecture + e14.device + e14.description), o3 = Re2(e14.vendor);
-    Yt5(t + 4, n3, o3), n3 += o3, o3 = Re2(e14.architecture), Yt5(t + 12, n3, o3), n3 += o3, o3 = Re2(e14.device), Yt5(t + 20, n3, o3), n3 += o3, o3 = Re2(e14.description), Yt5(t + 28, n3, o3), n3 += o3, (l3(), M4)[t + 36 >>> 2 >>> 0] = 2, n3 = e14.isFallbackAdapter ? 3 : 4, (l3(), M4)[t + 40 >>> 2 >>> 0] = n3, (l3(), w3)[t + 44 >>> 2 >>> 0] = 0, (l3(), w3)[t + 48 >>> 2 >>> 0] = 0, $r3(t, { 327739: (u3) => {
-      let c2 = 0, h3 = 0;
-      if (e14.subgroupMatrixConfigs) {
-        c2 = e14.subgroupMatrixConfigs.length, h3 = nt2(20 * c2);
-        for (let [m3, y3] of e14.subgroupMatrixConfigs.entries()) {
-          let A4 = h3 + 20 * m3, F4 = bo2.indexOf(y3.componentType), j4 = bo2.indexOf(y3.resultComponentType);
-          (l3(), M4)[A4 >>> 2 >>> 0] = F4, (l3(), M4)[A4 + 4 >>> 2 >>> 0] = j4, (l3(), w3)[A4 + 8 >>> 2 >>> 0] = y3.M, (l3(), w3)[A4 + 12 >>> 2 >>> 0] = y3.N, (l3(), w3)[A4 + 16 >>> 2 >>> 0] = y3.K;
-        }
-      }
-      (l3(), w3)[u3 + 12 >>> 2 >>> 0] = h3, (l3(), w3)[u3 + 8 >>> 2 >>> 0] = c2;
-    } });
-  }, Gu2 = [, , "uniform", "storage", "read-only-storage"], $u2 = [, "validation", "out-of-memory", "internal"], zu2 = [, "compatibility", "core"], ho2 = { 1: "core-features-and-limits", 2: "depth-clip-control", 3: "depth32float-stencil8", 4: "texture-compression-bc", 5: "texture-compression-bc-sliced-3d", 6: "texture-compression-etc2", 7: "texture-compression-astc", 8: "texture-compression-astc-sliced-3d", 9: "timestamp-query", 10: "indirect-first-instance", 11: "shader-f16", 12: "rg11b10ufloat-renderable", 13: "bgra8unorm-storage", 14: "float32-filterable", 15: "float32-blendable", 16: "clip-distances", 17: "dual-source-blending", 18: "subgroups", 19: "texture-formats-tier1", 20: "texture-formats-tier2", 21: "primitive-index", 22: "texture-component-swizzle", 23: "subgroup-size-control", 327692: "chromium-experimental-unorm16-texture-formats", 327729: "chromium-experimental-multi-draw-indirect", 327732: "chromium-experimental-subgroup-matrix" }, Vu2 = [, "low-power", "high-performance"], ju2 = [, "occlusion", "timestamp"], Hu2 = [, , "filtering", "non-filtering", "comparison"], qu2 = [, , "write-only", "read-only", "read-write"], bo2 = [, "f32", "f16", "u32", "i32", "u8", "i8"], Yu2 = [, "r8unorm", "r8snorm", "r8uint", "r8sint", "r16unorm", "r16snorm", "r16uint", "r16sint", "r16float", "rg8unorm", "rg8snorm", "rg8uint", "rg8sint", "r32float", "r32uint", "r32sint", "rg16unorm", "rg16snorm", "rg16uint", "rg16sint", "rg16float", "rgba8unorm", "rgba8unorm-srgb", "rgba8snorm", "rgba8uint", "rgba8sint", "bgra8unorm", "bgra8unorm-srgb", "rgb10a2uint", "rgb10a2unorm", "rg11b10ufloat", "rgb9e5ufloat", "rg32float", "rg32uint", "rg32sint", "rgba16unorm", "rgba16snorm", "rgba16uint", "rgba16sint", "rgba16float", "rgba32float", "rgba32uint", "rgba32sint", "stencil8", "depth16unorm", "depth24plus", "depth24plus-stencil8", "depth32float", "depth32float-stencil8", "bc1-rgba-unorm", "bc1-rgba-unorm-srgb", "bc2-rgba-unorm", "bc2-rgba-unorm-srgb", "bc3-rgba-unorm", "bc3-rgba-unorm-srgb", "bc4-r-unorm", "bc4-r-snorm", "bc5-rg-unorm", "bc5-rg-snorm", "bc6h-rgb-ufloat", "bc6h-rgb-float", "bc7-rgba-unorm", "bc7-rgba-unorm-srgb", "etc2-rgb8unorm", "etc2-rgb8unorm-srgb", "etc2-rgb8a1unorm", "etc2-rgb8a1unorm-srgb", "etc2-rgba8unorm", "etc2-rgba8unorm-srgb", "eac-r11unorm", "eac-r11snorm", "eac-rg11unorm", "eac-rg11snorm", "astc-4x4-unorm", "astc-4x4-unorm-srgb", "astc-5x4-unorm", "astc-5x4-unorm-srgb", "astc-5x5-unorm", "astc-5x5-unorm-srgb", "astc-6x5-unorm", "astc-6x5-unorm-srgb", "astc-6x6-unorm", "astc-6x6-unorm-srgb", "astc-8x5-unorm", "astc-8x5-unorm-srgb", "astc-8x6-unorm", "astc-8x6-unorm-srgb", "astc-8x8-unorm", "astc-8x8-unorm-srgb", "astc-10x5-unorm", "astc-10x5-unorm-srgb", "astc-10x6-unorm", "astc-10x6-unorm-srgb", "astc-10x8-unorm", "astc-10x8-unorm-srgb", "astc-10x10-unorm", "astc-10x10-unorm-srgb", "astc-12x10-unorm", "astc-12x10-unorm-srgb", "astc-12x12-unorm", "astc-12x12-unorm-srgb"], Ju2 = [, , "float", "unfilterable-float", "depth", "sint", "uint"], go2 = [, "1d", "2d", "2d-array", "cube", "cube-array", "3d"], Xu2 = { undefined: 1, unknown: 1, destroyed: 2 };
-  function Zu2(e14, t, n3, o3, u3, c2) {
-    t = ae3(t), n3 = ae3(n3), o3 >>>= 0, u3 >>>= 0, c2 >>>= 0;
-    var h3 = C3(e14 >>> 0);
-    if (e14 = {}, c2) {
-      var m3 = (l3(), w3)[c2 + 12 >>> 2 >>> 0];
-      if (m3) {
-        var y3 = (l3(), w3)[c2 + 16 >>> 2 >>> 0];
-        e14.requiredFeatures = Array.from((l3(), w3).subarray(y3 >>> 2 >>> 0, y3 + 4 * m3 >>> 2 >>> 0), (I4) => ho2[I4]);
-      }
-      if (m3 = (l3(), w3)[c2 + 20 >>> 2 >>> 0]) {
-        let I4 = function(pe3, ue3, ot2, at2 = false) {
-          ue3 += ot2, (ue3 = (l3(), w3)[ue3 >>> 2 >>> 0]) == 4294967295 || at2 && ue3 == 0 || (A4[pe3] = ue3);
-        }, q7 = function(pe3, ue3, ot2) {
-          ue3 += ot2, ot2 = (l3(), w3)[ue3 >>> 2 >>> 0];
-          var at2 = (l3(), w3)[ue3 + 4 >>> 2 >>> 0];
-          ot2 == 4294967295 && at2 == 4294967295 || (A4[pe3] = gt3(ue3));
-        };
-        var F4 = I4, j4 = q7;
-        y3 = (l3(), w3)[m3 >>> 2 >>> 0];
-        var A4 = {};
-        I4("maxTextureDimension1D", m3, 4), I4("maxTextureDimension2D", m3, 8), I4("maxTextureDimension3D", m3, 12), I4("maxTextureArrayLayers", m3, 16), I4("maxBindGroups", m3, 20), I4("maxBindGroupsPlusVertexBuffers", m3, 24), I4("maxBindingsPerBindGroup", m3, 28), I4("maxDynamicUniformBuffersPerPipelineLayout", m3, 32), I4("maxDynamicStorageBuffersPerPipelineLayout", m3, 36), I4("maxSampledTexturesPerShaderStage", m3, 40), I4("maxSamplersPerShaderStage", m3, 44), I4("maxStorageBuffersPerShaderStage", m3, 48), I4("maxStorageTexturesPerShaderStage", m3, 52), I4("maxUniformBuffersPerShaderStage", m3, 56), I4("minUniformBufferOffsetAlignment", m3, 80), I4("minStorageBufferOffsetAlignment", m3, 84), q7("maxUniformBufferBindingSize", m3, 64), q7("maxStorageBufferBindingSize", m3, 72), I4("maxVertexBuffers", m3, 88), q7("maxBufferSize", m3, 96), I4("maxVertexAttributes", m3, 104), I4("maxVertexBufferArrayStride", m3, 108), I4("maxInterStageShaderVariables", m3, 112), I4("maxColorAttachments", m3, 116), I4("maxColorAttachmentBytesPerSample", m3, 120), I4("maxComputeWorkgroupStorageSize", m3, 124), I4("maxComputeInvocationsPerWorkgroup", m3, 128), I4("maxComputeWorkgroupSizeX", m3, 132), I4("maxComputeWorkgroupSizeY", m3, 136), I4("maxComputeWorkgroupSizeZ", m3, 140), I4("maxComputeWorkgroupsPerDimension", m3, 144), I4("maxImmediateSize", m3, 148, true), y3 !== 0 && (l3(), "maxStorageBuffersInVertexStage" in GPUSupportedLimits.prototype && (I4("maxStorageBuffersInVertexStage", y3, 8), I4("maxStorageTexturesInVertexStage", y3, 12), I4("maxStorageBuffersInFragmentStage", y3, 16), I4("maxStorageTexturesInFragmentStage", y3, 20))), e14.requiredLimits = A4;
-      }
-      (m3 = (l3(), w3)[c2 + 24 >>> 2 >>> 0]) && (m3 = { label: Ae3(m3 + 4) }, e14.defaultQueue = m3), e14.label = Ae3(c2 + 4);
-    }
-    k3 += 1, yt4(t, h3.requestDevice(e14).then((I4) => {
-      --k3, le3(() => {
-        se3[u3 >>> 0] = I4.queue, se3[o3 >>> 0] = I4, k3 += 1, yt4(n3, I4.lost.then((q7) => {
-          le3(() => {
-            I4.onuncapturederror = () => {
-            };
-            var pe3 = _3(), ue3 = Ce2(q7.message);
-            qr4(n3, Xu2[q7.reason], ue3), U7(pe3);
-          }), --k3;
-        })), I4.onuncapturederror = (q7) => {
-          var pe3 = 5;
-          q7.error instanceof GPUValidationError ? pe3 = 2 : q7.error instanceof GPUOutOfMemoryError ? pe3 = 3 : q7.error instanceof GPUInternalError && (pe3 = 4);
-          var ue3 = _3();
-          q7 = Ce2(q7.error.message), Fo2(o3, pe3, q7), U7(ue3);
-        }, "adapterInfo" in I4 || (I4.adapterInfo = h3.info), Xr3(t, 1, o3, 0);
-      });
-    }, (I4) => {
-      --k3, le3(() => {
-        var q7 = _3(), pe3 = Ce2(I4.message);
-        Xr3(t, 3, o3, pe3), n3 && qr4(n3, 4, pe3), U7(q7);
-      });
-    }));
-  }
-  function Ku2(e14) {
-    var t = C3(e14 >>>= 0), n3 = Ne2[e14];
-    if (n3) {
-      for (var o3 = 0; o3 < n3.length; ++o3) n3[o3]();
-      delete Ne2[e14];
-    }
-    t.destroy();
-  }
-  function Qu2(e14, t, n3) {
-    n3 >>>= 0;
-    var o3 = C3(e14 >>>= 0);
-    n3 == 4294967295 && (n3 = void 0);
-    try {
-      var u3 = o3.getMappedRange(t >>> 0, n3);
-    } catch {
-      return 0;
-    }
-    var c2 = Qr3(16, u3.byteLength);
-    return (l3(), te3).set(new Uint8Array(u3), c2 >>> 0), Ne2[e14].push(() => ve2(c2)), c2;
-  }
-  function ef2(e14, t, n3) {
-    n3 >>>= 0;
-    var o3 = C3(e14 >>>= 0);
-    n3 == 4294967295 && (n3 = void 0);
-    try {
-      var u3 = o3.getMappedRange(t >>> 0, n3);
-    } catch {
-      return 0;
-    }
-    var c2 = Qr3(16, u3.byteLength);
-    return (l3(), te3).fill(0, c2, u3.byteLength), Ne2[e14].push(() => {
-      new Uint8Array(u3).set((l3(), te3).subarray(c2 >>> 0, c2 + u3.byteLength >>> 0)), ve2(c2);
-    }), c2;
-  }
-  function tf2(e14, t, n3, o3, u3) {
-    e14 >>>= 0, t = ae3(t), n3 = ae3(n3), u3 >>>= 0;
-    var c2 = C3(e14);
-    Ne2[e14] = [], u3 == 4294967295 && (u3 = void 0), k3 += 1, yt4(t, c2.mapAsync(n3, o3 >>> 0, u3).then(() => {
-      --k3, le3(() => {
-        Yr3(t, 1, 0);
-      });
-    }, (h3) => {
-      --k3, le3(() => {
-        _3();
-        var m3 = Ce2(h3.message);
-        Yr3(t, h3.name === "AbortError" ? 4 : h3.name === "OperationError" ? 3 : 0, m3), delete Ne2[e14];
-      });
-    }));
-  }
-  function rf2(e14) {
-    var t = C3(e14 >>>= 0), n3 = Ne2[e14];
-    if (n3) {
-      for (var o3 = 0; o3 < n3.length; ++o3) n3[o3]();
-      delete Ne2[e14], t.unmap();
-    }
-  }
-  function nf2(e14) {
-    delete se3[e14 >>> 0];
-  }
-  function of2(e14, t, n3) {
-    e14 >>>= 0, t >>>= 0, n3 >>>= 0;
-    var o3 = !!(l3(), w3)[t + 32 >>> 2 >>> 0];
-    t = { label: Ae3(t + 4), usage: (l3(), w3)[t + 16 >>> 2 >>> 0], size: gt3(t + 24), mappedAtCreation: o3 }, e14 = C3(e14);
-    try {
-      var u3 = e14.createBuffer(t);
-    } catch {
-      return false;
-    }
-    return se3[n3 >>> 0] = u3, o3 && (Ne2[n3] = []), true;
-  }
-  function af2(e14, t, n3, o3) {
-    e14 >>>= 0, t = ae3(t), o3 >>>= 0, n3 = Wu2(n3 >>> 0), e14 = C3(e14), k3 += 1, yt4(t, e14.createComputePipelineAsync(n3).then((u3) => {
-      --k3, le3(() => {
-        se3[o3 >>> 0] = u3, Hr4(t, 1, o3, 0);
-      });
-    }, (u3) => {
-      --k3, le3(() => {
-        var c2 = _3(), h3 = Ce2(u3.message);
-        Hr4(t, u3.reason === "validation" ? 3 : u3.reason === "internal" ? 4 : 0, o3, h3), U7(c2);
-      });
-    }));
-  }
-  function sf2(e14, t, n3) {
-    e14 >>>= 0, t >>>= 0, n3 >>>= 0;
-    var o3 = (l3(), w3)[t >>> 2 >>> 0], u3 = (l3(), M4)[o3 + 4 >>> 2 >>> 0];
-    t = { label: Ae3(t + 4), code: "" }, u3 === 2 && (t.code = po2(o3 + 8)), e14 = C3(e14).createShaderModule(t), se3[n3 >>> 0] = e14;
-  }
-  var uf2 = (e14) => {
-    (e14 = C3(e14)).onuncapturederror = null, e14.destroy();
-  };
-  function ff2(e14, t) {
-    t = ae3(t), e14 = C3(e14 >>> 0), k3 += 1, yt4(t, e14.popErrorScope().then((n3) => {
-      --k3, le3(() => {
-        var o3 = 5;
-        n3 ? n3 instanceof GPUValidationError ? o3 = 2 : n3 instanceof GPUOutOfMemoryError ? o3 = 3 : n3 instanceof GPUInternalError && (o3 = 4) : o3 = 1;
-        var u3 = _3(), c2 = n3 ? Ce2(n3.message) : 0;
-        Jr4(t, 1, o3, c2), U7(u3);
-      });
-    }, (n3) => {
-      --k3, le3(() => {
-        var o3 = _3(), u3 = Ce2(n3.message);
-        Jr4(t, 1, 5, u3), U7(o3);
-      });
-    }));
-  }
-  function cf2(e14, t, n3, o3) {
-    if (t = ae3(t), o3 >>>= 0, n3 >>>= 0) {
-      var u3 = { featureLevel: zu2[(l3(), M4)[n3 + 4 >>> 2 >>> 0]], powerPreference: Vu2[(l3(), M4)[n3 + 8 >>> 2 >>> 0]], forceFallbackAdapter: !!(l3(), w3)[n3 + 12 >>> 2 >>> 0] };
-      (e14 = (l3(), w3)[n3 >>> 2 >>> 0]) !== 0 && (l3(), u3.ff = !!(l3(), w3)[e14 + 8 >>> 2 >>> 0]);
-    }
-    "gpu" in navigator ? (k3 += 1, yt4(t, navigator.gpu.requestAdapter(u3).then((c2) => {
-      --k3, le3(() => {
-        if (c2) se3[o3 >>> 0] = c2, Bt5(t, 1, o3, 0);
-        else {
-          var h3 = _3(), m3 = Ce2("WebGPU not available on this browser (requestAdapter returned null)");
-          Bt5(t, 3, o3, m3), U7(h3);
-        }
-      });
-    }, (c2) => {
-      --k3, le3(() => {
-        var h3 = _3(), m3 = Ce2(c2.message);
-        Bt5(t, 4, o3, m3), U7(h3);
-      });
-    }))) : (u3 = _3(), e14 = Ce2("WebGPU not available on this browser (navigator.gpu is not available)"), Bt5(t, 3, o3, e14), U7(u3));
-  }
-  function df2(e14, t, n3) {
-    return e14 >>>= 0, t >>>= 0, n3 >>>= 0, eo2(async () => {
-      var o3 = [];
-      if (n3) {
-        var u3 = (l3(), M4)[n3 >>> 2 >>> 0];
-        o3.length = t + 1, o3[t] = new Promise((m3) => setTimeout(m3, u3, 0));
-      } else o3.length = t;
-      for (var c2 = 0; c2 < t; ++c2) {
-        var h3 = gt3(e14 + 8 * c2);
-        if (!(h3 in qt5)) return h3;
-        o3[c2] = qt5[h3];
-      }
-      return o3 = await Promise.race(o3), delete qt5[o3], o3;
-    });
-  }
-  var zr4, Vr4 = {}, yo2 = () => {
-    if (!zr4) {
-      var e14, t = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8", _: "./this.program" };
-      for (e14 in Vr4) Vr4[e14] === void 0 ? delete t[e14] : t[e14] = Vr4[e14];
-      var n3 = [];
-      for (e14 in t) n3.push(`${e14}=${t[e14]}`);
-      zr4 = n3;
-    }
-    return zr4;
-  };
-  function wo2(e14, t) {
-    if (i3) return N4(19, 1, e14, t);
-    e14 >>>= 0, t >>>= 0;
-    var n3, o3 = 0, u3 = 0;
-    for (n3 of yo2()) {
-      var c2 = t + o3;
-      (l3(), w3)[e14 + u3 >>> 2 >>> 0] = c2, o3 += _e2(n3, c2, 1 / 0) + 1, u3 += 4;
-    }
-    return 0;
-  }
-  function vo2(e14, t) {
-    if (i3) return N4(20, 1, e14, t);
-    e14 >>>= 0, t >>>= 0;
-    var n3 = yo2();
-    for (var o3 of ((l3(), w3)[e14 >>> 2 >>> 0] = n3.length, e14 = 0, n3)) e14 += Re2(o3) + 1;
-    return (l3(), w3)[t >>> 2 >>> 0] = e14, 0;
-  }
-  function To2(e14) {
-    return i3 ? N4(21, 1, e14) : 52;
-  }
-  function Eo2(e14, t, n3, o3, u3) {
-    return i3 ? N4(22, 1, e14, t, n3, o3, u3) : 52;
-  }
-  function So2(e14, t, n3, o3) {
-    return i3 ? N4(23, 1, e14, t, n3, o3) : 52;
-  }
-  function Ao2(e14, t, n3, o3) {
-    return i3 ? N4(24, 1, e14, t, n3, o3) : 70;
-  }
-  var lf2 = [null, [], []];
-  function xo2(e14, t, n3, o3) {
-    if (i3) return N4(25, 1, e14, t, n3, o3);
-    t >>>= 0, n3 >>>= 0, o3 >>>= 0;
-    for (var u3 = 0, c2 = 0; c2 < n3; c2++) {
-      var h3 = (l3(), w3)[t >>> 2 >>> 0], m3 = (l3(), w3)[t + 4 >>> 2 >>> 0];
-      t += 8;
-      for (var y3 = 0; y3 < m3; y3++) {
-        var A4 = e14, F4 = (l3(), te3)[h3 + y3 >>> 0], j4 = lf2[A4];
-        F4 === 0 || F4 === 10 ? ((A4 === 1 ? Y7 : R4)(Un4(j4)), j4.length = 0) : j4.push(F4);
-      }
-      u3 += m3;
-    }
-    return (l3(), w3)[o3 >>> 2 >>> 0] = u3, 0;
-  }
-  function pf2(e14) {
-    return e14 >>> 0;
-  }
-  function mf2(e14, t) {
-    return mo2(C3(e14 >>> 0).limits, t >>> 0), 1;
-  }
-  function hf2(e14, t) {
-    return C3(e14 >>> 0).features.has(ho2[t]);
-  }
-  function bf2(e14) {
-    return BigInt(C3(e14 >>> 0).size);
-  }
-  function gf2(e14) {
-    return BigInt(C3(e14 >>> 0).usage);
-  }
-  function yf2(e14, t) {
-    if (e14 >>>= 0, t >>>= 0) {
-      var n3 = Ae3(t + 4);
-      n3 = { label: n3, timestampWrites: t = (t = (l3(), w3)[t + 12 >>> 2 >>> 0]) !== 0 ? { querySet: C3((l3(), w3)[t + 4 >>> 2 >>> 0]), beginningOfPassWriteIndex: (l3(), w3)[t + 8 >>> 2 >>> 0], endOfPassWriteIndex: (l3(), w3)[t + 12 >>> 2 >>> 0] } : void 0 };
-    }
-    return t = C3(e14), e14 = Uo2(0), n3 = t.beginComputePass(n3), se3[e14 >>> 0] = n3, e14;
-  }
-  function wf2(e14, t, n3, o3) {
-    n3 = ae3(n3), (o3 = ae3(o3)) == -1 && (o3 = void 0), (e14 = C3(e14 >>> 0)).clearBuffer(C3(t >>> 0), n3, o3);
-  }
-  function vf2(e14, t, n3, o3, u3, c2) {
-    n3 = ae3(n3), u3 = ae3(u3), c2 = ae3(c2), C3(e14 >>> 0).copyBufferToBuffer(C3(t >>> 0), n3, C3(o3 >>> 0), u3, c2);
-  }
-  function Tf2(e14) {
-    var t = C3(e14 >>> 0);
-    return e14 = Do2(0), t = t.finish(), se3[e14 >>> 0] = t, e14;
-  }
-  function Ef2(e14, t, n3, o3, u3, c2) {
-    c2 = ae3(c2), C3(e14 >>> 0).resolveQuerySet(C3(t >>> 0), n3, o3, C3(u3 >>> 0), c2);
-  }
-  function Sf2(e14, t, n3, o3) {
-    C3(e14 >>> 0).dispatchWorkgroups(t, n3, o3);
-  }
-  function Af2(e14, t, n3) {
-    n3 = ae3(n3), C3(e14 >>> 0).dispatchWorkgroupsIndirect(C3(t >>> 0), n3);
-  }
-  function xf2(e14) {
-    C3(e14 >>> 0).end();
-  }
-  function Lf2(e14, t, n3, o3, u3) {
-    o3 >>>= 0, u3 >>>= 0, e14 = C3(e14 >>> 0), n3 = C3(n3 >>> 0), o3 == 0 ? e14.setBindGroup(t, n3) : e14.setBindGroup(t, n3, (l3(), w3), u3 >>> 2, o3);
-  }
-  function If2(e14, t) {
-    C3(e14 >>> 0).setPipeline(C3(t >>> 0));
-  }
-  function Bf2(e14, t, n3) {
-    C3(e14 >>> 0).ef(C3(t >>> 0), n3);
-  }
-  function Of2(e14, t) {
-    function n3(u3) {
-      var c2 = (l3(), w3)[u3 + 8 >>> 2 >>> 0], h3 = (l3(), w3)[u3 + 32 >>> 2 >>> 0], m3 = (l3(), w3)[u3 + 36 >>> 2 >>> 0], y3 = 0;
-      return $r3(u3, { 14: (A4) => {
-        y3 = (l3(), w3)[A4 + 8 >>> 2 >>> 0];
-      } }), c2 ? ((h3 = gt3(u3 + 24)) == -1 && (h3 = void 0), c2 = { buffer: C3(c2), offset: gt3(u3 + 16), size: h3 }) : c2 = C3(h3 || m3 || y3), { binding: (l3(), w3)[u3 + 4 >>> 2 >>> 0], resource: c2 };
-    }
-    e14 >>>= 0, t = { label: Ae3((t >>>= 0) + 4), layout: C3((l3(), w3)[t + 12 >>> 2 >>> 0]), entries: function(u3, c2) {
-      for (var h3 = [], m3 = 0; m3 < u3; ++m3) h3.push(n3(c2 + 40 * m3));
-      return h3;
-    }((l3(), w3)[t + 16 >>> 2 >>> 0], (l3(), w3)[t + 20 >>> 2 >>> 0]) }, e14 = C3(e14);
-    var o3 = Mo2(0);
-    return lo2(o3, e14.createBindGroup(t)), o3;
-  }
-  function Mf2(e14, t) {
-    function n3(y3) {
-      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
-      if (A4) return { type: Gu2[A4], hasDynamicOffset: !!(l3(), w3)[y3 + 8 >>> 2 >>> 0], minBindingSize: gt3(y3 + 16) };
-    }
-    function o3(y3) {
-      if (y3 = (l3(), w3)[y3 + 4 >>> 2 >>> 0]) return { type: Hu2[y3] };
-    }
-    function u3(y3) {
-      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
-      if (A4) return { sampleType: Ju2[A4], viewDimension: go2[(l3(), M4)[y3 + 8 >>> 2 >>> 0]], multisampled: !!(l3(), w3)[y3 + 12 >>> 2 >>> 0] };
-    }
-    function c2(y3) {
-      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
-      if (A4) return { access: qu2[A4], format: Yu2[(l3(), M4)[y3 + 8 >>> 2 >>> 0]], viewDimension: go2[(l3(), M4)[y3 + 12 >>> 2 >>> 0]] };
-    }
-    function h3(y3) {
-      var A4 = { binding: (l3(), w3)[y3 + 4 >>> 2 >>> 0], visibility: (l3(), w3)[y3 + 8 >>> 2 >>> 0], buffer: n3(y3 + 24), sampler: o3(y3 + 48), texture: u3(y3 + 56), storageTexture: c2(y3 + 72) };
-      return $r3(y3, { 13: () => {
-        A4.externalTexture = {};
-      } }), A4;
-    }
-    e14 >>>= 0, t = { label: Ae3((t >>>= 0) + 4), entries: function(y3, A4) {
-      for (var F4 = [], j4 = 0; j4 < y3; ++j4) F4.push(h3(A4 + 88 * j4));
-      return F4;
-    }((l3(), w3)[t + 12 >>> 2 >>> 0], (l3(), w3)[t + 16 >>> 2 >>> 0]) }, e14 = C3(e14);
-    var m3 = Co2(0);
-    return lo2(m3, e14.createBindGroupLayout(t)), m3;
-  }
-  function Cf2(e14, t) {
-    var n3;
-    return e14 >>>= 0, (t >>>= 0) && (n3 = { label: Ae3(t + 4) }), t = C3(e14), e14 = Po2(0), n3 = t.createCommandEncoder(n3), se3[e14 >>> 0] = n3, e14;
-  }
-  function Df2(e14, t) {
-    e14 >>>= 0, t >>>= 0;
-    for (var n3 = (l3(), w3)[t + 12 >>> 2 >>> 0], o3 = (l3(), w3)[t + 16 >>> 2 >>> 0], u3 = [], c2 = 0; c2 < n3; ++c2) u3.push(C3((l3(), w3)[o3 + 4 * c2 >>> 2 >>> 0]));
-    return t = { label: Ae3(t + 4), bindGroupLayouts: u3, immediateSize: (l3(), w3)[t + 20 >>> 2 >>> 0] }, n3 = C3(e14), e14 = _o2(0), t = n3.createPipelineLayout(t), se3[e14 >>> 0] = t, e14;
-  }
-  function Pf2(e14, t) {
-    e14 >>>= 0, t >>>= 0, t = { type: ju2[(l3(), M4)[t + 12 >>> 2 >>> 0]], count: (l3(), w3)[t + 16 >>> 2 >>> 0] };
-    var n3 = C3(e14);
-    return e14 = Ro2(0), t = n3.createQuerySet(t), se3[e14 >>> 0] = t, e14;
-  }
-  function Uf2(e14, t) {
-    return Fu2(C3(e14 >>> 0).adapterInfo, t >>> 0), 1;
-  }
-  var _f2 = { "core-features-and-limits": 1, "depth-clip-control": 2, "depth32float-stencil8": 3, "texture-compression-bc": 4, "texture-compression-bc-sliced-3d": 5, "texture-compression-etc2": 6, "texture-compression-astc": 7, "texture-compression-astc-sliced-3d": 8, "timestamp-query": 9, "indirect-first-instance": 10, "shader-f16": 11, "rg11b10ufloat-renderable": 12, "bgra8unorm-storage": 13, "float32-filterable": 14, "float32-blendable": 15, "clip-distances": 16, "dual-source-blending": 17, subgroups: 18, "texture-formats-tier1": 19, "texture-formats-tier2": 20, "primitive-index": 21, "texture-component-swizzle": 22, "subgroup-size-control": 23, "chromium-experimental-unorm16-texture-formats": 327692, "chromium-experimental-multi-draw-indirect": 327729, "chromium-experimental-subgroup-matrix": 327732 };
-  function Rf2(e14, t) {
-    t >>>= 0;
-    var n3 = C3(e14 >>> 0);
-    e14 = nt2(4 * n3.features.size);
-    var o3 = 0, u3 = 0;
-    for (let c2 of n3.features) 0 <= (n3 = _f2[c2]) && ((l3(), M4)[e14 + o3 >>> 2 >>> 0] = n3, o3 += 4, u3++);
-    (l3(), w3)[t + 4 >>> 2 >>> 0] = e14, (l3(), w3)[t >>> 2 >>> 0] = u3;
-  }
-  function Nf2(e14, t) {
-    return mo2(C3(e14 >>> 0).limits, t >>> 0), 1;
-  }
-  function kf2(e14, t) {
-    C3(e14 >>> 0).pushErrorScope($u2[t]);
-  }
-  function Wf2(e14, t, n3) {
-    t >>>= 0, n3 >>>= 0, e14 = C3(e14 >>> 0), t = Array.from((l3(), M4).subarray(n3 >>> 2 >>> 0, n3 + 4 * t >>> 2 >>> 0), (o3) => C3(o3)), e14.submit(t);
-  }
-  function Ff2(e14, t, n3, o3, u3) {
-    n3 = ae3(n3), o3 >>>= 0, u3 >>>= 0, e14 = C3(e14 >>> 0), t = C3(t >>> 0), o3 = (l3(), te3).subarray(o3 >>> 0, o3 + u3 >>> 0), e14.writeBuffer(t, n3, o3, 0, u3);
-  }
-  i3 || function() {
-    for (var e14 = r4.numThreads - 1; e14--; ) In4();
-    kt5.push(async () => {
-      var t = async function() {
-        if (!i3) return Promise.all(Pe2.map(Ln4));
-      }();
-      be2++, await t, --be2 == 0 && he2 && (t = he2, he2 = null, t());
-    });
-  }(), i3 || (je3 = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), de3()), r4.wasmBinary && (S3 = r4.wasmBinary), r4.stackSave = () => _3(), r4.stackRestore = (e14) => U7(e14), r4.stackAlloc = (e14) => Xt5(e14), r4.setValue = function(e14, t, n3 = "i8") {
-    switch (n3.endsWith("*") && (n3 = "*"), n3) {
-      case "i1":
-      case "i8":
-        (l3(), ee3)[e14 >>> 0] = t;
-        break;
-      case "i16":
-        (l3(), De2)[e14 >>> 1 >>> 0] = t;
-        break;
-      case "i32":
-        (l3(), M4)[e14 >>> 2 >>> 0] = t;
-        break;
-      case "i64":
-        (l3(), P3)[e14 >>> 3 >>> 0] = BigInt(t);
-        break;
-      case "float":
-        (l3(), ne3)[e14 >>> 2 >>> 0] = t;
-        break;
-      case "double":
-        (l3(), Ee3)[e14 >>> 3 >>> 0] = t;
-        break;
-      case "*":
-        (l3(), w3)[e14 >>> 2 >>> 0] = t;
-        break;
-      default:
-        Z7(`invalid type for setValue: ${n3}`);
-    }
-  }, r4.getValue = function(e14, t = "i8") {
-    switch (t.endsWith("*") && (t = "*"), t) {
-      case "i1":
-      case "i8":
-        return (l3(), ee3)[e14 >>> 0];
-      case "i16":
-        return (l3(), De2)[e14 >>> 1 >>> 0];
-      case "i32":
-        return (l3(), M4)[e14 >>> 2 >>> 0];
-      case "i64":
-        return (l3(), P3)[e14 >>> 3 >>> 0];
-      case "float":
-        return (l3(), ne3)[e14 >>> 2 >>> 0];
-      case "double":
-        return (l3(), Ee3)[e14 >>> 3 >>> 0];
-      case "*":
-        return (l3(), w3)[e14 >>> 2 >>> 0];
-      default:
-        Z7(`invalid type for getValue: ${t}`);
-    }
-  }, r4.UTF8ToString = ht3, r4.stringToUTF8 = _e2, r4.lengthBytesUTF8 = Re2;
-  var Lo2, Io2, Bo2, jr4, Jt5, ve2, nt2, Oo2, Mo2, Co2, Do2, Po2, Uo2, _o2, Ro2, No2, ko2, Wo2, Hr4, qr4, Yr3, Jr4, Bt5, Xr3, Fo2, Zr3, Go2, $o2, zo2, Kr4, Vo2, jo2, Qr3, W7, Ot5, Ho2, U7, Xt5, _3, qo2, en5, Yo2, Jo2, Xo2, tn5, Zo2, Ko2, Qo2, ea2, ta2, ra2, na2, oa2, aa2, sa2, ia2, ua2, fa2, ca2, da2, la2, pa2, ma2, ha2, ba2, ga2, ya, wa2, va2, Ta2, Ea2, Sa2, Aa2, xa2, La2, Ia2, Ba2, Oa2, Ma2, Ca2, Da2, Pa2, Ua2, _a3, Ra2, Na2, ka2, ke3, Gf2 = [ye2, Ve2, Mn4, _n4, Rn4, Nn4, kn4, Wn4, Fn4, Gn4, $n4, zn4, Vn4, jn4, Hn4, qn4, ao2, so2, io2, wo2, vo2, To2, Eo2, So2, Ao2, xo2], rn5 = { 1428092: (e14, t, n3, o3, u3) => {
-    if (r4 === void 0 || !r4.md) return 1;
-    if ((e14 = ht3(Number(e14 >>> 0))).startsWith("./") && (e14 = e14.substring(2)), !(e14 = r4.md.get(e14))) return 2;
-    if (t = Number(t >>> 0), n3 = Number(n3 >>> 0), o3 = Number(o3 >>> 0), t + n3 > e14.byteLength) return 3;
-    try {
-      let c2 = e14.subarray(t, t + n3);
-      switch (u3) {
-        case 0:
-          (l3(), te3).set(c2, o3 >>> 0);
-          break;
-        case 1:
-          r4.xe ? r4.xe(o3, c2) : r4.Ze(o3, c2);
-          break;
-        default:
-          return 4;
-      }
-      return 0;
-    } catch {
-      return 4;
-    }
-  }, 1428916: () => typeof navigator < "u" && navigator.gpu ? 1 : 0, 1428988: (e14, t, n3) => {
-    r4.ze(e14, (l3(), te3).subarray(t >>> 0, t + n3 >>> 0));
-  }, 1429052: () => r4.Xe(), 1429094: (e14) => {
-    r4.ye(e14);
-  }, 1429131: () => typeof wasmOffsetConverter < "u" };
-  function $f() {
-    return typeof wasmOffsetConverter < "u";
-  }
-  function zf2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      return sa2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Vf2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      return oa2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      W7(1, 0);
-    }
-  }
-  function jf2(e14) {
-    var t = _3();
-    try {
-      ta2(e14);
-    } catch (n3) {
-      if (U7(t), n3 !== n3 + 0) throw n3;
-      W7(1, 0);
-    }
-  }
-  function Hf2(e14, t) {
-    var n3 = _3();
-    try {
-      return tn5(e14, t);
-    } catch (o3) {
-      if (U7(n3), o3 !== o3 + 0) throw o3;
-      W7(1, 0);
-    }
-  }
-  function qf2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      Xo2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      W7(1, 0);
-    }
-  }
-  function Yf2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      return da2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Jf2(e14, t) {
-    var n3 = _3();
-    try {
-      ia2(e14, t);
-    } catch (o3) {
-      if (U7(n3), o3 !== o3 + 0) throw o3;
-      W7(1, 0);
-    }
-  }
-  function Xf2(e14, t, n3, o3, u3, c2, h3) {
-    var m3 = _3();
-    try {
-      return na2(e14, t, n3, o3, u3, c2, h3);
-    } catch (y3) {
-      if (U7(m3), y3 !== y3 + 0) throw y3;
-      W7(1, 0);
-    }
-  }
-  function Zf2(e14, t, n3, o3, u3, c2) {
-    var h3 = _3();
-    try {
-      Zo2(e14, t, n3, o3, u3, c2);
-    } catch (m3) {
-      if (U7(h3), m3 !== m3 + 0) throw m3;
-      W7(1, 0);
-    }
-  }
-  function Kf2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      Qo2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Qf2(e14, t, n3, o3, u3, c2, h3) {
-    var m3 = _3();
-    try {
-      fa2(e14, t, n3, o3, u3, c2, h3);
-    } catch (y3) {
-      if (U7(m3), y3 !== y3 + 0) throw y3;
-      W7(1, 0);
-    }
-  }
-  function ec3(e14, t, n3, o3, u3, c2, h3) {
-    var m3 = _3();
-    try {
-      ca2(e14, t, n3, o3, u3, c2, h3);
-    } catch (y3) {
-      if (U7(m3), y3 !== y3 + 0) throw y3;
-      W7(1, 0);
-    }
-  }
-  function tc2(e14, t, n3, o3, u3, c2, h3, m3) {
-    var y3 = _3();
-    try {
-      va2(e14, t, n3, o3, u3, c2, h3, m3);
-    } catch (A4) {
-      if (U7(y3), A4 !== A4 + 0) throw A4;
-      W7(1, 0);
-    }
-  }
-  function rc2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4) {
-    var I4 = _3();
-    try {
-      la2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4);
-    } catch (q7) {
-      if (U7(I4), q7 !== q7 + 0) throw q7;
-      W7(1, 0);
-    }
-  }
-  function nc2(e14, t, n3, o3, u3) {
-    var c2 = _3();
-    try {
-      return ua2(e14, t, n3, o3, u3);
-    } catch (h3) {
-      if (U7(c2), h3 !== h3 + 0) throw h3;
-      W7(1, 0);
-    }
-  }
-  function oc2(e14, t, n3, o3, u3, c2) {
-    var h3 = _3();
-    try {
-      Ta2(e14, t, n3, o3, u3, c2);
-    } catch (m3) {
-      if (U7(h3), m3 !== m3 + 0) throw m3;
-      W7(1, 0);
-    }
-  }
-  function ac2(e14, t, n3, o3, u3) {
-    var c2 = _3();
-    try {
-      ra2(e14, t, n3, o3, u3);
-    } catch (h3) {
-      if (U7(c2), h3 !== h3 + 0) throw h3;
-      W7(1, 0);
-    }
-  }
-  function sc2(e14, t, n3, o3, u3, c2, h3, m3) {
-    var y3 = _3();
-    try {
-      aa2(e14, t, n3, o3, u3, c2, h3, m3);
-    } catch (A4) {
-      if (U7(y3), A4 !== A4 + 0) throw A4;
-      W7(1, 0);
-    }
-  }
-  function ic2(e14) {
-    var t = _3();
-    try {
-      return Ea2(e14);
-    } catch (n3) {
-      if (U7(t), n3 !== n3 + 0) throw n3;
-      W7(1, 0);
-    }
-  }
-  function uc2(e14, t, n3, o3, u3, c2, h3, m3, y3) {
-    var A4 = _3();
-    try {
-      Ko2(e14, t, n3, o3, u3, c2, h3, m3, y3);
-    } catch (F4) {
-      if (U7(A4), F4 !== F4 + 0) throw F4;
-      W7(1, 0);
-    }
-  }
-  function fc2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      return ea2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      W7(1, 0);
-    }
-  }
-  function cc2(e14, t) {
-    var n3 = _3();
-    try {
-      return Pa2(e14, t);
-    } catch (o3) {
-      if (U7(n3), o3 !== o3 + 0) throw o3;
-      return W7(1, 0), 0n;
-    }
-  }
-  function dc2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      return Sa2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function lc2(e14, t, n3, o3, u3, c2, h3) {
-    var m3 = _3();
-    try {
-      Ua2(e14, t, n3, o3, u3, c2, h3);
-    } catch (y3) {
-      if (U7(m3), y3 !== y3 + 0) throw y3;
-      W7(1, 0);
-    }
-  }
-  function pc2(e14) {
-    var t = _3();
-    try {
-      return pa2(e14);
-    } catch (n3) {
-      if (U7(t), n3 !== n3 + 0) throw n3;
-      return W7(1, 0), 0n;
-    }
-  }
-  function mc2(e14, t, n3, o3, u3) {
-    var c2 = _3();
-    try {
-      return Aa2(e14, t, n3, o3, u3);
-    } catch (h3) {
-      if (U7(c2), h3 !== h3 + 0) throw h3;
-      W7(1, 0);
-    }
-  }
-  function hc2(e14, t, n3, o3, u3, c2) {
-    var h3 = _3();
-    try {
-      return xa2(e14, t, n3, o3, u3, c2);
-    } catch (m3) {
-      if (U7(h3), m3 !== m3 + 0) throw m3;
-      W7(1, 0);
-    }
-  }
-  function bc2(e14, t, n3, o3, u3, c2) {
-    var h3 = _3();
-    try {
-      return ya(e14, t, n3, o3, u3, c2);
-    } catch (m3) {
-      if (U7(h3), m3 !== m3 + 0) throw m3;
-      W7(1, 0);
-    }
-  }
-  function gc2(e14, t, n3, o3, u3, c2) {
-    var h3 = _3();
-    try {
-      return La2(e14, t, n3, o3, u3, c2);
-    } catch (m3) {
-      if (U7(h3), m3 !== m3 + 0) throw m3;
-      W7(1, 0);
-    }
-  }
-  function yc2(e14, t, n3, o3, u3, c2, h3, m3) {
-    var y3 = _3();
-    try {
-      return wa2(e14, t, n3, o3, u3, c2, h3, m3);
-    } catch (A4) {
-      if (U7(y3), A4 !== A4 + 0) throw A4;
-      W7(1, 0);
-    }
-  }
-  function wc2(e14, t, n3, o3, u3) {
-    var c2 = _3();
-    try {
-      return Ia2(e14, t, n3, o3, u3);
-    } catch (h3) {
-      if (U7(c2), h3 !== h3 + 0) throw h3;
-      return W7(1, 0), 0n;
-    }
-  }
-  function vc2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      return Ba2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Tc2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      return Oa2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Ec2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4) {
-    var I4 = _3();
-    try {
-      return Ma2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4);
-    } catch (q7) {
-      if (U7(I4), q7 !== q7 + 0) throw q7;
-      W7(1, 0);
-    }
-  }
-  function Sc2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4) {
-    var j4 = _3();
-    try {
-      Ca2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4);
-    } catch (I4) {
-      if (U7(j4), I4 !== I4 + 0) throw I4;
-      W7(1, 0);
-    }
-  }
-  function Ac2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4, I4, q7, pe3, ue3) {
-    var ot2 = _3();
-    try {
-      Da2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4, I4, q7, pe3, ue3);
-    } catch (at2) {
-      if (U7(ot2), at2 !== at2 + 0) throw at2;
-      W7(1, 0);
-    }
-  }
-  function xc2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      return ha2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      return W7(1, 0), 0n;
-    }
-  }
-  function Lc2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      return ma2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      W7(1, 0);
-    }
-  }
-  function Ic2(e14, t, n3) {
-    var o3 = _3();
-    try {
-      return ba2(e14, t, n3);
-    } catch (u3) {
-      if (U7(o3), u3 !== u3 + 0) throw u3;
-      W7(1, 0);
-    }
-  }
-  function Bc2(e14, t, n3, o3) {
-    var u3 = _3();
-    try {
-      ga2(e14, t, n3, o3);
-    } catch (c2) {
-      if (U7(u3), c2 !== c2 + 0) throw c2;
-      W7(1, 0);
-    }
-  }
-  function Zt5() {
-    if (0 < be2) he2 = Zt5;
-    else if (i3) L4?.(r4), re3();
-    else {
-      for (var e14 = kt5; 0 < e14.length; ) e14.shift()(r4);
-      0 < be2 ? he2 = Zt5 : (r4.calledRun = true, V6 || (re3(), L4?.(r4)));
-    }
-  }
-  return i3 || (ke3 = await pt3(), Zt5()), r4.PTR_SIZE = 4, r4.webgpuInit = (e14) => {
-    let t = /* @__PURE__ */ new WeakMap(), n3, o3, u3 = 1;
-    r4.webgpuRegisterDevice = (m3) => {
-      if (o3 !== void 0) throw Error("another WebGPU EP inference session is being created.");
-      if (m3) {
-        var y3 = t.get(m3);
-        if (!y3) {
-          let A4 = ((F4, j4 = 0) => {
-            var I4 = Wo2(j4);
-            return j4 = ko2(j4, I4), se3[I4 >>> 0] = F4.queue, se3[j4 >>> 0] = F4, j4;
-          })(m3, y3 = Bo2());
-          y3 = [u3++, y3, A4], t.set(m3, y3);
-        }
-        return n3 = m3, o3 = y3[0], y3;
-      }
-      n3 = void 0, o3 = 0;
-    };
-    let c2 = /* @__PURE__ */ new Map();
-    r4.webgpuOnCreateSession = (m3) => {
-      if (o3 !== void 0) {
-        var y3 = o3;
-        if (o3 = void 0, m3) {
-          let A4 = jr4(y3);
-          c2.set(m3, A4), y3 === 0 && e14(n3 ?? C3(A4));
-        }
-        n3 = void 0;
-      }
-    }, r4.webgpuOnReleaseSession = (m3) => {
-      c2.delete(m3);
-    };
-    let h3 = Symbol("gpuBufferMetadata");
-    r4.webgpuRegisterBuffer = (m3, y3, A4) => {
-      if (A4) return m3[h3] = [A4, NaN], A4;
-      if (A4 = m3[h3]) return A4[1]++, A4[0];
-      if ((y3 = c2.get(y3)) === void 0) throw Error("Invalid session handle passed to webgpuRegisterBuffer");
-      return y3 = ((F4, j4 = 0) => (F4.mapState === "unmapped" || Z7(), j4 = No2(j4), se3[j4 >>> 0] = F4, j4))(m3, y3), m3[h3] = [y3, 1], y3;
-    }, r4.webgpuUnregisterBuffer = (m3) => {
-      let y3 = m3[h3];
-      if (!y3) throw Error("Buffer is not registered");
-      y3[1]--, y3[1] === 0 && (Oo2(y3[0]), delete m3[h3]);
-    }, r4.webgpuGetBuffer = (m3) => C3(m3), r4.webgpuCreateDownloader = (m3, y3, A4) => {
-      if ((A4 = c2.get(A4)) === void 0) throw Error("Invalid session handle passed to webgpuRegisterBuffer");
-      let F4 = C3(A4), j4 = 16 * Math.ceil(Number(y3) / 16);
-      return async () => {
-        let I4 = F4.createBuffer({ size: j4, usage: 9 });
-        try {
-          let q7 = F4.createCommandEncoder();
-          return q7.copyBufferToBuffer(m3, 0, I4, 0, j4), F4.queue.submit([q7.finish()]), await I4.mapAsync(GPUMapMode.READ), I4.getMappedRange().slice(0, y3);
-        } finally {
-          I4.destroy();
-        }
-      };
-    }, r4.xe = (m3, y3) => {
-      var A4 = y3.buffer;
-      let F4 = y3.byteOffset, j4 = y3.byteLength;
-      if (y3 = 16 * Math.ceil(Number(j4) / 16), m3 = C3(m3), !n3) {
-        var I4 = jr4(o3);
-        n3 = C3(I4);
-      }
-      let q7 = (I4 = n3.createBuffer({ mappedAtCreation: true, size: y3, usage: 6 })).getMappedRange();
-      new Uint8Array(q7).set(new Uint8Array(A4, F4, j4)), I4.unmap(), (A4 = n3.createCommandEncoder()).copyBufferToBuffer(I4, 0, m3, 0, y3), n3.queue.submit([A4.finish()]), I4.destroy();
-    };
-  }, r4.webnnInit = (e14) => {
-    let t = e14[0];
-    [r4.Xe, r4.ye, r4.webnnEnsureTensor, r4.ze, r4.webnnDownloadTensor, r4.We, r4.webnnEnableTraceEvent] = e14.slice(1), r4.webnnReleaseTensorId = r4.ye, r4.webnnUploadTensor = r4.ze, r4.webnnRegisterMLContext = r4.We, r4.webnnOnRunStart = (n3) => t.onRunStart(n3), r4.webnnOnRunEnd = t.onRunEnd.bind(t), r4.webnnOnReleaseSession = (n3) => {
-      t.onReleaseSession(n3);
-    }, r4.webnnCreateMLTensorDownloader = (n3, o3) => t.createMLTensorDownloader(n3, o3), r4.webnnRegisterMLTensor = (n3, o3, u3, c2) => t.registerMLTensor(n3, o3, u3, c2), r4.webnnCreateMLContext = (n3) => t.createMLContext(n3), r4.webnnRegisterGraphInput = t.registerGraphInput.bind(t), r4.webnnIsGraphInput = t.isGraphInput.bind(t), r4.webnnRegisterGraphOutput = t.registerGraphOutput.bind(t), r4.webnnIsGraphOutput = t.isGraphOutput.bind(t), r4.webnnCreateTemporaryTensor = t.createTemporaryTensor.bind(t), r4.webnnIsGraphInputOutputTypeSupported = t.isGraphInputOutputTypeSupported.bind(t);
-  }, X7 ? r4 : new Promise((e14, t) => {
-    L4 = e14, D3 = t;
-  });
-}
-var Rc;
-var Nc;
-var xs = G(() => {
-  "use strict";
-  Rc = Ss, Nc = globalThis.self?.name?.startsWith("em-pthread");
-  Nc && Ss();
-});
-var Bs;
-var pn;
-var kc;
-var ge;
-var Os;
-var ln;
-var Wc;
-var Fc;
-var Ms;
-var Gc;
-var Ls;
-var Cs;
-var Is;
-var Ds;
-var or = G(() => {
-  "use strict";
-  nr();
-  Bs = typeof location > "u" ? void 0 : location.origin, pn = import.meta.url > "file:" && import.meta.url < "file;", kc = () => {
-    if (true) {
-      if (pn) {
-        let a2 = URL;
-        return new URL(new a2("ort.webgpu.bundle.min.mjs", import.meta.url).href, Bs).href;
-      }
-      return import.meta.url;
-    }
-  }, ge = kc(), Os = () => {
-    if (ge && !ge.startsWith("blob:")) return ge.substring(0, ge.lastIndexOf("/") + 1);
-  }, ln = (a2, r4) => {
-    try {
-      let s3 = r4 ?? ge;
-      return (s3 ? new URL(a2, s3) : new URL(a2)).origin === Bs;
-    } catch {
-      return false;
-    }
-  }, Wc = (a2, r4) => {
-    let s3 = r4 ?? ge;
-    try {
-      return (s3 ? new URL(a2, s3) : new URL(a2)).href;
-    } catch {
-      return;
-    }
-  }, Fc = (a2, r4) => `${r4 ?? "./"}${a2}`, Ms = async (a2) => {
-    let s3 = await (await fetch(a2, { credentials: "same-origin" })).blob();
-    return URL.createObjectURL(s3);
-  }, Gc = async (a2) => (await import(
-    /*webpackIgnore:true*/
-    /*@vite-ignore*/
-    a2
-  )).default, Ls = (Es(), Kt(Ts)).default, Cs = async () => {
-    if (!ge) throw new Error("Failed to load proxy worker: cannot determine the script source URL.");
-    if (ln(ge)) return [void 0, Ls()];
-    let a2 = await Ms(ge);
-    return [a2, Ls(a2)];
-  }, Is = (xs(), Kt(As)).default, Ds = async (a2, r4, s3, f3) => {
-    let i3 = Is && !(a2 || r4);
-    if (i3) if (ge) i3 = ln(ge) || f3 && !s3;
-    else if (f3 && !s3) i3 = true;
-    else throw new Error("cannot determine the script source URL.");
-    if (i3) return [void 0, Is];
-    {
-      let p3 = "ort-wasm-simd-threaded.asyncify.mjs", g3 = a2 ?? Wc(p3, r4), d3 = s3 && g3 && !ln(g3, r4), b3 = d3 ? await Ms(g3) : g3 ?? Fc(p3, r4);
-      return [d3 ? b3 : void 0, await Gc(b3)];
-    }
-  };
-});
-var mn;
-var hn;
-var pr;
-var Ps;
-var $c;
-var zc;
-var Vc;
-var ar;
-var $;
-var Xe = G(() => {
-  "use strict";
-  or();
-  hn = false, pr = false, Ps = false, $c = () => {
-    if (typeof SharedArrayBuffer > "u") return false;
-    try {
-      return typeof MessageChannel < "u" && new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)), WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 5, 4, 1, 3, 1, 1, 10, 11, 1, 9, 0, 65, 0, 254, 16, 2, 0, 26, 11]));
-    } catch {
-      return false;
-    }
-  }, zc = () => {
-    try {
-      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11]));
-    } catch {
-      return false;
-    }
-  }, Vc = () => {
-    try {
-      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 19, 1, 17, 0, 65, 1, 253, 15, 65, 2, 253, 15, 65, 3, 253, 15, 253, 147, 2, 11]));
-    } catch {
-      return false;
-    }
-  }, ar = async (a2) => {
-    if (hn) return Promise.resolve();
-    if (pr) throw new Error("multiple calls to 'initializeWebAssembly()' detected.");
-    if (Ps) throw new Error("previous call to 'initializeWebAssembly()' failed.");
-    pr = true;
-    let r4 = a2.initTimeout, s3 = a2.numThreads;
-    if (a2.simd !== false) {
-      if (a2.simd === "relaxed") {
-        if (!Vc()) throw new Error("Relaxed WebAssembly SIMD is not supported in the current environment.");
-      } else if (!zc()) throw new Error("WebAssembly SIMD is not supported in the current environment.");
-    }
-    let f3 = $c();
-    s3 > 1 && !f3 && (typeof self < "u" && !self.crossOriginIsolated && console.warn("env.wasm.numThreads is set to " + s3 + ", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."), console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."), a2.numThreads = s3 = 1);
-    let i3 = a2.wasmPaths, p3 = typeof i3 == "string" ? i3 : void 0, g3 = i3?.mjs, d3 = g3?.href ?? g3, b3 = i3?.wasm, v3 = b3?.href ?? b3, T3 = a2.wasmBinary, [S3, E3] = await Ds(d3, p3, s3 > 1, !!T3 || !!v3), x3 = false, L4 = [];
-    if (r4 > 0 && L4.push(new Promise((D3) => {
-      setTimeout(() => {
-        x3 = true, D3();
-      }, r4);
-    })), L4.push(new Promise((D3, H6) => {
-      let B5 = { numThreads: s3 };
-      if (T3) B5.wasmBinary = T3, B5.locateFile = (O3) => O3;
-      else if (v3 || p3) B5.locateFile = (O3) => v3 ?? p3 + O3;
-      else if (d3 && d3.indexOf("blob:") !== 0) B5.locateFile = (O3) => new URL(O3, d3).href;
-      else if (S3) {
-        let O3 = Os();
-        O3 && (B5.locateFile = (Y7) => O3 + Y7);
-      }
-      E3(B5).then((O3) => {
-        pr = false, hn = true, mn = O3, D3(), S3 && URL.revokeObjectURL(S3);
-      }, (O3) => {
-        pr = false, Ps = true, H6(O3);
-      });
-    })), await Promise.race(L4), x3) throw new Error(`WebAssembly backend initializing failed due to timeout: ${r4}ms`);
-  }, $ = () => {
-    if (hn && mn) return mn;
-    throw new Error("WebAssembly is not initialized yet.");
-  };
-});
-var me;
-var Ut;
-var z;
-var mr = G(() => {
-  "use strict";
-  Xe();
-  me = (a2, r4) => {
-    let s3 = $(), f3 = s3.lengthBytesUTF8(a2) + 1, i3 = s3._malloc(f3);
-    return s3.stringToUTF8(a2, i3, f3), r4.push(i3), i3;
-  }, Ut = (a2, r4, s3, f3) => {
-    if (typeof a2 == "object" && a2 !== null) {
-      if (s3.has(a2)) throw new Error("Circular reference in options");
-      s3.add(a2);
-    }
-    Object.entries(a2).forEach(([i3, p3]) => {
-      let g3 = r4 ? r4 + i3 : i3;
-      if (typeof p3 == "object") Ut(p3, g3 + ".", s3, f3);
-      else if (typeof p3 == "string" || typeof p3 == "number") f3(g3, p3.toString());
-      else if (typeof p3 == "boolean") f3(g3, p3 ? "1" : "0");
-      else throw new Error(`Can't handle extra config type: ${typeof p3}`);
-    });
-  }, z = (a2) => {
-    let r4 = $(), s3 = r4.stackSave();
-    try {
-      let f3 = r4.PTR_SIZE, i3 = r4.stackAlloc(2 * f3);
-      r4._OrtGetLastError(i3, i3 + f3);
-      let p3 = Number(r4.getValue(i3, f3 === 4 ? "i32" : "i64")), g3 = r4.getValue(i3 + f3, "*"), d3 = g3 ? r4.UTF8ToString(g3) : "";
-      throw new Error(`${a2} ERROR_CODE: ${p3}, ERROR_MESSAGE: ${d3}`);
-    } finally {
-      r4.stackRestore(s3);
-    }
-  };
-});
-var Us;
-var _s = G(() => {
-  "use strict";
-  Xe();
-  mr();
-  Us = (a2, r4) => {
-    let s3 = $(), f3 = 0, i3 = [], p3 = a2 || {};
-    try {
-      if (a2?.logSeverityLevel === void 0) p3.logSeverityLevel = 2;
-      else if (typeof a2.logSeverityLevel != "number" || !Number.isInteger(a2.logSeverityLevel) || a2.logSeverityLevel < 0 || a2.logSeverityLevel > 4) throw new Error(`log severity level is not valid: ${a2.logSeverityLevel}`);
-      if (a2?.logVerbosityLevel === void 0) p3.logVerbosityLevel = 0;
-      else if (typeof a2.logVerbosityLevel != "number" || !Number.isInteger(a2.logVerbosityLevel)) throw new Error(`log verbosity level is not valid: ${a2.logVerbosityLevel}`);
-      a2?.terminate === void 0 && (p3.terminate = false);
-      let g3 = 0;
-      a2?.tag !== void 0 && (g3 = me(a2.tag, i3)), f3 = s3._OrtCreateRunOptions(p3.logSeverityLevel, p3.logVerbosityLevel, !!p3.terminate, g3), f3 === 0 && z("Can't create run options."), a2?.extra !== void 0 && Ut(a2.extra, "", /* @__PURE__ */ new WeakSet(), (d3, b3) => {
-        let v3 = me(d3, i3), T3 = me(b3, i3);
-        s3._OrtAddRunConfigEntry(f3, v3, T3) !== 0 && z(`Can't set a run config entry: ${d3} - ${b3}.`);
-      });
-      for (let d3 of r4) s3._OrtRunOptionsAddActiveLoraAdapter(f3, d3) !== 0 && z("Can't add an active LoRA adapter.");
-      return [f3, i3];
-    } catch (g3) {
-      throw f3 !== 0 && s3._OrtReleaseRunOptions(f3), i3.forEach((d3) => s3._free(d3)), g3;
-    }
-  };
-});
-var jc;
-var Hc;
-var qc;
-var _t;
-var Fe;
-var Yc;
-var Jc;
-var Xc;
-var Rs;
-var Ns = G(() => {
-  "use strict";
-  Xe();
-  mr();
-  jc = (a2) => {
-    switch (a2) {
-      case "disabled":
-        return 0;
-      case "basic":
-        return 1;
-      case "extended":
-        return 2;
-      case "layout":
-        return 3;
-      case "all":
-        return 99;
-      default:
-        throw new Error(`unsupported graph optimization level: ${a2}`);
-    }
-  }, Hc = (a2) => {
-    switch (a2) {
-      case "sequential":
-        return 0;
-      case "parallel":
-        return 1;
-      default:
-        throw new Error(`unsupported execution mode: ${a2}`);
-    }
-  }, qc = (a2) => {
-    a2.extra || (a2.extra = {}), a2.extra.session || (a2.extra.session = {});
-    let r4 = a2.extra.session;
-    r4.use_ort_model_bytes_directly || (r4.use_ort_model_bytes_directly = "1"), a2.executionProviders && a2.executionProviders.some((s3) => (typeof s3 == "string" ? s3 : s3.name) === "webgpu") && (a2.enableMemPattern = false);
-  }, _t = (a2, r4, s3, f3) => {
-    let i3 = me(r4, f3), p3 = me(s3, f3);
-    $()._OrtAddSessionConfigEntry(a2, i3, p3) !== 0 && z(`Can't set a session config entry: ${r4} - ${s3}.`);
-  }, Fe = (a2, r4, s3, f3) => {
-    let i3 = me(r4, f3), p3 = me(s3, f3);
-    a2.push([i3, p3]);
-  }, Yc = 9, Jc = () => {
-    let a2 = $(), r4 = a2.stackSave();
-    try {
-      let s3 = a2.stackAlloc(a2.PTR_SIZE), f3 = a2.stackAlloc(a2.PTR_SIZE), i3 = a2._OrtGetEpDevices(s3, f3);
-      if (i3 === Yc) return;
-      i3 !== 0 && z("Can't get execution provider devices.");
-      let p3 = Number(a2.getValue(s3, "*")), g3 = Number(a2.getValue(f3, "*")), d3 = /* @__PURE__ */ new Map();
-      for (let b3 = 0; b3 < g3; b3++) {
-        let v3 = Number(a2.getValue(p3 + b3 * a2.PTR_SIZE, "*")), T3 = a2.UTF8ToString(a2._OrtEpDevice_EpName(v3)), S3 = d3.get(T3);
-        S3 ? S3.push(v3) : d3.set(T3, [v3]);
-      }
-      return d3;
-    } finally {
-      a2.stackRestore(r4);
-    }
-  }, Xc = async (a2, r4, s3) => {
-    let f3 = r4.executionProviders;
-    for (let i3 of f3) {
-      let p3 = typeof i3 == "string" ? i3 : i3.name, g3 = [], d3;
-      switch (p3) {
-        case "webnn":
-          if (p3 = "WEBNN", _t(a2, "session.disable_quant_qdq", "1", s3), _t(a2, "session.disable_qdq_constant_folding", "1", s3), typeof i3 != "string") {
-            let x3 = i3?.deviceType;
-            x3 && _t(a2, "deviceType", x3, s3);
-          }
-          break;
-        case "webgpu":
-          {
-            p3 = "WebGPU";
-            let E3 = Jc();
-            if (E3 !== void 0 && (p3 = "WebGpuExecutionProvider", d3 = E3.get(p3), d3 === void 0)) {
-              let D3 = [...E3.keys()].join(", ") || "(none)";
-              throw new Error(`no execution provider device is registered for: ${p3}. registered: ${D3}.`);
-            }
-            let x3;
-            if (typeof i3 != "string") {
-              let D3 = i3;
-              if (D3.device) if (typeof GPUDevice < "u" && D3.device instanceof GPUDevice) x3 = D3.device;
-              else throw new Error("Invalid GPU device set in WebGPU EP options.");
-              let { enableGraphCapture: H6 } = r4;
-              if (typeof H6 == "boolean" && H6 && Fe(g3, "enableGraphCapture", "1", s3), typeof D3.preferredLayout == "string" && Fe(g3, "preferredLayout", D3.preferredLayout, s3), D3.forceCpuNodeNames) {
-                let B5 = Array.isArray(D3.forceCpuNodeNames) ? D3.forceCpuNodeNames : [D3.forceCpuNodeNames];
-                Fe(g3, "forceCpuNodeNames", B5.join(`
-`), s3);
-              }
-              D3.validationMode && Fe(g3, "validationMode", D3.validationMode, s3), typeof D3.enableMatmulFp32Accumulation == "boolean" && Fe(g3, "enableMatmulFp32Accumulation", D3.enableMatmulFp32Accumulation ? "1" : "0", s3);
-              for (let B5 of ["storageBufferCacheMode", "uniformBufferCacheMode", "queryResolveBufferCacheMode", "defaultBufferCacheMode"]) {
-                let O3 = D3[B5];
-                if (O3) {
-                  if (O3 !== "disabled" && O3 !== "lazyRelease" && O3 !== "simple" && O3 !== "bucket") throw new Error(`${B5} must be one of 'disabled', 'lazyRelease', 'simple' or 'bucket': ${O3}`);
-                  Fe(g3, B5, O3, s3);
-                }
-              }
-            }
-            let L4 = $().webgpuRegisterDevice(x3);
-            if (L4) {
-              let [D3, H6, B5] = L4;
-              Fe(g3, "deviceId", D3.toString(), s3), Fe(g3, "webgpuInstance", H6.toString(), s3), Fe(g3, "webgpuDevice", B5.toString(), s3);
-            }
-          }
-          break;
-        case "wasm":
-        case "cpu":
-          continue;
-        default:
-          throw new Error(`not supported execution provider: ${p3}`);
-      }
-      let b3 = g3.length, v3 = 0, T3 = 0;
-      if (b3 > 0) {
-        v3 = $()._malloc(b3 * $().PTR_SIZE), s3.push(v3), T3 = $()._malloc(b3 * $().PTR_SIZE), s3.push(T3);
-        for (let E3 = 0; E3 < b3; E3++) $().setValue(v3 + E3 * $().PTR_SIZE, g3[E3][0], "*"), $().setValue(T3 + E3 * $().PTR_SIZE, g3[E3][1], "*");
-      }
-      let S3;
-      if (d3 !== void 0) {
-        let E3 = $()._malloc($().PTR_SIZE);
-        s3.push(E3), $().setValue(E3, d3[0], "*"), S3 = await $()._OrtAppendExecutionProviderV2(a2, E3, 1, v3, T3, b3);
-      } else {
-        let E3 = me(p3, s3);
-        S3 = await $()._OrtAppendExecutionProvider(a2, E3, v3, T3, b3);
-      }
-      S3 !== 0 && z(`Can't append execution provider: ${p3}.`);
-    }
-  }, Rs = async (a2) => {
-    let r4 = $(), s3 = 0, f3 = [], i3 = a2 || {};
-    qc(i3);
-    try {
-      let p3 = jc(i3.graphOptimizationLevel ?? "all"), g3 = Hc(i3.executionMode ?? "sequential"), d3 = typeof i3.logId == "string" ? me(i3.logId, f3) : 0, b3 = i3.logSeverityLevel ?? 2;
-      if (!Number.isInteger(b3) || b3 < 0 || b3 > 4) throw new Error(`log severity level is not valid: ${b3}`);
-      let v3 = i3.logVerbosityLevel ?? 0;
-      if (!Number.isInteger(v3) || v3 < 0 || v3 > 4) throw new Error(`log verbosity level is not valid: ${v3}`);
-      let T3 = typeof i3.optimizedModelFilePath == "string" ? me(i3.optimizedModelFilePath, f3) : 0;
-      if (s3 = r4._OrtCreateSessionOptions(p3, !!i3.enableCpuMemArena, !!i3.enableMemPattern, g3, !!i3.enableProfiling, 0, d3, b3, v3, T3), s3 === 0 && z("Can't create session options."), i3.executionProviders && await Xc(s3, i3, f3), i3.enableGraphCapture !== void 0) {
-        if (typeof i3.enableGraphCapture != "boolean") throw new Error(`enableGraphCapture must be a boolean value: ${i3.enableGraphCapture}`);
-        _t(s3, "enableGraphCapture", i3.enableGraphCapture.toString(), f3);
-      }
-      if (i3.freeDimensionOverrides) for (let [S3, E3] of Object.entries(i3.freeDimensionOverrides)) {
-        if (typeof S3 != "string") throw new Error(`free dimension override name must be a string: ${S3}`);
-        if (typeof E3 != "number" || !Number.isInteger(E3) || E3 < 0) throw new Error(`free dimension override value must be a non-negative integer: ${E3}`);
-        let x3 = me(S3, f3);
-        r4._OrtAddFreeDimensionOverride(s3, x3, E3) !== 0 && z(`Can't set a free dimension override: ${S3} - ${E3}.`);
-      }
-      return i3.extra !== void 0 && Ut(i3.extra, "", /* @__PURE__ */ new WeakSet(), (S3, E3) => {
-        _t(s3, S3, E3, f3);
-      }), [s3, f3];
-    } catch (p3) {
-      throw s3 !== 0 && r4._OrtReleaseSessionOptions(s3) !== 0 && z("Can't release session options."), f3.forEach((g3) => r4._free(g3)), p3;
-    }
-  };
-});
-var Ze;
-var hr;
-var vt;
-var ft;
-var Rt;
-var br;
-var gr;
-var bn;
-var ct = G(() => {
-  "use strict";
-  Ze = (a2) => {
-    switch (a2) {
-      case "int8":
-        return 3;
-      case "uint8":
-        return 2;
-      case "bool":
-        return 9;
-      case "int16":
-        return 5;
-      case "uint16":
-        return 4;
-      case "int32":
-        return 6;
-      case "uint32":
-        return 12;
-      case "float16":
-        return 10;
-      case "float32":
-        return 1;
-      case "float64":
-        return 11;
-      case "string":
-        return 8;
-      case "int64":
-        return 7;
-      case "uint64":
-        return 13;
-      case "int4":
-        return 22;
-      case "uint4":
-        return 21;
-      default:
-        throw new Error(`unsupported data type: ${a2}`);
-    }
-  }, hr = (a2) => {
-    switch (a2) {
-      case 3:
-        return "int8";
-      case 2:
-        return "uint8";
-      case 9:
-        return "bool";
-      case 5:
-        return "int16";
-      case 4:
-        return "uint16";
-      case 6:
-        return "int32";
-      case 12:
-        return "uint32";
-      case 10:
-        return "float16";
-      case 1:
-        return "float32";
-      case 11:
-        return "float64";
-      case 8:
-        return "string";
-      case 7:
-        return "int64";
-      case 13:
-        return "uint64";
-      case 22:
-        return "int4";
-      case 21:
-        return "uint4";
-      default:
-        throw new Error(`unsupported data type: ${a2}`);
-    }
-  }, vt = (a2, r4) => {
-    let s3 = [-1, 4, 1, 1, 2, 2, 4, 8, -1, 1, 2, 8, 4, 8, -1, -1, -1, -1, -1, -1, -1, 0.5, 0.5][a2], f3 = typeof r4 == "number" ? r4 : r4.reduce((i3, p3) => i3 * p3, 1);
-    return s3 > 0 ? Math.ceil(f3 * s3) : void 0;
-  }, ft = (a2) => {
-    switch (a2) {
-      case "float16":
-        return typeof Float16Array < "u" ? Float16Array : Uint16Array;
-      case "float32":
-        return Float32Array;
-      case "uint8":
-        return Uint8Array;
-      case "int8":
-        return Int8Array;
-      case "uint16":
-        return Uint16Array;
-      case "int16":
-        return Int16Array;
-      case "int32":
-        return Int32Array;
-      case "bool":
-        return Uint8Array;
-      case "float64":
-        return Float64Array;
-      case "uint32":
-        return Uint32Array;
-      case "int64":
-        return BigInt64Array;
-      case "uint64":
-        return BigUint64Array;
-      default:
-        throw new Error(`unsupported type: ${a2}`);
-    }
-  }, Rt = (a2) => {
-    switch (a2) {
-      case "verbose":
-        return 0;
-      case "info":
-        return 1;
-      case "warning":
-        return 2;
-      case "error":
-        return 3;
-      case "fatal":
-        return 4;
-      default:
-        throw new Error(`unsupported logging level: ${a2}`);
-    }
-  }, br = (a2) => a2 === "float32" || a2 === "float16" || a2 === "int32" || a2 === "int64" || a2 === "uint32" || a2 === "uint8" || a2 === "bool" || a2 === "uint4" || a2 === "int4", gr = (a2) => a2 === "float32" || a2 === "float16" || a2 === "int32" || a2 === "int64" || a2 === "uint32" || a2 === "uint64" || a2 === "int8" || a2 === "uint8" || a2 === "bool" || a2 === "uint4" || a2 === "int4", bn = (a2) => {
-    switch (a2) {
-      case "none":
-        return 0;
-      case "cpu":
-        return 1;
-      case "cpu-pinned":
-        return 2;
-      case "texture":
-        return 3;
-      case "gpu-buffer":
-        return 4;
-      case "ml-tensor":
-        return 5;
-      default:
-        throw new Error(`unsupported data location: ${a2}`);
-    }
-  };
-});
-var dt;
-var yr = G(() => {
-  "use strict";
-  nr();
-  dt = async (a2) => {
-    if (typeof a2 == "string") if (false) try {
-      let { readFile: r4 } = on("node:fs/promises");
-      return new Uint8Array(await r4(a2));
-    } catch (r4) {
-      if (r4.code === "ERR_FS_FILE_TOO_LARGE") {
-        let { createReadStream: s3 } = on("node:fs"), f3 = s3(a2), i3 = [];
-        for await (let p3 of f3) i3.push(p3);
-        return new Uint8Array(Buffer.concat(i3));
-      }
-      throw r4;
-    }
-    else {
-      let r4 = await fetch(a2);
-      if (!r4.ok) throw new Error(`failed to load external data file: ${a2}`);
-      let s3 = r4.headers.get("Content-Length"), f3 = s3 ? parseInt(s3, 10) : 0;
-      if (f3 < 1073741824) return new Uint8Array(await r4.arrayBuffer());
-      {
-        if (!r4.body) throw new Error(`failed to load external data file: ${a2}, no response body.`);
-        let i3 = r4.body.getReader(), p3;
-        try {
-          p3 = new ArrayBuffer(f3);
-        } catch (d3) {
-          if (d3 instanceof RangeError) {
-            let b3 = Math.ceil(f3 / 65536);
-            p3 = new WebAssembly.Memory({ initial: b3, maximum: b3 }).buffer;
-          } else throw d3;
-        }
-        let g3 = 0;
-        for (; ; ) {
-          let { done: d3, value: b3 } = await i3.read();
-          if (d3) break;
-          let v3 = b3.byteLength;
-          new Uint8Array(p3, g3, v3).set(b3), g3 += v3;
-        }
-        return new Uint8Array(p3, 0, f3);
-      }
-    }
-    else return a2 instanceof Blob ? new Uint8Array(await a2.arrayBuffer()) : a2 instanceof Uint8Array ? a2 : new Uint8Array(a2);
-  };
-});
-var ks;
-var Ws = G(() => {
-  "use strict";
-  ct();
-  ks = (a2, r4) => new (ft(r4))(a2);
-});
-var Zc;
-var Kc;
-var Fs;
-var Gs;
-var $s;
-var Qc;
-var fe;
-var gn = G(() => {
-  "use strict";
-  ct();
-  Zc = ["V", "I", "W", "E", "F"], Kc = (a2, r4) => {
-    console.log(`[${Zc[a2]},${(/* @__PURE__ */ new Date()).toISOString()}]${r4}`);
-  }, $s = (a2, r4) => {
-    Fs = a2, Gs = r4;
-  }, Qc = (a2, r4) => {
-    let s3 = Rt(a2), f3 = Rt(Fs);
-    s3 >= f3 && Kc(s3, typeof r4 == "function" ? r4() : r4);
-  }, fe = (...a2) => {
-    Gs && Qc(...a2);
-  };
-});
-var Vs;
-var ed;
-var js;
-var td;
-var zs;
-var rd;
-var Hs;
-var wr;
-var vr;
-var yn;
-var qs;
-var Ys = G(() => {
-  "use strict";
-  ct();
-  gn();
-  Vs = /* @__PURE__ */ new Map([["float32", 32], ["float16", 16], ["int32", 32], ["uint32", 32], ["int64", 64], ["uint64", 64], ["int8", 8], ["uint8", 8], ["int4", 4], ["uint4", 4]]), ed = (a2, r4) => {
-    if (r4 === "int32") return a2;
-    let s3 = Vs.get(r4);
-    if (!s3) throw new Error(`WebNN backend does not support data type: ${r4}`);
-    let f3 = s3 / 8;
-    if (a2.byteLength % f3 !== 0) throw new Error(`Invalid Uint8Array length - must be a multiple of ${f3}.`);
-    let i3 = a2.byteLength / f3, p3 = new (ft(r4))(a2.buffer, a2.byteOffset, i3);
-    switch (r4) {
-      case "int64":
-      case "uint64": {
-        let g3 = new Int32Array(i3);
-        for (let d3 = 0; d3 < i3; d3++) {
-          let b3 = p3[d3];
-          if (b3 > 2147483647n || b3 < -2147483648n) throw new Error("Can not convert int64 data to int32 - value out of range.");
-          g3[d3] = Number(b3);
-        }
-        return new Uint8Array(g3.buffer);
-      }
-      case "int8":
-      case "uint8":
-      case "uint32": {
-        if (r4 === "uint32" && p3.some((d3) => d3 > 2147483647)) throw new Error("Can not convert uint32 data to int32 - value out of range.");
-        let g3 = Int32Array.from(p3, Number);
-        return new Uint8Array(g3.buffer);
-      }
-      default:
-        throw new Error(`Unsupported data conversion from ${r4} to 'int32'`);
-    }
-  }, js = (a2, r4) => {
-    if (r4 === "int32") return a2;
-    if (a2.byteLength % 4 !== 0) throw new Error("Invalid Uint8Array length - must be a multiple of 4 (int32).");
-    let s3 = a2.byteLength / 4, f3 = new Int32Array(a2.buffer, a2.byteOffset, s3);
-    switch (r4) {
-      case "int64": {
-        let i3 = BigInt64Array.from(f3, BigInt);
-        return new Uint8Array(i3.buffer);
-      }
-      case "uint64": {
-        if (f3.some((p3) => p3 < 0)) throw new Error("Can not convert int32 data to uin64 - negative value found.");
-        let i3 = BigUint64Array.from(f3, BigInt);
-        return new Uint8Array(i3.buffer);
-      }
-      case "int8": {
-        if (f3.some((p3) => p3 < -128 || p3 > 127)) throw new Error("Can not convert int32 data to int8 - value out of range.");
-        let i3 = Int8Array.from(f3, Number);
-        return new Uint8Array(i3.buffer);
-      }
-      case "uint8": {
-        if (f3.some((i3) => i3 < 0 || i3 > 255)) throw new Error("Can not convert int32 data to uint8 - value out of range.");
-        return Uint8Array.from(f3, Number);
-      }
-      case "uint32": {
-        if (f3.some((p3) => p3 < 0)) throw new Error("Can not convert int32 data to uint32 - negative value found.");
-        let i3 = Uint32Array.from(f3, Number);
-        return new Uint8Array(i3.buffer);
-      }
-      default:
-        throw new Error(`Unsupported data conversion from 'int32' to ${r4}`);
-    }
-  }, td = 1, zs = () => td++, rd = /* @__PURE__ */ new Map([["int8", "int32"], ["uint8", "int32"], ["uint32", "int32"], ["int64", "int32"]]), Hs = (a2, r4) => {
-    let s3 = Vs.get(a2);
-    if (!s3) throw new Error(`WebNN backend does not support data type: ${a2}`);
-    return r4.length > 0 ? Math.ceil(r4.reduce((f3, i3) => f3 * i3) * s3 / 8) : 0;
-  }, wr = class {
-    constructor(r4) {
-      this.isDataConverted = false;
-      let { sessionId: s3, context: f3, tensor: i3, dataType: p3, shape: g3, fallbackDataType: d3 } = r4;
-      this.sessionId = s3, this.mlContext = f3, this.mlTensor = i3, this.dataType = p3, this.tensorShape = g3, this.fallbackDataType = d3;
-    }
-    get tensor() {
-      return this.mlTensor;
-    }
-    get type() {
-      return this.dataType;
-    }
-    get fallbackType() {
-      return this.fallbackDataType;
-    }
-    get shape() {
-      return this.tensorShape;
-    }
-    get byteLength() {
-      return Hs(this.dataType, this.tensorShape);
-    }
-    destroy() {
-      fe("verbose", () => "[WebNN] TensorWrapper.destroy"), this.mlTensor.destroy();
-    }
-    write(r4) {
-      this.mlContext.writeTensor(this.mlTensor, r4);
-    }
-    async read(r4) {
-      if (this.fallbackDataType) {
-        let s3 = await this.mlContext.readTensor(this.mlTensor), f3 = js(new Uint8Array(s3), this.dataType);
-        if (r4) {
-          (r4 instanceof ArrayBuffer ? new Uint8Array(r4) : new Uint8Array(r4.buffer, r4.byteOffset, r4.byteLength)).set(f3);
-          return;
-        } else return new Uint8Array(f3).buffer;
-      } else return r4 ? this.mlContext.readTensor(this.mlTensor, r4) : this.mlContext.readTensor(this.mlTensor);
-    }
-    canReuseTensor(r4, s3, f3) {
-      return this.mlContext === r4 && this.dataType === s3 && this.tensorShape.length === f3.length && this.tensorShape.every((i3, p3) => i3 === f3[p3]);
-    }
-    setIsDataConverted(r4) {
-      this.isDataConverted = r4;
-    }
-  }, vr = class {
-    constructor(r4, s3) {
-      this.tensorManager = r4;
-      this.wrapper = s3;
-    }
-    get tensorWrapper() {
-      return this.wrapper;
-    }
-    releaseTensor() {
-      this.tensorWrapper && (this.tensorManager.releaseTensor(this.tensorWrapper), this.wrapper = void 0);
-    }
-    async ensureTensor(r4, s3, f3, i3) {
-      let p3 = this.tensorManager.getMLContext(r4), g3 = this.tensorManager.getMLOpSupportLimits(r4), d3;
-      if (!g3?.input.dataTypes.includes(s3)) {
-        if (d3 = rd.get(s3), !d3 || !g3?.input.dataTypes.includes(d3)) throw new Error(`WebNN backend does not support data type: ${s3}`);
-        fe("verbose", () => `[WebNN] TensorIdTracker.ensureTensor: fallback dataType from ${s3} to ${d3}`);
-      }
-      if (this.wrapper) {
-        if (this.wrapper.canReuseTensor(p3, s3, f3)) return this.wrapper.tensor;
-        if (i3) {
-          if (this.wrapper.byteLength !== Hs(s3, f3)) throw new Error("Unable to copy data to tensor with different size.");
-          this.activeUpload = new Uint8Array(await this.wrapper.read());
-        }
-        this.tensorManager.releaseTensor(this.wrapper);
-      }
-      let b3 = typeof MLTensorUsage > "u" ? void 0 : MLTensorUsage.READ | MLTensorUsage.WRITE;
-      return this.wrapper = await this.tensorManager.getCachedTensor(r4, s3, f3, b3, true, true, d3), i3 && this.activeUpload && (this.wrapper.write(this.activeUpload), this.activeUpload = void 0), this.wrapper.tensor;
-    }
-    upload(r4) {
-      let s3 = r4;
-      if (this.wrapper) {
-        if (this.wrapper.fallbackType) if (this.wrapper.fallbackType === "int32") s3 = ed(r4, this.wrapper.type), this.wrapper.setIsDataConverted(true);
-        else throw new Error(`Unsupported fallback data type: ${this.wrapper.fallbackType}`);
-        if (r4.byteLength === this.wrapper.byteLength) {
-          this.wrapper.write(s3);
-          return;
-        } else fe("verbose", () => "Data size does not match tensor size. Releasing tensor."), this.releaseTensor();
-      }
-      this.activeUpload ? this.activeUpload.set(s3) : this.activeUpload = new Uint8Array(s3);
-    }
-    async download(r4) {
-      if (this.activeUpload) {
-        let s3 = this.wrapper?.isDataConverted ? js(this.activeUpload, this.wrapper?.type) : this.activeUpload;
-        if (r4) {
-          r4 instanceof ArrayBuffer ? new Uint8Array(r4).set(s3) : new Uint8Array(r4.buffer, r4.byteOffset, r4.byteLength).set(s3);
-          return;
-        } else return s3.buffer;
-      }
-      if (!this.wrapper) throw new Error("Tensor has not been created.");
-      return r4 ? this.wrapper.read(r4) : this.wrapper.read();
-    }
-  }, yn = class {
-    constructor(r4) {
-      this.backend = r4;
-      this.tensorTrackersById = /* @__PURE__ */ new Map();
-      this.freeTensors = [];
-      this.externalTensors = /* @__PURE__ */ new Set();
-    }
-    getMLContext(r4) {
-      let s3 = this.backend.getMLContext(r4);
-      if (!s3) throw new Error("MLContext not found for session.");
-      return s3;
-    }
-    getMLOpSupportLimits(r4) {
-      return this.backend.getMLOpSupportLimits(r4);
-    }
-    reserveTensorId() {
-      let r4 = zs();
-      return this.tensorTrackersById.set(r4, new vr(this)), r4;
-    }
-    releaseTensorId(r4) {
-      let s3 = this.tensorTrackersById.get(r4);
-      s3 && (this.tensorTrackersById.delete(r4), s3.tensorWrapper && this.releaseTensor(s3.tensorWrapper));
-    }
-    async ensureTensor(r4, s3, f3, i3, p3) {
-      fe("verbose", () => `[WebNN] TensorManager.ensureTensor {tensorId: ${s3}, dataType: ${f3}, shape: ${i3}, copyOld: ${p3}}`);
-      let g3 = this.tensorTrackersById.get(s3);
-      if (!g3) throw new Error("Tensor not found.");
-      return g3.ensureTensor(r4, f3, i3, p3);
-    }
-    upload(r4, s3) {
-      let f3 = this.tensorTrackersById.get(r4);
-      if (!f3) throw new Error("Tensor not found.");
-      f3.upload(s3);
-    }
-    async download(r4, s3) {
-      fe("verbose", () => `[WebNN] TensorManager.download {tensorId: ${r4}, dstBuffer: ${s3?.byteLength}}`);
-      let f3 = this.tensorTrackersById.get(r4);
-      if (!f3) throw new Error("Tensor not found.");
-      return f3.download(s3);
-    }
-    releaseTensorsForSession(r4) {
-      for (let s3 of this.freeTensors) s3.sessionId === r4 && s3.destroy();
-      this.freeTensors = this.freeTensors.filter((s3) => s3.sessionId !== r4);
-    }
-    registerTensor(r4, s3, f3, i3) {
-      let p3 = this.getMLContext(r4), g3 = zs(), d3 = new wr({ sessionId: r4, context: p3, tensor: s3, dataType: f3, shape: i3 });
-      return this.tensorTrackersById.set(g3, new vr(this, d3)), this.externalTensors.add(d3), g3;
-    }
-    async getCachedTensor(r4, s3, f3, i3, p3, g3, d3) {
-      let b3 = this.getMLContext(r4);
-      for (let [T3, S3] of this.freeTensors.entries()) if (S3.canReuseTensor(b3, s3, f3)) {
-        fe("verbose", () => `[WebNN] Reusing tensor {dataType: ${s3}, ${d3 ? `fallbackDataType: ${d3},` : ""} shape: ${f3}`);
-        let E3 = this.freeTensors.splice(T3, 1)[0];
-        return E3.sessionId = r4, E3;
-      }
-      fe("verbose", () => `[WebNN] MLContext.createTensor {dataType: ${s3}, ${d3 ? `fallbackDataType: ${d3},` : ""} shape: ${f3}}`);
-      let v3 = await b3.createTensor({ dataType: d3 ?? s3, shape: f3, dimensions: f3, usage: i3, writable: p3, readable: g3 });
-      return new wr({ sessionId: r4, context: b3, tensor: v3, dataType: s3, shape: f3, fallbackDataType: d3 });
-    }
-    releaseTensor(r4) {
-      this.externalTensors.has(r4) && this.externalTensors.delete(r4), this.freeTensors.push(r4);
-    }
-  }, qs = (...a2) => new yn(...a2);
-});
-var Js = {};
-Mt(Js, { WebNNBackend: () => wn });
-var Tr;
-var nd;
-var wn;
-var Xs = G(() => {
-  "use strict";
-  ct();
-  Xe();
-  Ws();
-  Ys();
-  gn();
-  Tr = /* @__PURE__ */ new Map([[1, "float32"], [10, "float16"], [6, "int32"], [12, "uint32"], [7, "int64"], [13, "uint64"], [22, "int4"], [21, "uint4"], [3, "int8"], [2, "uint8"], [9, "uint8"]]), nd = (a2, r4) => {
-    if (a2 === r4) return true;
-    if (a2 === void 0 || r4 === void 0) return false;
-    let s3 = Object.keys(a2).sort(), f3 = Object.keys(r4).sort();
-    return s3.length === f3.length && s3.every((i3, p3) => i3 === f3[p3] && a2[i3] === r4[i3]);
-  }, wn = class {
-    constructor(r4) {
-      this.tensorManager = qs(this);
-      this.mlContextBySessionId = /* @__PURE__ */ new Map();
-      this.sessionIdsByMLContext = /* @__PURE__ */ new Map();
-      this.mlContextCache = [];
-      this.sessionGraphInputs = /* @__PURE__ */ new Map();
-      this.sessionGraphOutputs = /* @__PURE__ */ new Map();
-      this.temporaryGraphInputs = [];
-      this.temporaryGraphOutputs = [];
-      this.temporarySessionTensorIds = /* @__PURE__ */ new Map();
-      this.mlOpSupportLimitsBySessionId = /* @__PURE__ */ new Map();
-      $s(r4.logLevel, !!r4.debug);
-    }
-    get currentSessionId() {
-      if (this.activeSessionId === void 0) throw new Error("No active session");
-      return this.activeSessionId;
-    }
-    onRunStart(r4) {
-      fe("verbose", () => `[WebNN] onRunStart {sessionId: ${r4}}`), this.activeSessionId = r4;
-    }
-    onRunEnd(r4) {
-      fe("verbose", () => `[WebNN] onRunEnd {sessionId: ${r4}}`);
-      let s3 = this.temporarySessionTensorIds.get(r4);
-      if (s3) {
-        for (let f3 of s3) fe("verbose", () => `[WebNN] releasing temporary tensor {tensorId: ${f3}}`), this.tensorManager.releaseTensorId(f3);
-        this.temporarySessionTensorIds.delete(r4), this.activeSessionId = void 0;
-      }
-    }
-    async createMLContext(r4) {
-      if (r4 instanceof GPUDevice) {
-        let f3 = this.mlContextCache.findIndex((i3) => i3.gpuDevice === r4);
-        if (f3 !== -1) return this.mlContextCache[f3].mlContext;
-        {
-          let i3 = await navigator.ml.createContext(r4);
-          return this.mlContextCache.push({ gpuDevice: r4, mlContext: i3 }), i3;
-        }
-      } else if (r4 === void 0) {
-        let f3 = this.mlContextCache.findIndex((i3) => i3.options === void 0 && i3.gpuDevice === void 0);
-        if (f3 !== -1) return this.mlContextCache[f3].mlContext;
-        {
-          let i3 = await navigator.ml.createContext();
-          return this.mlContextCache.push({ mlContext: i3 }), i3;
-        }
-      }
-      let s3 = this.mlContextCache.findIndex((f3) => nd(f3.options, r4));
-      if (s3 !== -1) return this.mlContextCache[s3].mlContext;
-      {
-        let f3 = await navigator.ml.createContext(r4);
-        return this.mlContextCache.push({ options: r4, mlContext: f3 }), f3;
-      }
-    }
-    registerMLContext(r4, s3) {
-      this.mlContextBySessionId.set(r4, s3);
-      let f3 = this.sessionIdsByMLContext.get(s3);
-      f3 || (f3 = /* @__PURE__ */ new Set(), this.sessionIdsByMLContext.set(s3, f3)), f3.add(r4), this.mlOpSupportLimitsBySessionId.has(r4) || this.mlOpSupportLimitsBySessionId.set(r4, s3.opSupportLimits()), this.temporaryGraphInputs.length > 0 && (this.sessionGraphInputs.set(r4, this.temporaryGraphInputs), this.temporaryGraphInputs = []), this.temporaryGraphOutputs.length > 0 && (this.sessionGraphOutputs.set(r4, this.temporaryGraphOutputs), this.temporaryGraphOutputs = []);
-    }
-    onReleaseSession(r4) {
-      this.sessionGraphInputs.delete(r4), this.sessionGraphOutputs.delete(r4);
-      let s3 = this.mlContextBySessionId.get(r4);
-      if (!s3) return;
-      this.tensorManager.releaseTensorsForSession(r4), this.mlContextBySessionId.delete(r4), this.mlOpSupportLimitsBySessionId.delete(r4);
-      let f3 = this.sessionIdsByMLContext.get(s3);
-      if (f3.delete(r4), f3.size === 0) {
-        this.sessionIdsByMLContext.delete(s3);
-        let i3 = this.mlContextCache.findIndex((p3) => p3.mlContext === s3);
-        i3 !== -1 && this.mlContextCache.splice(i3, 1);
-      }
-    }
-    getMLContext(r4) {
-      return this.mlContextBySessionId.get(r4);
-    }
-    getMLOpSupportLimits(r4) {
-      return this.mlOpSupportLimitsBySessionId.get(r4);
-    }
-    reserveTensorId() {
-      return this.tensorManager.reserveTensorId();
-    }
-    releaseTensorId(r4) {
-      fe("verbose", () => `[WebNN] releaseTensorId {tensorId: ${r4}}`), this.tensorManager.releaseTensorId(r4);
-    }
-    async ensureTensor(r4, s3, f3, i3, p3) {
-      let g3 = Tr.get(f3);
-      if (!g3) throw new Error(`Unsupported ONNX data type: ${f3}`);
-      return this.tensorManager.ensureTensor(r4 ?? this.currentSessionId, s3, g3, i3, p3);
-    }
-    async createTemporaryTensor(r4, s3, f3) {
-      fe("verbose", () => `[WebNN] createTemporaryTensor {onnxDataType: ${s3}, shape: ${f3}}`);
-      let i3 = Tr.get(s3);
-      if (!i3) throw new Error(`Unsupported ONNX data type: ${s3}`);
-      let p3 = this.tensorManager.reserveTensorId();
-      await this.tensorManager.ensureTensor(r4, p3, i3, f3, false);
-      let g3 = this.temporarySessionTensorIds.get(r4);
-      return g3 ? g3.push(p3) : this.temporarySessionTensorIds.set(r4, [p3]), p3;
-    }
-    uploadTensor(r4, s3) {
-      if (!$().shouldTransferToMLTensor) throw new Error("Trying to upload to a MLTensor while shouldTransferToMLTensor is false");
-      fe("verbose", () => `[WebNN] uploadTensor {tensorId: ${r4}, data: ${s3.byteLength}}`), this.tensorManager.upload(r4, s3);
-    }
-    async downloadTensor(r4, s3) {
-      return this.tensorManager.download(r4, s3);
-    }
-    createMLTensorDownloader(r4, s3) {
-      return async () => {
-        let f3 = await this.tensorManager.download(r4);
-        return ks(f3, s3);
-      };
-    }
-    registerMLTensor(r4, s3, f3, i3) {
-      let p3 = Tr.get(f3);
-      if (!p3) throw new Error(`Unsupported ONNX data type: ${f3}`);
-      let g3 = this.tensorManager.registerTensor(r4, s3, p3, i3);
-      return fe("verbose", () => `[WebNN] registerMLTensor {tensor: ${s3}, dataType: ${p3}, dimensions: ${i3}} -> {tensorId: ${g3}}`), g3;
-    }
-    registerGraphInput(r4) {
-      this.temporaryGraphInputs.push(r4);
-    }
-    registerGraphOutput(r4) {
-      this.temporaryGraphOutputs.push(r4);
-    }
-    isGraphInput(r4, s3) {
-      let f3 = this.sessionGraphInputs.get(r4);
-      return f3 ? f3.includes(s3) : false;
-    }
-    isGraphOutput(r4, s3) {
-      let f3 = this.sessionGraphOutputs.get(r4);
-      return f3 ? f3.includes(s3) : false;
-    }
-    isGraphInputOutputTypeSupported(r4, s3, f3 = true) {
-      let i3 = Tr.get(Ze(s3)), p3 = this.mlOpSupportLimitsBySessionId.get(r4);
-      return typeof i3 > "u" ? false : f3 ? !!p3?.input.dataTypes.includes(i3) : !!p3?.output.dataTypes.includes(i3);
-    }
-    flush() {
-    }
-  };
-});
-var od;
-var sr;
-var ir;
-var lt;
-var ad;
-var Zs;
-var Pt;
-var ur;
-var fr;
-var Er;
-var sd;
-var Tt;
-var Qs;
-var ei;
-var Ks;
-var cr;
-var dr;
-var lr;
-var dn = G(() => {
-  "use strict";
-  We();
-  _s();
-  Ns();
-  ct();
-  Xe();
-  mr();
-  yr();
-  od = (a2, r4) => {
-    $()._OrtInit(a2, r4) !== 0 && z("Can't initialize onnxruntime.");
-  }, sr = async (a2) => {
-    od(a2.wasm.numThreads, Rt(a2.logLevel));
-  }, ir = async (a2, r4) => {
-    $().asyncInit?.();
-    let s3 = a2.webgpu.adapter;
-    if (r4 === "webgpu") {
-      if (typeof navigator > "u" || !navigator.gpu) throw new Error("WebGPU is not supported in current environment");
-      if (s3) {
-        if (typeof s3.limits != "object" || typeof s3.features != "object" || typeof s3.requestDevice != "function") throw new Error("Invalid GPU adapter set in `env.webgpu.adapter`. It must be a GPUAdapter object.");
-      } else {
-        let f3 = a2.webgpu.powerPreference;
-        if (f3 !== void 0 && f3 !== "low-power" && f3 !== "high-performance") throw new Error(`Invalid powerPreference setting: "${f3}"`);
-        let i3 = a2.webgpu.forceFallbackAdapter;
-        if (i3 !== void 0 && typeof i3 != "boolean") throw new Error(`Invalid forceFallbackAdapter setting: "${i3}"`);
-        if (s3 = await navigator.gpu.requestAdapter({ powerPreference: f3, forceFallbackAdapter: i3 }), !s3) throw new Error('Failed to get GPU adapter. You may need to enable flag "--enable-unsafe-webgpu" if you are using Chrome.');
-      }
-    }
-    if (r4 === "webnn" && (typeof navigator > "u" || !navigator.ml)) throw new Error("WebNN is not supported in current environment");
-    if (r4 === "webgpu" && $().webgpuInit((f3) => {
-      a2.webgpu.device = f3;
-    }), r4 === "webnn") {
-      let f3 = new (Xs(), Kt(Js)).WebNNBackend(a2);
-      $().webnnInit([f3, () => f3.reserveTensorId(), (i3) => f3.releaseTensorId(i3), async (i3, p3, g3, d3, b3) => f3.ensureTensor(i3, p3, g3, d3, b3), (i3, p3) => {
-        f3.uploadTensor(i3, p3);
-      }, async (i3, p3) => f3.downloadTensor(i3, p3), (i3, p3) => f3.registerMLContext(i3, p3), !!a2.trace]);
-    }
-  }, lt = /* @__PURE__ */ new Map(), ad = (a2) => {
-    let r4 = $(), s3 = r4.stackSave();
-    try {
-      let f3 = r4.PTR_SIZE, i3 = r4.stackAlloc(2 * f3);
-      r4._OrtGetInputOutputCount(a2, i3, i3 + f3) !== 0 && z("Can't get session input/output count.");
-      let g3 = f3 === 4 ? "i32" : "i64";
-      return [Number(r4.getValue(i3, g3)), Number(r4.getValue(i3 + f3, g3))];
-    } finally {
-      r4.stackRestore(s3);
-    }
-  }, Zs = (a2, r4) => {
-    let s3 = $(), f3 = s3.stackSave(), i3 = 0;
-    try {
-      let p3 = s3.PTR_SIZE, g3 = s3.stackAlloc(2 * p3);
-      s3._OrtGetInputOutputMetadata(a2, r4, g3, g3 + p3) !== 0 && z("Can't get session input/output metadata.");
-      let b3 = Number(s3.getValue(g3, "*"));
-      i3 = Number(s3.getValue(g3 + p3, "*"));
-      let v3 = s3.HEAP32[i3 / 4];
-      if (v3 === 0) return [b3, 0];
-      let T3 = s3.HEAPU32[i3 / 4 + 1], S3 = [];
-      for (let E3 = 0; E3 < T3; E3++) {
-        let x3 = Number(s3.getValue(i3 + 8 + E3 * p3, "*"));
-        S3.push(x3 !== 0 ? s3.UTF8ToString(x3) : Number(s3.getValue(i3 + 8 + (E3 + T3) * p3, "*")));
-      }
-      return [b3, v3, S3];
-    } finally {
-      s3.stackRestore(f3), i3 !== 0 && s3._OrtFree(i3);
-    }
-  }, Pt = (a2) => {
-    let r4 = $(), s3 = r4._malloc(a2.byteLength);
-    if (s3 === 0) throw new Error(`Can't create a session. failed to allocate a buffer of size ${a2.byteLength}.`);
-    return r4.HEAPU8.set(a2, s3), [s3, a2.byteLength];
-  }, ur = async (a2, r4) => {
-    let s3, f3, i3 = $();
-    Array.isArray(a2) ? [s3, f3] = a2 : a2.buffer === i3.HEAPU8.buffer ? [s3, f3] = [a2.byteOffset, a2.byteLength] : [s3, f3] = Pt(a2);
-    let p3 = 0, g3 = 0, d3 = 0, b3 = [], v3 = [], T3 = [];
-    try {
-      if ([g3, b3] = await Rs(r4), r4?.externalData && i3.mountExternalData) {
-        let R4 = [];
-        for (let V6 of r4.externalData) {
-          let J6 = typeof V6 == "string" ? V6 : V6.path, l3 = typeof V6 == "string" ? V6 : V6.data;
-          R4.push(dt(l3).then((Q7) => {
-            i3.mountExternalData(J6, Q7);
-          }));
-        }
-        await Promise.all(R4);
-      }
-      for (let R4 of r4?.executionProviders ?? []) if ((typeof R4 == "string" ? R4 : R4.name) === "webnn") {
-        if (i3.shouldTransferToMLTensor = false, typeof R4 != "string") {
-          let J6 = R4, l3 = J6?.context, Q7 = J6?.gpuDevice, ee3 = J6?.deviceType, te3 = J6?.powerPreference;
-          l3 ? i3.currentContext = l3 : Q7 ? i3.currentContext = await i3.webnnCreateMLContext(Q7) : i3.currentContext = await i3.webnnCreateMLContext({ deviceType: ee3, powerPreference: te3 });
-        } else i3.currentContext = await i3.webnnCreateMLContext();
-        break;
-      }
-      p3 = await i3._OrtCreateSession(s3, f3, g3), i3.webgpuOnCreateSession?.(p3), p3 === 0 && z("Can't create a session."), i3.jsepOnCreateSession?.(), i3.currentContext && (i3.webnnRegisterMLContext(p3, i3.currentContext), i3.currentContext = void 0, i3.shouldTransferToMLTensor = true);
-      let [S3, E3] = ad(p3), x3 = !!r4?.enableGraphCapture, L4 = [], D3 = [], H6 = [], B5 = [], O3 = [];
-      for (let R4 = 0; R4 < S3; R4++) {
-        let [V6, J6, l3] = Zs(p3, R4);
-        V6 === 0 && z("Can't get an input name."), v3.push(V6);
-        let Q7 = i3.UTF8ToString(V6);
-        L4.push(Q7), H6.push(J6 === 0 ? { name: Q7, isTensor: false } : { name: Q7, isTensor: true, type: hr(J6), shape: l3 });
-      }
-      for (let R4 = 0; R4 < E3; R4++) {
-        let [V6, J6, l3] = Zs(p3, R4 + S3);
-        V6 === 0 && z("Can't get an output name."), T3.push(V6);
-        let Q7 = i3.UTF8ToString(V6);
-        D3.push(Q7), B5.push(J6 === 0 ? { name: Q7, isTensor: false } : { name: Q7, isTensor: true, type: hr(J6), shape: l3 });
-        {
-          if (x3 && r4?.preferredOutputLocation === void 0) {
-            O3.push("gpu-buffer");
-            continue;
-          }
-          let ee3 = typeof r4?.preferredOutputLocation == "string" ? r4.preferredOutputLocation : r4?.preferredOutputLocation?.[Q7] ?? "cpu", te3 = i3.webnnIsGraphOutput;
-          if (ee3 === "cpu" && te3 && te3(p3, Q7)) {
-            O3.push("ml-tensor-cpu-output");
-            continue;
-          }
-          if (ee3 !== "cpu" && ee3 !== "cpu-pinned" && ee3 !== "gpu-buffer" && ee3 !== "ml-tensor") throw new Error(`Not supported preferred output location: ${ee3}.`);
-          if (x3 && ee3 !== "gpu-buffer") throw new Error(`Not supported preferred output location: ${ee3}. Only 'gpu-buffer' location is supported when enableGraphCapture is true.`);
-          O3.push(ee3);
-        }
-      }
-      let Y7 = null;
-      return O3.some((R4) => R4 === "gpu-buffer" || R4 === "ml-tensor" || R4 === "ml-tensor-cpu-output") && (d3 = i3._OrtCreateBinding(p3), d3 === 0 && z("Can't create IO binding."), Y7 = { handle: d3, outputPreferredLocations: O3, outputPreferredLocationsEncoded: O3.map((R4) => R4 === "ml-tensor-cpu-output" ? "ml-tensor" : R4).map((R4) => bn(R4)) }), lt.set(p3, [p3, v3, T3, Y7, x3, false]), [p3, L4, D3, H6, B5];
-    } catch (S3) {
-      throw v3.forEach((E3) => i3._OrtFree(E3)), T3.forEach((E3) => i3._OrtFree(E3)), d3 !== 0 && i3._OrtReleaseBinding(d3) !== 0 && z("Can't release IO binding."), p3 !== 0 && i3._OrtReleaseSession(p3) !== 0 && z("Can't release session."), S3;
-    } finally {
-      i3._free(s3), g3 !== 0 && i3._OrtReleaseSessionOptions(g3) !== 0 && z("Can't release session options."), b3.forEach((S3) => i3._free(S3)), i3.unmountExternalData?.();
-    }
-  }, fr = (a2) => {
-    let r4 = $(), s3 = lt.get(a2);
-    if (!s3) throw new Error(`cannot release session. invalid session id: ${a2}`);
-    let [f3, i3, p3, g3, d3] = s3;
-    g3 && (d3 && r4._OrtClearBoundOutputs(g3.handle) !== 0 && z("Can't clear bound outputs."), r4._OrtReleaseBinding(g3.handle) !== 0 && z("Can't release IO binding.")), r4.jsepOnReleaseSession?.(a2), r4.webnnOnReleaseSession?.(a2), r4.webgpuOnReleaseSession?.(a2), i3.forEach((b3) => r4._OrtFree(b3)), p3.forEach((b3) => r4._OrtFree(b3)), r4._OrtReleaseSession(f3) !== 0 && z("Can't release session."), lt.delete(a2);
-  }, Er = /* @__PURE__ */ new Map(), sd = 1, Tt = /* @__PURE__ */ new Map(), Qs = (a2) => {
-    let r4 = $(), s3 = r4._malloc(a2.byteLength);
-    if (s3 === 0) throw new Error(`Can't create a LoRA adapter. failed to allocate a buffer of size ${a2.byteLength}.`);
-    try {
-      r4.HEAPU8.set(a2, s3);
-      let f3 = r4._OrtCreateLoraAdapter(s3, a2.byteLength);
-      f3 === 0 && z("Can't create a LoRA adapter.");
-      let i3 = sd++;
-      return Er.set(i3, f3), i3;
-    } finally {
-      r4._free(s3);
-    }
-  }, ei = (a2) => {
-    let r4 = $(), s3 = Er.get(a2);
-    if (s3 === void 0) throw new Error(`cannot release LoRA adapter. invalid adapter id: ${a2}`);
-    if (Tt.has(a2)) throw new Error(`cannot release LoRA adapter. the adapter is used by a run in progress. adapter id: ${a2}`);
-    r4._OrtReleaseLoraAdapter(s3) !== 0 && z("Can't release LoRA adapter."), Er.delete(a2);
-  }, Ks = async (a2, r4, s3, f3, i3, p3, g3 = false) => {
-    if (!a2) {
-      r4.push(0);
-      return;
-    }
-    let d3 = $(), b3 = d3.PTR_SIZE, v3 = a2[0], T3 = a2[1], S3 = a2[3], E3 = S3, x3, L4;
-    if (v3 === "string" && (S3 === "gpu-buffer" || S3 === "ml-tensor")) throw new Error("String tensor is not supported on GPU.");
-    if (g3 && S3 !== "gpu-buffer") throw new Error(`External buffer must be provided for input/output index ${p3} when enableGraphCapture is true.`);
-    if (S3 === "gpu-buffer") {
-      let B5 = a2[2].gpuBuffer;
-      L4 = vt(Ze(v3), T3);
-      {
-        let O3 = d3.webgpuRegisterBuffer;
-        if (!O3) throw new Error('Tensor location "gpu-buffer" is not supported without using WebGPU.');
-        x3 = O3(B5, f3);
-      }
-    } else if (S3 === "ml-tensor") {
-      let B5 = a2[2].mlTensor;
-      L4 = vt(Ze(v3), T3);
-      let O3 = d3.webnnRegisterMLTensor;
-      if (!O3) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
-      x3 = O3(f3, B5, Ze(v3), T3);
-    } else {
-      let B5 = a2[2];
-      if (Array.isArray(B5)) {
-        L4 = b3 * B5.length, x3 = d3._malloc(L4), s3.push(x3);
-        for (let O3 = 0; O3 < B5.length; O3++) {
-          if (typeof B5[O3] != "string") throw new TypeError(`tensor data at index ${O3} is not a string`);
-          d3.setValue(x3 + O3 * b3, me(B5[O3], s3), "*");
-        }
-      } else {
-        let O3 = d3.webnnIsGraphInput, Y7 = d3.webnnIsGraphOutput;
-        if (v3 !== "string" && O3 && Y7) {
-          let R4 = d3.UTF8ToString(i3);
-          if (O3(f3, R4) || Y7(f3, R4)) {
-            let V6 = Ze(v3);
-            L4 = vt(V6, T3), E3 = "ml-tensor";
-            let J6 = d3.webnnCreateTemporaryTensor, l3 = d3.webnnUploadTensor;
-            if (!J6 || !l3) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
-            let Q7 = await J6(f3, V6, T3);
-            l3(Q7, new Uint8Array(B5.buffer, B5.byteOffset, B5.byteLength)), x3 = Q7;
-          } else L4 = B5.byteLength, x3 = d3._malloc(L4), s3.push(x3), d3.HEAPU8.set(new Uint8Array(B5.buffer, B5.byteOffset, L4), x3);
-        } else L4 = B5.byteLength, x3 = d3._malloc(L4), s3.push(x3), d3.HEAPU8.set(new Uint8Array(B5.buffer, B5.byteOffset, L4), x3);
-      }
-    }
-    let D3 = d3.stackSave(), H6 = d3.stackAlloc(4 * T3.length);
-    try {
-      T3.forEach((O3, Y7) => d3.setValue(H6 + Y7 * b3, O3, b3 === 4 ? "i32" : "i64"));
-      let B5 = d3._OrtCreateTensor(Ze(v3), x3, L4, H6, T3.length, bn(E3));
-      B5 === 0 && z(`Can't create tensor for input/output. session=${f3}, index=${p3}.`), r4.push(B5);
-    } finally {
-      d3.stackRestore(D3);
-    }
-  }, cr = async (a2, r4, s3, f3, i3, p3, g3 = []) => {
-    let d3 = $(), b3 = d3.PTR_SIZE, v3 = lt.get(a2);
-    if (!v3) throw new Error(`cannot run inference. invalid session id: ${a2}`);
-    let T3 = v3[0], S3 = v3[1], E3 = v3[2], x3 = v3[3], L4 = v3[4], D3 = v3[5], H6 = [];
-    if (g3.length > 0) {
-      if (x3) throw new Error("LoRA adapters are not supported for a session that uses IO binding, e.g. when an output is preferred to be on GPU, or when the WebNN execution provider produces an output.");
-      for (let w3 of g3) {
-        let ne3 = Er.get(w3);
-        if (ne3 === void 0) throw new Error(`cannot run inference. invalid LoRA adapter id: ${w3}`);
-        H6.push(ne3);
-      }
-    }
-    let B5 = r4.length, O3 = f3.length, Y7 = 0, R4 = [], V6 = [], J6 = [], l3 = [], Q7 = [], ee3 = d3.stackSave(), te3 = d3.stackAlloc(B5 * b3), De2 = d3.stackAlloc(B5 * b3), Be2 = d3.stackAlloc(O3 * b3), M4 = d3.stackAlloc(O3 * b3);
-    try {
-      for (let P3 of g3) Tt.set(P3, (Tt.get(P3) ?? 0) + 1);
-      [Y7, R4] = Us(p3, H6), Ye("wasm prepareInputOutputTensor");
-      for (let P3 = 0; P3 < B5; P3++) await Ks(s3[P3], V6, l3, a2, S3[r4[P3]], r4[P3], L4);
-      for (let P3 = 0; P3 < O3; P3++) await Ks(i3[P3], J6, l3, a2, E3[f3[P3]], B5 + f3[P3], L4);
-      Je("wasm prepareInputOutputTensor");
-      for (let P3 = 0; P3 < B5; P3++) d3.setValue(te3 + P3 * b3, V6[P3], "*"), d3.setValue(De2 + P3 * b3, S3[r4[P3]], "*");
-      for (let P3 = 0; P3 < O3; P3++) d3.setValue(Be2 + P3 * b3, J6[P3], "*"), d3.setValue(M4 + P3 * b3, E3[f3[P3]], "*");
-      if (x3 && !D3) {
-        let { handle: P3, outputPreferredLocations: ce3, outputPreferredLocationsEncoded: Ke2 } = x3;
-        if (S3.length !== B5) throw new Error(`input count from feeds (${B5}) is expected to be always equal to model's input count (${S3.length}).`);
-        Ye("wasm bindInputsOutputs");
-        for (let X7 = 0; X7 < B5; X7++) {
-          let de3 = r4[X7];
-          await d3._OrtBindInput(P3, S3[de3], V6[X7]) !== 0 && z(`Can't bind input[${X7}] for session=${a2}.`);
-        }
-        for (let X7 = 0; X7 < O3; X7++) {
-          let de3 = f3[X7];
-          i3[X7]?.[3] ? (Q7.push(J6[X7]), d3._OrtBindOutput(P3, E3[de3], J6[X7], 0) !== 0 && z(`Can't bind pre-allocated output[${X7}] for session=${a2}.`)) : d3._OrtBindOutput(P3, E3[de3], 0, Ke2[de3]) !== 0 && z(`Can't bind output[${X7}] to ${ce3[X7]} for session=${a2}.`);
-        }
-        Je("wasm bindInputsOutputs"), lt.set(a2, [T3, S3, E3, x3, L4, true]);
-      }
-      d3.jsepOnRunStart?.(T3), d3.webnnOnRunStart?.(T3);
-      let w3;
-      x3 ? w3 = await d3._OrtRunWithBinding(T3, x3.handle, O3, Be2, Y7) : w3 = await d3._OrtRun(T3, De2, te3, B5, M4, O3, Be2, Y7), w3 !== 0 && z("failed to call OrtRun().");
-      let ne3 = [], Ee3 = [];
-      Ye("wasm ProcessOutputTensor");
-      for (let P3 = 0; P3 < O3; P3++) {
-        let ce3 = Number(d3.getValue(Be2 + P3 * b3, "*"));
-        if (ce3 === J6[P3] || Q7.includes(J6[P3])) {
-          ne3.push(i3[P3]), ce3 !== J6[P3] && d3._OrtReleaseTensor(ce3) !== 0 && z("Can't release tensor.");
-          continue;
-        }
-        let Ke2 = d3.stackSave(), X7 = d3.stackAlloc(4 * b3), de3 = false, re3, Z7 = 0;
-        try {
-          d3._OrtGetTensorData(ce3, X7, X7 + b3, X7 + 2 * b3, X7 + 3 * b3) !== 0 && z(`Can't access output tensor data on index ${P3}.`);
-          let pt3 = b3 === 4 ? "i32" : "i64", $e2 = Number(d3.getValue(X7, pt3));
-          Z7 = d3.getValue(X7 + b3, "*");
-          let xt4 = d3.getValue(X7 + b3 * 2, "*"), kt5 = Number(d3.getValue(X7 + b3 * 3, pt3)), be2 = [];
-          for (let k3 = 0; k3 < kt5; k3++) be2.push(Number(d3.getValue(xt4 + k3 * b3, pt3)));
-          d3._OrtFree(xt4) !== 0 && z("Can't free memory for tensor dims.");
-          let he2 = be2.reduce((k3, N4) => k3 * N4, 1);
-          re3 = hr($e2);
-          let ze2 = x3?.outputPreferredLocations[f3[P3]];
-          if (re3 === "string") {
-            if (ze2 === "gpu-buffer" || ze2 === "ml-tensor") throw new Error("String tensor is not supported on GPU.");
-            let k3 = [];
-            for (let N4 = 0; N4 < he2; N4++) {
-              let ye2 = d3.getValue(Z7 + N4 * b3, "*"), Ve2 = d3.getValue(Z7 + (N4 + 1) * b3, "*"), Qe2 = N4 === he2 - 1 ? void 0 : Ve2 - ye2;
-              k3.push(d3.UTF8ToString(ye2, Qe2));
-            }
-            ne3.push([re3, be2, k3, "cpu"]);
-          } else if (ze2 === "gpu-buffer" && he2 > 0) {
-            let k3 = d3.webgpuGetBuffer;
-            if (!k3) throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');
-            let N4 = k3(Z7), ye2 = vt($e2, he2);
-            if (ye2 === void 0 || !br(re3)) throw new Error(`Unsupported data type: ${re3}`);
-            de3 = true;
-            {
-              d3.webgpuRegisterBuffer(N4, a2, Z7);
-              let Ve2 = d3.webgpuCreateDownloader(N4, ye2, a2);
-              ne3.push([re3, be2, { gpuBuffer: N4, download: async () => {
-                let Qe2 = await Ve2();
-                return new (ft(re3))(Qe2);
-              }, dispose: () => {
-                d3._OrtReleaseTensor(ce3) !== 0 && z("Can't release tensor.");
-              } }, "gpu-buffer"]);
-            }
-          } else if (ze2 === "ml-tensor" && he2 > 0) {
-            let k3 = d3.webnnEnsureTensor, N4 = d3.webnnIsGraphInputOutputTypeSupported;
-            if (!k3 || !N4) throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');
-            if (vt($e2, he2) === void 0 || !gr(re3)) throw new Error(`Unsupported data type: ${re3}`);
-            if (!N4(a2, re3, false)) throw new Error(`preferredLocation "ml-tensor" for ${re3} output is not supported by current WebNN Context.`);
-            let Ve2 = await k3(a2, Z7, $e2, be2, false);
-            de3 = true, ne3.push([re3, be2, { mlTensor: Ve2, download: d3.webnnCreateMLTensorDownloader(Z7, re3), dispose: () => {
-              d3.webnnReleaseTensorId(Z7), d3._OrtReleaseTensor(ce3);
-            } }, "ml-tensor"]);
-          } else if (ze2 === "ml-tensor-cpu-output" && he2 > 0) {
-            let k3 = d3.webnnCreateMLTensorDownloader(Z7, re3)(), N4 = ne3.length;
-            de3 = true, Ee3.push((async () => {
-              let ye2 = [N4, await k3];
-              return d3.webnnReleaseTensorId(Z7), d3._OrtReleaseTensor(ce3), ye2;
-            })()), ne3.push([re3, be2, [], "cpu"]);
-          } else {
-            let k3 = ft(re3), N4 = new k3(he2);
-            new Uint8Array(N4.buffer, N4.byteOffset, N4.byteLength).set(d3.HEAPU8.subarray(Z7, Z7 + N4.byteLength)), ne3.push([re3, be2, N4, "cpu"]);
-          }
-        } finally {
-          d3.stackRestore(Ke2), re3 === "string" && Z7 && d3._free(Z7), de3 || d3._OrtReleaseTensor(ce3);
-        }
-      }
-      x3 && !L4 && (d3._OrtClearBoundOutputs(x3.handle) !== 0 && z("Can't clear bound outputs."), lt.set(a2, [T3, S3, E3, x3, L4, false]));
-      for (let [P3, ce3] of await Promise.all(Ee3)) ne3[P3][2] = ce3;
-      return Je("wasm ProcessOutputTensor"), ne3;
-    } finally {
-      d3.webnnOnRunEnd?.(T3), d3.stackRestore(ee3), s3.forEach((w3) => {
-        w3 && w3[3] === "gpu-buffer" && d3.webgpuUnregisterBuffer(w3[2].gpuBuffer);
-      }), i3.forEach((w3) => {
-        w3 && w3[3] === "gpu-buffer" && d3.webgpuUnregisterBuffer(w3[2].gpuBuffer);
-      }), V6.forEach((w3) => d3._OrtReleaseTensor(w3)), J6.forEach((w3) => d3._OrtReleaseTensor(w3)), l3.forEach((w3) => d3._free(w3)), Y7 !== 0 && d3._OrtReleaseRunOptions(Y7), R4.forEach((w3) => d3._free(w3));
-      for (let w3 of g3) {
-        let ne3 = Tt.get(w3) - 1;
-        ne3 === 0 ? Tt.delete(w3) : Tt.set(w3, ne3);
-      }
-    }
-  }, dr = (a2) => {
-    let r4 = $(), s3 = lt.get(a2);
-    if (!s3) throw new Error("invalid session id");
-    let f3 = s3[0], i3 = r4._OrtEndProfiling(f3);
-    i3 === 0 && z("Can't get an profile file name."), r4._OrtFree(i3);
-  }, lr = (a2) => {
-    let r4 = [];
-    for (let s3 of a2) {
-      let f3 = s3[2];
-      !Array.isArray(f3) && "buffer" in f3 && r4.push(f3.buffer);
-    }
-    return r4;
-  };
-});
-var Ge;
-var Te;
-var Nt;
-var Ar;
-var xr;
-var Sr;
-var vn;
-var Tn;
-var Et;
-var St;
-var ud;
-var ti;
-var ri;
-var ni;
-var oi;
-var ai;
-var si;
-var ii;
-var ui;
-var fi;
-var Lr = G(() => {
-  "use strict";
-  We();
-  dn();
-  Xe();
-  or();
-  yr();
-  Ge = () => !!K.wasm.proxy && typeof document < "u", Nt = false, Ar = false, xr = false, Tn = /* @__PURE__ */ new Map(), Et = (a2, r4) => {
-    let s3 = Tn.get(a2);
-    s3 ? s3.push(r4) : Tn.set(a2, [r4]);
-  }, St = () => {
-    if (Nt || !Ar || xr || !Te) throw new Error("worker not ready");
-  }, ud = (a2) => {
-    switch (a2.data.type) {
-      case "init-wasm":
-        Nt = false, a2.data.err ? (xr = true, vn[1](a2.data.err)) : (Ar = true, vn[0]()), Sr && (URL.revokeObjectURL(Sr), Sr = void 0);
-        break;
-      case "init-ep":
-      case "copy-from":
-      case "create":
-      case "release":
-      case "run":
-      case "end-profiling": {
-        let r4 = Tn.get(a2.data.type);
-        a2.data.err ? r4.shift()[1](a2.data.err) : r4.shift()[0](a2.data.out);
-        break;
-      }
-      default:
-    }
-  }, ti = async () => {
-    if (!Ar) {
-      if (Nt) throw new Error("multiple calls to 'initWasm()' detected.");
-      if (xr) throw new Error("previous call to 'initWasm()' failed.");
-      if (Nt = true, Ge()) return new Promise((a2, r4) => {
-        Te?.terminate(), Cs().then(([s3, f3]) => {
-          try {
-            Te = f3, Te.onerror = (p3) => r4(p3), Te.onmessage = ud, vn = [a2, r4];
-            let i3 = { type: "init-wasm", in: K };
-            !i3.in.wasm.wasmPaths && (s3 || pn) && (i3.in.wasm.wasmPaths = { wasm: new URL("ort-wasm-simd-threaded.asyncify.wasm", import.meta.url).href }), Te.postMessage(i3), Sr = s3;
-          } catch (i3) {
-            r4(i3);
-          }
-        }, r4);
-      });
-      try {
-        await ar(K.wasm), await sr(K), Ar = true;
-      } catch (a2) {
-        throw xr = true, a2;
-      } finally {
-        Nt = false;
-      }
-    }
-  }, ri = async (a2) => {
-    if (Ge()) return St(), new Promise((r4, s3) => {
-      Et("init-ep", [r4, s3]);
-      let f3 = { type: "init-ep", in: { epName: a2, env: K } };
-      Te.postMessage(f3);
-    });
-    await ir(K, a2);
-  }, ni = async (a2) => Ge() ? (St(), new Promise((r4, s3) => {
-    Et("copy-from", [r4, s3]);
-    let f3 = { type: "copy-from", in: { buffer: a2 } };
-    Te.postMessage(f3, [a2.buffer]);
-  })) : Pt(a2), oi = async (a2, r4) => {
-    if (Ge()) {
-      if (r4?.preferredOutputLocation) throw new Error('session option "preferredOutputLocation" is not supported for proxy.');
-      return St(), new Promise((s3, f3) => {
-        Et("create", [s3, f3]);
-        let i3 = { type: "create", in: { model: a2, options: { ...r4 } } }, p3 = [];
-        a2 instanceof Uint8Array && p3.push(a2.buffer), Te.postMessage(i3, p3);
-      });
-    } else return ur(a2, r4);
-  }, ai = async (a2) => {
-    if (Ge()) return St(), new Promise((r4, s3) => {
-      Et("release", [r4, s3]);
-      let f3 = { type: "release", in: a2 };
-      Te.postMessage(f3);
-    });
-    fr(a2);
-  }, si = async (a2) => {
-    if (Ge()) throw new Error("LoRA adapter is not supported for proxy.");
-    let r4 = typeof a2 == "string" ? await dt(a2) : a2;
-    return Qs(r4);
-  }, ii = async (a2) => {
-    if (Ge()) throw new Error("LoRA adapter is not supported for proxy.");
-    ei(a2);
-  }, ui = async (a2, r4, s3, f3, i3, p3, g3) => {
-    if (Ge()) {
-      if (g3.length > 0) throw new Error("LoRA adapter is not supported for proxy.");
-      if (s3.some((d3) => d3[3] !== "cpu")) throw new Error("input tensor on GPU is not supported for proxy.");
-      if (i3.some((d3) => d3)) throw new Error("pre-allocated output tensor is not supported for proxy.");
-      return St(), new Promise((d3, b3) => {
-        Et("run", [d3, b3]);
-        let v3 = s3, T3 = { type: "run", in: { sessionId: a2, inputIndices: r4, inputs: v3, outputIndices: f3, options: p3 } };
-        Te.postMessage(T3, lr(v3));
-      });
-    } else return cr(a2, r4, s3, f3, i3, p3, g3);
-  }, fi = async (a2) => {
-    if (Ge()) return St(), new Promise((r4, s3) => {
-      Et("end-profiling", [r4, s3]);
-      let f3 = { type: "end-profiling", in: a2 };
-      Te.postMessage(f3);
-    });
-    dr(a2);
-  };
-});
-var At;
-var En = G(() => {
-  "use strict";
-  We();
-  Lr();
-  At = class {
-    async loadAdapter(r4) {
-      xe(), this.adapterId = await si(r4), Le();
-    }
-    async dispose() {
-      return ii(this.adapterId);
-    }
-  };
-});
-var ci;
-var fd;
-var Ir;
-var di = G(() => {
-  "use strict";
-  We();
-  En();
-  Lr();
-  ct();
-  nr();
-  yr();
-  ci = (a2, r4) => {
-    switch (a2.location) {
-      case "cpu":
-        return [a2.type, a2.dims, a2.data, "cpu"];
-      case "gpu-buffer":
-        return [a2.type, a2.dims, { gpuBuffer: a2.gpuBuffer }, "gpu-buffer"];
-      case "ml-tensor":
-        return [a2.type, a2.dims, { mlTensor: a2.mlTensor }, "ml-tensor"];
-      default:
-        throw new Error(`invalid data location: ${a2.location} for ${r4()}`);
-    }
-  }, fd = (a2) => {
-    switch (a2[3]) {
-      case "cpu":
-        return new Ie(a2[0], a2[2], a2[1]);
-      case "gpu-buffer": {
-        let r4 = a2[0];
-        if (!br(r4)) throw new Error(`not supported data type: ${r4} for deserializing GPU tensor`);
-        let { gpuBuffer: s3, download: f3, dispose: i3 } = a2[2];
-        return Ie.fromGpuBuffer(s3, { dataType: r4, dims: a2[1], download: f3, dispose: i3 });
-      }
-      case "ml-tensor": {
-        let r4 = a2[0];
-        if (!gr(r4)) throw new Error(`not supported data type: ${r4} for deserializing MLTensor tensor`);
-        let { mlTensor: s3, download: f3, dispose: i3 } = a2[2];
-        return Ie.fromMLTensor(s3, { dataType: r4, dims: a2[1], download: f3, dispose: i3 });
-      }
-      default:
-        throw new Error(`invalid data location: ${a2[3]}`);
-    }
-  }, Ir = class {
-    async fetchModelAndCopyToWasmMemory(r4) {
-      return ni(await dt(r4));
-    }
-    async loadModel(r4, s3) {
-      xe();
-      let f3;
-      typeof r4 == "string" ? f3 = await this.fetchModelAndCopyToWasmMemory(r4) : f3 = r4, [this.sessionId, this.inputNames, this.outputNames, this.inputMetadata, this.outputMetadata] = await oi(f3, s3), Le();
-    }
-    async dispose() {
-      return ai(this.sessionId);
-    }
-    async run(r4, s3, f3, i3 = []) {
-      xe();
-      let p3 = i3.map((L4) => {
-        if (!(L4 instanceof At)) throw new Error("LoRA adapter was not created by the WebAssembly backend.");
-        return L4.adapterId;
-      }), g3 = [], d3 = [];
-      Object.entries(r4).forEach((L4) => {
-        let D3 = L4[0], H6 = L4[1], B5 = this.inputNames.indexOf(D3);
-        if (B5 === -1) throw new Error(`invalid input '${D3}'`);
-        g3.push(H6), d3.push(B5);
-      });
-      let b3 = [], v3 = [];
-      Object.entries(s3).forEach((L4) => {
-        let D3 = L4[0], H6 = L4[1], B5 = this.outputNames.indexOf(D3);
-        if (B5 === -1) throw new Error(`invalid output '${D3}'`);
-        b3.push(H6), v3.push(B5);
-      });
-      let T3 = g3.map((L4, D3) => ci(L4, () => `input "${this.inputNames[d3[D3]]}"`)), S3 = b3.map((L4, D3) => L4 ? ci(L4, () => `output "${this.outputNames[v3[D3]]}"`) : null), E3 = await ui(this.sessionId, d3, T3, v3, S3, f3, p3), x3 = {};
-      for (let L4 = 0; L4 < E3.length; L4++) x3[this.outputNames[v3[L4]]] = b3[L4] ?? fd(E3[L4]);
-      return Le(), x3;
-    }
-    startProfiling() {
-    }
-    endProfiling() {
-      fi(this.sessionId);
-    }
-  };
-});
-var li;
-var pi = G(() => {
-  "use strict";
-  li = (a2) => {
-    if (a2?.epContextDataRead) throw new Error('session option "epContextDataRead" is not supported by ONNX Runtime Web');
-  };
-});
-var hi = {};
-Mt(hi, { OnnxruntimeWebAssemblyBackend: () => Br, initializeFlags: () => mi, wasmBackend: () => cd });
-var mi;
-var Br;
-var cd;
-var bi = G(() => {
-  "use strict";
-  We();
-  En();
-  Lr();
-  di();
-  pi();
-  mi = () => {
-    (typeof K.wasm.initTimeout != "number" || K.wasm.initTimeout < 0) && (K.wasm.initTimeout = 0);
-    let a2 = K.wasm.simd;
-    if (typeof a2 != "boolean" && a2 !== void 0 && a2 !== "fixed" && a2 !== "relaxed" && (console.warn(`Property "env.wasm.simd" is set to unknown value "${a2}". Reset it to \`false\` and ignore SIMD feature checking.`), K.wasm.simd = false), typeof K.wasm.proxy != "boolean" && (K.wasm.proxy = false), typeof K.wasm.trace != "boolean" && (K.wasm.trace = false), typeof K.wasm.numThreads != "number" || !Number.isInteger(K.wasm.numThreads) || K.wasm.numThreads <= 0) if (typeof self < "u" && !self.crossOriginIsolated) K.wasm.numThreads = 1;
-    else {
-      let r4 = typeof navigator > "u" ? on("node:os").cpus().length : navigator.hardwareConcurrency;
-      K.wasm.numThreads = Math.min(4, Math.ceil((r4 || 1) / 2));
-    }
-  }, Br = class {
-    async init(r4) {
-      mi(), await ti(), await ri(r4);
-    }
-    async createInferenceSessionHandler(r4, s3) {
-      li(s3);
-      let f3 = new Ir();
-      return await f3.loadModel(r4, s3), f3;
-    }
-    async createLoraAdapterHandler(r4) {
-      let s3 = new At();
-      return await s3.loadAdapter(r4), s3;
-    }
-  }, cd = new Br();
-});
-We();
-We();
-We();
-var ys = "1.31.1";
-{
-  let a2 = (bi(), Kt(hi)).wasmBackend;
-  st("webgpu", a2, 5), st("webnn", a2, 5), st("cpu", a2, 10), st("wasm", a2, 10);
-}
-Object.defineProperty(K.versions, "web", { value: ys, enumerable: true });
-
 // node_modules/gl-matrix/esm/common.js
 var EPSILON = 1e-6;
 var ARRAY_TYPE = typeof Float32Array !== "undefined" ? Float32Array : Array;
@@ -10889,18 +6755,18 @@ var o = /* @__PURE__ */ r({
   OVERLAY_ALPHA_BLEND: () => d,
   OVERLAY_COLOR_BLEND: () => f,
   PEN_SHAPE: () => g,
-  RULER_UNITS: () => me2,
+  RULER_UNITS: () => me,
   SCENE_DEFAULTS: () => ee,
   SHOW_RENDER: () => h,
   SLICE_TYPE: () => x,
   UI_DEFAULTS: () => M,
   VOLUME_DEFAULTS: () => N,
   VOLUME_RENDER_MODE: () => u,
-  clampCinematicOptions: () => ie2,
+  clampCinematicOptions: () => ie,
   clampCrosscutWidth: () => de,
   clampFinite: () => P,
   clampPenSize: () => pe,
-  clampRulerSize: () => oe2,
+  clampRulerSize: () => oe,
   clampRulerSizes: () => se,
   clampSampleRate: () => ue,
   invGamma: () => C,
@@ -10910,9 +6776,9 @@ var o = /* @__PURE__ */ r({
   nextSliceType: () => j,
   normalizeInset: () => F,
   normalizeRotation2D: () => ce,
-  normalizeSettings: () => ge2,
+  normalizeSettings: () => ge,
   normalizeSliceAlignment: () => le,
-  normalizeThicknessOn2D: () => fe2,
+  normalizeThicknessOn2D: () => fe,
   normalizeVolumeRenderMode: () => p,
   sliceTypeDim: () => k
 });
@@ -11223,7 +7089,7 @@ var re = {
   shadow: 1,
   ao: 1
 };
-function ie2(e14) {
+function ie(e14) {
   let t = N.cinematic, n3 = {
     ...t,
     ...e14
@@ -11249,11 +7115,11 @@ var ae = [
   "rulerTickGap",
   "rulerFontSize"
 ];
-function oe2(e14, t) {
+function oe(e14, t) {
   return P(t, [0, Infinity], M[e14]);
 }
 function se(e14) {
-  for (let t of ae) e14[t] = oe2(t, e14[t]);
+  for (let t of ae) e14[t] = oe(t, e14[t]);
 }
 function F(e14) {
   let t = Array.isArray(e14) ? e14 : [], n3 = (e15) => Number.isFinite(t[e15]) && t[e15] > 0 ? t[e15] : 0;
@@ -11281,7 +7147,7 @@ var I = {
 function de(e14) {
   return Number.isFinite(e14) ? Math.max(0, e14) : I.crosscutWidth;
 }
-function fe2(e14) {
+function fe(e14) {
   return e14 > 0 ? e14 : Infinity;
 }
 var L = {
@@ -11301,7 +7167,7 @@ var L = {
 function pe(e14) {
   return Number.isFinite(e14) ? Math.max(1, Math.round(e14)) : L.penSize;
 }
-var me2 = [
+var me = [
   "auto",
   "nm",
   "um",
@@ -11309,14 +7175,14 @@ var me2 = [
   "cm"
 ];
 var he = [0, 8];
-function ge2(e14) {
+function ge(e14) {
   let { layout: t, ui: n3, volume: r4, mesh: i3, draw: a2 } = e14;
-  e14.scene.gamma = P(e14.scene.gamma, S, ee.gamma), t.inset = F(t.inset), t.rotation2D = ce(t.rotation2D), t.sliceAlignment = le(t.sliceAlignment), se(n3), me2.includes(n3.rulerUnits) || (n3.rulerUnits = M.rulerUnits), n3.graph = {
+  e14.scene.gamma = P(e14.scene.gamma, S, ee.gamma), t.inset = F(t.inset), t.rotation2D = ce(t.rotation2D), t.sliceAlignment = le(t.sliceAlignment), se(n3), me.includes(n3.rulerUnits) || (n3.rulerUnits = M.rulerUnits), n3.graph = {
     ...M.graph,
     ...typeof n3.graph == "object" && !Array.isArray(n3.graph) && n3.graph
   }, n3.graph.lineWidth = P(n3.graph.lineWidth ?? NaN, he, 1), n3.graph.lineAlpha = P(n3.graph.lineAlpha ?? NaN, [0, 1], 1);
   let o3 = N;
-  r4.sampleRate = ue(r4.sampleRate), r4.renderMode = p(r4.renderMode), r4.lodBrightnessCompensation = P(r4.lodBrightnessCompensation, w, o3.lodBrightnessCompensation), r4.lodOpacityCompensation = P(r4.lodOpacityCompensation, E, o3.lodOpacityCompensation), r4.gradientOpacity = P(r4.gradientOpacity, [0, 1], o3.gradientOpacity), r4.silhouette = P(r4.silhouette, [0, 1], o3.silhouette), r4.cinematic = ie2(r4.cinematic), i3.xRay = P(i3.xRay, [0, 1], I.xRay), i3.crosscutWidth = de(i3.crosscutWidth), i3.thicknessOn2D = fe2(i3.thicknessOn2D), a2.penSize = pe(a2.penSize), a2.opacity = P(a2.opacity, [0, 1], L.opacity), a2.clickToSegmentTolerance = P(a2.clickToSegmentTolerance, [0, 1], L.clickToSegmentTolerance);
+  r4.sampleRate = ue(r4.sampleRate), r4.renderMode = p(r4.renderMode), r4.lodBrightnessCompensation = P(r4.lodBrightnessCompensation, w, o3.lodBrightnessCompensation), r4.lodOpacityCompensation = P(r4.lodOpacityCompensation, E, o3.lodOpacityCompensation), r4.gradientOpacity = P(r4.gradientOpacity, [0, 1], o3.gradientOpacity), r4.silhouette = P(r4.silhouette, [0, 1], o3.silhouette), r4.cinematic = ie(r4.cinematic), i3.xRay = P(i3.xRay, [0, 1], I.xRay), i3.crosscutWidth = de(i3.crosscutWidth), i3.thicknessOn2D = fe(i3.thicknessOn2D), a2.penSize = pe(a2.penSize), a2.opacity = P(a2.opacity, [0, 1], L.opacity), a2.clickToSegmentTolerance = P(a2.clickToSegmentTolerance, [0, 1], L.clickToSegmentTolerance);
 }
 var _e = {
   primaryDragMode: 8,
@@ -19684,7 +15550,7 @@ function be(e14) {
   for (let r4 = 0; r4 < e14.length; r4++) e14[r4] < t && (t = e14[r4]), e14[r4] > n3 && (n3 = e14[r4]);
   return [t, n3];
 }
-function xe2(e14, t = 255, n3 = Infinity) {
+function xe(e14, t = 255, n3 = Infinity) {
   if (!e14.R || !e14.G || !e14.B) throw Error("Invalid colormap table");
   let r4 = e14.R.length, i3 = e14.I ?? [...Array(r4).keys()], o3 = false;
   for (let e15 = 0; e15 < i3.length; e15++) i3[e15] > n3 && (o3 = true, i3[e15] = n3);
@@ -19723,10 +15589,10 @@ var Se = [
   "surface",
   "normalize"
 ];
-var z2 = null;
+var z = null;
 var Ce;
 function B() {
-  if (z2) return z2;
+  if (z) return z;
   let e14 = /* @__PURE__ */ new Map(), t = ye;
   for (let n3 in t) {
     let r4 = t[n3], i3 = H(n3.replace(/^.*\/([^/]+)\.json$/i, "$1"));
@@ -19741,14 +15607,14 @@ function B() {
       Array.isArray(r4.labels) && (t2.labels = r4.labels.slice()), ke(t2, r4), e14.set(i3, t2);
     } else a.warn(`Skipping LUT ${n3}: expected { R,G,B,I } arrays`);
   }
-  return e14.set("Random", je(0, 255)), Ce = e14.get("Draw"), z2 = e14, z2;
+  return e14.set("Random", je(0, 255)), Ce = e14.get("Draw"), z = e14, z;
 }
 var we = 0.25;
-var Te2 = /* @__PURE__ */ new WeakMap();
+var Te = /* @__PURE__ */ new WeakMap();
 function Ee(e14) {
   let t = e14.colormapLabel ?? null, n3 = e14.hiddenLabels ?? [], r4 = e14.selectedLabels ?? [];
   if (!t || !n3.length && !r4.length) return t;
-  let i3 = `${n3.join(",")}|${r4.join(",")}`, a2 = Te2.get(e14);
+  let i3 = `${n3.join(",")}|${r4.join(",")}`, a2 = Te.get(e14);
   if (a2?.source === t && a2.key === i3) return a2.shown;
   let o3 = t.lut.slice(), s3 = t.min ?? 0, c2 = (e15) => {
     let t2 = e15 - s3;
@@ -19769,7 +15635,7 @@ function Ee(e14) {
     ...t,
     lut: o3
   };
-  return Te2.set(e14, {
+  return Te.set(e14, {
     source: t,
     key: i3,
     shown: l3
@@ -19828,9 +15694,9 @@ function Ne(e14, t = [0, 255]) {
   if (!r4 || V(r4) !== "label") return null;
   if (Me(n3)) {
     let e15 = (e16) => Number.isFinite(e16) ? e16 : 0, n4 = Math.floor(Math.min(e15(t[0]), 0)), r5 = Math.ceil(Math.max(e15(t[1]), 255));
-    return r5 - n4 + 1 > U && (a.warn(`Random: label range ${n4}..${r5} exceeds ${U} IDs; IDs outside the kept span share its end colours.`), n4 = Math.max(n4, r5 - U + 1), n4 > 0 && ([n4, r5] = [0, 2097151])), xe2(je(n4, r5));
+    return r5 - n4 + 1 > U && (a.warn(`Random: label range ${n4}..${r5} exceeds ${U} IDs; IDs outside the kept span share its end colours.`), n4 = Math.max(n4, r5 - U + 1), n4 > 0 && ([n4, r5] = [0, 2097151])), xe(je(n4, r5));
   }
-  return xe2(r4);
+  return xe(r4);
 }
 function Pe(e14, t, n3) {
   let r4 = Infinity, i3 = -Infinity;
@@ -19842,18 +15708,18 @@ function Pe(e14, t, n3) {
   let a2 = t || 1, o3 = n3 || 0;
   return a2 < 0 ? [i3 * a2 + o3, r4 * a2 + o3] : [r4 * a2 + o3, i3 * a2 + o3];
 }
-function Fe2(e14, t, n3) {
+function Fe(e14, t, n3) {
   if (!t || !Me(e14)) return null;
   let r4 = t.min ?? 0, i3 = t.max ?? 0;
   if (i3 - r4 + 1 >= U) return null;
   let [a2, o3] = n3;
   return a2 < r4 || o3 > i3 ? Ne(e14, [Math.min(a2, r4), Math.max(o3, i3)]) : null;
 }
-function Ie2() {
+function Ie() {
   let e14 = B();
   return Object.fromEntries([...W.keys()].map((t) => [t, e14.get(t)]));
 }
-function Le2(e14, t) {
+function Le(e14, t) {
   let n3 = Re(e14, t), r4 = H(e14);
   return B().set(r4, n3), W.set(r4, (W.get(r4) ?? 0) + 1), r4;
 }
@@ -19896,14 +15762,14 @@ function He(e14) {
 function Ue(e14) {
   return V(e14) === "label" && e14.I.every((e15) => e15 >= 0 && e15 <= 255);
 }
-function We2() {
+function We() {
   let e14 = B();
   return Array.from(e14.entries()).filter(([e15, t]) => e15 === Be || Ue(t)).map(([e15]) => e15).sort();
 }
-function G2(e14) {
+function G(e14) {
   return B().get(H(e14)) || null;
 }
-function Ge2(e14) {
+function Ge(e14) {
   if (e14.colormap === void 0 || e14.calMin !== void 0 && e14.calMax !== void 0) return e14;
   let t = Ke(e14.colormap);
   return t ? {
@@ -19913,13 +15779,13 @@ function Ge2(e14) {
   } : e14;
 }
 function Ke(e14) {
-  let t = G2(e14);
+  let t = G(e14);
   return t?.min === void 0 || t.max === void 0 ? null : [t.min, t.max];
 }
-function qe2(e14) {
+function qe(e14) {
   Number.isFinite(e14.calMin) || (e14.calMin = e14.robustMin), Number.isFinite(e14.calMax) || (e14.calMax = e14.robustMax);
 }
-function Je2(e14) {
+function Je(e14) {
   let t = Math.floor(e14.length / 4), n3 = new Uint8ClampedArray(e14.length);
   for (let r4 = 0; r4 < t; r4++) {
     let i3 = (t - 1 - r4) * 4, a2 = r4 * 4;
@@ -19927,11 +15793,11 @@ function Je2(e14) {
   }
   return n3;
 }
-function Ye2(e14, t = false) {
-  let n3 = Xe2(e14);
-  return t ? Je2(n3) : n3;
+function Ye(e14, t = false) {
+  let n3 = Xe(e14);
+  return t ? Je(n3) : n3;
 }
-function Xe2(e14) {
+function Xe(e14) {
   let t = B();
   if (!e14) return R([0, 255], [0, 255], [0, 255], [0, 128], [0, 255]);
   let n3 = H(e14), r4 = t.get(n3);
@@ -19939,7 +15805,7 @@ function Xe2(e14) {
   let { R: i3, G: o3, B: s3, A: c2, I: l3 } = r4;
   return R(i3, o3, s3, c2 && c2.length === l3.length ? c2 : Array(l3.length).fill(255), l3);
 }
-var K2 = [
+var K = [
   {
     name: "green",
     rgb: [
@@ -19997,7 +15863,7 @@ var q = {
     255
   ]
 };
-var Ze2 = [...K2, q];
+var Ze = [...K, q];
 var Qe = 32 / 255;
 function $e(e14) {
   let [t, n3, r4] = e14, i3 = Math.max(t, n3, r4);
@@ -20011,10 +15877,10 @@ function tt(e14, t) {
   return (e14.rgb[0] - t[0]) ** 2 + (e14.rgb[1] - t[1]) ** 2 + (e14.rgb[2] - t[2]) ** 2;
 }
 function nt(e14, t) {
-  if (!e14 || e14.length < 3) return K2[t % K2.length].name;
+  if (!e14 || e14.length < 3) return K[t % K.length].name;
   if ($e(e14)) return q.name;
-  let n3 = et(e14), r4 = K2[0], i3 = Infinity;
-  for (let e15 of K2) {
+  let n3 = et(e14), r4 = K[0], i3 = Infinity;
+  for (let e15 of K) {
     let t2 = tt(e15, n3);
     t2 < i3 && (i3 = t2, r4 = e15);
   }
@@ -20025,7 +15891,7 @@ function rt(e14) {
   return e14.map((e15, n3) => {
     let r4 = nt(e15, n3);
     if (t.has(r4)) {
-      let n4 = Ze2.filter((e16) => !t.has(e16.name));
+      let n4 = Ze.filter((e16) => !t.has(e16.name));
       if (n4.length > 0) {
         if (e15 && e15.length >= 3) {
           let t2 = $e(e15) ? n4 : n4.filter((e16) => e16 !== q), i3 = t2.length > 0 ? t2 : n4, a2 = $e(e15) ? e15 : et(e15);
@@ -20039,13 +15905,13 @@ function rt(e14) {
 var J = (e14) => e14.codec === "raw-gray" || (e14.photometric?.startsWith("MONOCHROME") ?? false);
 var at = (e14) => !e14.channelInfo && !e14.levels.some(J);
 var ot = (e14) => !!e14 && Number.isFinite(e14.calMin) && Number.isFinite(e14.calMax) && e14.calMax > e14.calMin;
-function st2(e14) {
+function st(e14) {
   let t = e14.channelInfo;
   if (t) {
     let e15 = t.length === 1 && !t[0]?.rgb ? ["gray"] : rt(t.map((e16) => e16.rgb));
     return t.map((t2, n3) => ({
       name: t2.name,
-      colormap: t2.colormap && G2(t2.colormap) ? t2.colormap : e15[n3],
+      colormap: t2.colormap && G(t2.colormap) ? t2.colormap : e15[n3],
       calMin: ot(t2.window) ? t2.window.calMin : NaN,
       calMax: ot(t2.window) ? t2.window.calMax : NaN,
       visible: t2.active
@@ -20063,7 +15929,7 @@ function st2(e14) {
     visible: true
   }));
 }
-function ct2(e14, t, n3) {
+function ct(e14, t, n3) {
   let r4 = e14.channelInfo;
   if (r4 && !t) {
     if (e14.levels.some(J)) r4.length > 1 && a.warn(`Slide ${e14.id}: ${r4.length} channels on a source without fetchTileSamples; only channel 0 receives samples`);
@@ -20073,13 +15939,13 @@ function ct2(e14, t, n3) {
     }
   }
 }
-var lt2 = (e14, t) => t ? e14 * t.scale + t.offset : e14;
-function dt2(e14, t) {
+var lt = (e14, t) => t ? e14 * t.scale + t.offset : e14;
+function dt(e14, t) {
   if (typeof OffscreenCanvas > "u") return null;
   let n3 = new OffscreenCanvas(e14, t).getContext("2d", { willReadFrequently: true });
   return n3 && (n3.globalCompositeOperation = "copy"), n3;
 }
-function ft2(e14, t, n3, r4, i3, a2) {
+function ft(e14, t, n3, r4, i3, a2) {
   return e14.drawImage(t, n3, r4, i3, a2, 0, 0, i3, a2), e14.getImageData(0, 0, i3, a2).data;
 }
 function pt(e14, t, n3, r4) {
@@ -20092,12 +15958,12 @@ function ht(e14, t, n3) {
   return r4;
 }
 function gt(e14, t, n3, r4, i3) {
-  let a2 = _t2(t, 0), o3 = _t2(t, 1), s3 = _t2(t, 2);
+  let a2 = _t(t, 0), o3 = _t(t, 1), s3 = _t(t, 2);
   if (a2 * a2 + o3 * o3 + s3 * s3 <= 1e-12) return e14.chunks.map((e15, t2) => t2);
   let [c2, l3, u3] = e14.volumeDims, d3 = [
-    vt2(r4, 0) * a2,
-    vt2(r4, 1) * o3,
-    vt2(r4, 2) * s3
+    vt(r4, 0) * a2,
+    vt(r4, 1) * o3,
+    vt(r4, 2) * s3
   ], f3 = 1e-9, p3 = [
     0,
     1,
@@ -20154,11 +16020,11 @@ function gt(e14, t, n3, r4, i3) {
   };
   return C3(e14.chunks.map((e15, t2) => t2)), i3 && !S3 && (h3 || (h3 = /* @__PURE__ */ new Map(), mt.set(e14, h3)), h3.set(m3, x3)), x3;
 }
-function _t2(e14, t) {
+function _t(e14, t) {
   let n3 = e14[t];
   return Number.isFinite(n3) ? n3 : 0;
 }
-function vt2(e14, t) {
+function vt(e14, t) {
   let n3 = e14?.[t];
   return typeof n3 == "number" && Number.isFinite(n3) && n3 !== 0 ? n3 : 1;
 }
@@ -20188,7 +16054,7 @@ function xt(e14, t, n3, r4, i3, a2, o3, s3) {
   let c2 = e14 * r4 - 0.5, l3 = t * i3 - 0.5, u3 = n3 * a2 - 0.5;
   s3[0] = c2 * o3[0] + l3 * o3[1] + u3 * o3[2] + o3[3], s3[1] = c2 * o3[4] + l3 * o3[5] + u3 * o3[6] + o3[7], s3[2] = c2 * o3[8] + l3 * o3[9] + u3 * o3[10] + o3[11], s3[3] = c2 * o3[12] + l3 * o3[13] + u3 * o3[14] + o3[15];
 }
-function St2(e14, t, n3, r4) {
+function St(e14, t, n3, r4) {
   let [i3, a2, o3] = e14.volumeDims, s3 = new Float64Array(t.length), c2 = bt;
   for (let l4 = 0; l4 < t.length; l4++) {
     let u3 = e14.chunks[t[l4]];
@@ -20211,7 +16077,7 @@ function St2(e14, t, n3, r4) {
   for (let e15 = 0; e15 < l3.length; e15++) l3[e15] = t[l3[e15]];
   return l3;
 }
-function Ct2(e14, t) {
+function Ct(e14, t) {
   if (!e14 || t) return [];
   let n3 = [], r4 = Math.floor(e14.length / 4);
   for (let t2 = 0; t2 < r4; t2++) {
@@ -20225,8 +16091,8 @@ function Ct2(e14, t) {
   }
   return n3;
 }
-function wt2(e14, t, n3, r4) {
-  let i3 = Ct2(n3, r4);
+function wt(e14, t, n3, r4) {
+  let i3 = Ct(n3, r4);
   if (i3.length === 0) return [...t];
   let [a2, o3, s3] = e14.volumeDims, c2 = [];
   for (let n4 of t) {
@@ -20254,7 +16120,7 @@ function wt2(e14, t, n3, r4) {
   }
   return c2;
 }
-function Tt2(e14, t, n3) {
+function Tt(e14, t, n3) {
   let r4 = [];
   for (let i3 = 0; i3 < e14.chunks.length; i3++) {
     let a2 = e14.chunks[i3], o3 = a2.texOrigin[0], s3 = a2.texOrigin[1], c2 = a2.texOrigin[2], l3 = o3 + a2.texDims[0], u3 = s3 + a2.texDims[1], d3 = c2 + a2.texDims[2];
@@ -20262,7 +16128,7 @@ function Tt2(e14, t, n3) {
   }
   return r4;
 }
-function Et2(e14, t, n3, r4, i3, a2) {
+function Et(e14, t, n3, r4, i3, a2) {
   if (t.length === 0) return pt(e14, r4, i3, a2).map((e15) => ({ index: e15 }));
   let o3 = [];
   for (let t2 = 0; t2 < e14.chunks.length; t2++) n3(t2) || o3.push({ index: t2 });
@@ -20282,7 +16148,7 @@ function Et2(e14, t, n3, r4, i3, a2) {
     ] : i3(t2.index);
   } : void 0, a2, false).map((e15) => o3[e15]);
 }
-var Dt2 = [
+var Dt = [
   1,
   1,
   1
@@ -20293,13 +16159,13 @@ var Ot = [
   0
 ];
 function X(e14) {
-  return e14?.enabled ? At2(e14).some((e15) => e15 > 1) : false;
+  return e14?.enabled ? At(e14).some((e15) => e15 > 1) : false;
 }
 function kt(e14) {
   return !e14.chunkIsRenderFloorOnly && X(e14.chunkExplode) ? e14.chunkExplode : void 0;
 }
-function At2(e14) {
-  if (!e14?.enabled) return Dt2;
+function At(e14) {
+  if (!e14?.enabled) return Dt;
   let t = e14.scale ?? [
     1.5,
     1.5,
@@ -20314,21 +16180,21 @@ function At2(e14) {
 function jt(e14) {
   return typeof e14 != "number" || !Number.isFinite(e14) ? 1 : Math.max(1, e14);
 }
-function Mt2(e14, t, n3) {
+function Mt(e14, t, n3) {
   if (!X(n3)) return Ot;
   let r4 = e14.chunks[t];
   if (!r4) return Ot;
-  let i3 = At2(n3), [a2, o3, s3] = e14.volumeDims;
+  let i3 = At(n3), [a2, o3, s3] = e14.volumeDims;
   return [
-    Nt2(r4.voxelOrigin[0] + r4.voxelDims[0] / 2, a2, i3[0]),
-    Nt2(r4.voxelOrigin[1] + r4.voxelDims[1] / 2, o3, i3[1]),
-    Nt2(r4.voxelOrigin[2] + r4.voxelDims[2] / 2, s3, i3[2])
+    Nt(r4.voxelOrigin[0] + r4.voxelDims[0] / 2, a2, i3[0]),
+    Nt(r4.voxelOrigin[1] + r4.voxelDims[1] / 2, o3, i3[1]),
+    Nt(r4.voxelOrigin[2] + r4.voxelDims[2] / 2, s3, i3[2])
   ];
 }
-function Nt2(e14, t, n3) {
+function Nt(e14, t, n3) {
   return t <= 0 || n3 <= 1 ? 0 : (e14 / t - 0.5) * (n3 - 1);
 }
-function Pt2(t) {
+function Pt(t) {
   let n3 = mat4_exports.fromValues(t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11], t[12], t[13], t[14], t[15]);
   return mat4_exports.transpose(n3, n3), n3;
 }
@@ -20343,7 +16209,7 @@ function Z(e14, n3, r4, i3) {
 function Q(e14, t, n3, r4) {
   let i3 = e14.chunks[t];
   if (!i3) return null;
-  let a2 = Pt2(Jt(e14, t, n3, r4)), [o3, s3, c2] = i3.voxelOrigin, l3 = [
+  let a2 = Pt(Jt(e14, t, n3, r4)), [o3, s3, c2] = i3.voxelOrigin, l3 = [
     o3,
     s3,
     c2
@@ -20392,7 +16258,7 @@ function Ft(e14, t, n3, r4) {
 }
 function It(t, n3, r4, i3, a2, o3 = {}) {
   if (!X(r4)) return null;
-  let s3 = Ct2(o3.clipPlanes, o3.isCutaway), [c2, l3, u3] = t.volumeDims, d3 = o3.threshold ?? 0, f3 = Infinity, p3 = -1, m3 = null;
+  let s3 = Ct(o3.clipPlanes, o3.isCutaway), [c2, l3, u3] = t.volumeDims, d3 = o3.threshold ?? 0, f3 = Infinity, p3 = -1, m3 = null;
   for (let h3 = 0; h3 < t.chunks.length; h3++) {
     if (o3.allowed && !o3.allowed.has(h3)) continue;
     let g3 = Q(t, h3, n3, r4);
@@ -20442,7 +16308,7 @@ function It(t, n3, r4, i3, a2, o3 = {}) {
 function Lt(e14, t, n3) {
   return Math.max(t, Math.min(n3, Math.round(e14)));
 }
-function Rt2(e14, t, n3) {
+function Rt(e14, t, n3) {
   let r4 = e14 + n3, i3 = t - n3;
   if (r4 > i3) {
     let n4 = (e14 + t) / 2;
@@ -20454,7 +16320,7 @@ function zt(e14, t, n3, r4) {
   if (!X(n3)) return null;
   let i3 = Q(e14, r4, t, n3);
   if (!i3) return null;
-  let { vox2mm: a2, voxLo: o3, voxHi: s3, lo: c2, hi: l3 } = i3, u3 = Z(Pt2(t), 0, 0, 0), d3 = Z(a2, 0, 0, 0);
+  let { vox2mm: a2, voxLo: o3, voxHi: s3, lo: c2, hi: l3 } = i3, u3 = Z(Pt(t), 0, 0, 0), d3 = Z(a2, 0, 0, 0);
   return {
     lo: c2,
     hi: l3,
@@ -20471,7 +16337,7 @@ function zt(e14, t, n3, r4) {
   };
 }
 function Bt(e14, t, n3) {
-  let { lo: r4, hi: i3, off: a2, mmPerVox: o3 } = e14, [s3, c2] = Rt2(r4[t] - a2[t], i3[t] - a2[t], $2 * o3[t]), [l3, u3] = Rt2(r4[n3] - a2[n3], i3[n3] - a2[n3], $2 * o3[n3]);
+  let { lo: r4, hi: i3, off: a2, mmPerVox: o3 } = e14, [s3, c2] = Rt(r4[t] - a2[t], i3[t] - a2[t], $ * o3[t]), [l3, u3] = Rt(r4[n3] - a2[n3], i3[n3] - a2[n3], $ * o3[n3]);
   return [
     s3,
     c2,
@@ -20479,7 +16345,7 @@ function Bt(e14, t, n3) {
     u3
   ];
 }
-var $2 = 1.5;
+var $ = 1.5;
 function Vt(e14, t, n3, r4, i3, a2 = {}) {
   if (!X(n3)) return null;
   let o3 = Infinity, s3 = null;
@@ -20499,7 +16365,7 @@ function Vt(e14, t, n3, r4, i3, a2 = {}) {
       let t2 = (u3[e15] - r4[e15]) / i3[e15], n4 = (d3[e15] - r4[e15]) / i3[e15], a3 = Math.min(t2, n4);
       a3 > _3 && (_3 = a3, g3 = e15);
     }
-    let v3 = (g3 + 1) % 3, y3 = (g3 + 2) % 3, b3 = u3[g3] - f3[g3], x3 = d3[g3] - f3[g3], S3 = (b3 + x3) / 2, C3 = Math.min($2 * p3[g3], Math.abs(x3 - b3) / 2), w3 = h3[g3] - f3[g3];
+    let v3 = (g3 + 1) % 3, y3 = (g3 + 2) % 3, b3 = u3[g3] - f3[g3], x3 = d3[g3] - f3[g3], S3 = (b3 + x3) / 2, C3 = Math.min($ * p3[g3], Math.abs(x3 - b3) / 2), w3 = h3[g3] - f3[g3];
     w3 += Math.sign(S3 - w3) * C3;
     let [T3, E3, D3, O3] = Bt(l3, v3, y3), k3 = Math.max(T3, Math.min(E3, h3[v3] - f3[v3])), A4 = Math.max(D3, Math.min(O3, h3[y3] - f3[y3])), j4 = [
       0,
@@ -20527,12 +16393,12 @@ function Ht(e14, t, n3, r4) {
     max: i3.hi
   };
 }
-function Ut2(e14, t, n3, r4, i3, a2, o3) {
+function Ut(e14, t, n3, r4, i3, a2, o3) {
   let s3 = zt(e14, t, n3, r4);
   if (!s3) return null;
   let { lo: c2, hi: l3, off: u3, mmPerVox: d3 } = s3, f3 = c2[i3] - u3[i3], p3 = l3[i3] - u3[i3];
   if (a2 < Math.min(f3, p3) || a2 > Math.max(f3, p3)) return null;
-  let m3 = Math.min($2 * d3[i3], Math.abs(p3 - f3) / 2), h3 = Math.max(Math.min(f3, p3) + m3, Math.min(Math.max(f3, p3) - m3, a2)), g3 = (i3 + 1) % 3, _3 = (i3 + 2) % 3, [v3, y3, b3, x3] = Bt(s3, g3, _3), S3 = [
+  let m3 = Math.min($ * d3[i3], Math.abs(p3 - f3) / 2), h3 = Math.max(Math.min(f3, p3) + m3, Math.min(Math.max(f3, p3) - m3, a2)), g3 = (i3 + 1) % 3, _3 = (i3 + 2) % 3, [v3, y3, b3, x3] = Bt(s3, g3, _3), S3 = [
     0,
     0,
     0
@@ -20609,7 +16475,7 @@ function Gt(e14) {
   }
   return t.size === 3;
 }
-function Kt2(e14, t, n3, r4, i3, a2, o3 = {}) {
+function Kt(e14, t, n3, r4, i3, a2, o3 = {}) {
   if (!X(n3) || a2.length === 0) return null;
   let s3 = Infinity, c2 = -1, l3 = 0, u3 = 0, d3;
   for (let f3 = 0; f3 < e14.chunks.length; f3++) {
@@ -20628,7 +16494,7 @@ function Kt2(e14, t, n3, r4, i3, a2, o3 = {}) {
       y3 < m3[a3] || y3 > h3[a3] || b3 < m3[o4] || b3 > h3[o4] || (s3 = v3, c2 = f3, l3 = e15, u3 = t2, d3 = [y3 - g3[a3], b3 - g3[o4]]);
     }
   }
-  return c2 < 0 ? null : Ut2(e14, t, n3, c2, l3, u3, d3);
+  return c2 < 0 ? null : Ut(e14, t, n3, c2, l3, u3, d3);
 }
 function qt(e14, t, n3) {
   let r4 = n3[e14.axis];
@@ -20643,7 +16509,7 @@ function qt(e14, t, n3) {
   return f3[e14.axis] = e14.planeMM, f3[i3] = u3, f3[a2] = d3, f3;
 }
 function Jt(e14, t, n3, r4) {
-  let i3 = Mt2(e14, t, r4);
+  let i3 = Mt(e14, t, r4);
   if (i3[0] === 0 && i3[1] === 0 && i3[2] === 0) return n3;
   let [a2, o3, s3] = e14.volumeDims;
   return Yt(/* @__PURE__ */ new Float32Array(16), n3, [
@@ -20669,7 +16535,7 @@ function Xt(e14, t, n3, r4) {
     0,
     0
   ];
-  let c2 = Mt2(e14, s3, t), l3 = c2[0] * i3, u3 = c2[1] * a2, d3 = c2[2] * o3;
+  let c2 = Mt(e14, s3, t), l3 = c2[0] * i3, u3 = c2[1] * a2, d3 = c2[2] * o3;
   return [
     l3 * n3[0] + u3 * n3[1] + d3 * n3[2],
     l3 * n3[4] + u3 * n3[5] + d3 * n3[6],
@@ -20688,7 +16554,7 @@ function Zt(e14, t) {
   }
   return -1;
 }
-function Qt2(e14, t, n3, r4) {
+function Qt(e14, t, n3, r4) {
   return Q(e14, r4, t, n3)?.corners ?? null;
 }
 
@@ -21035,7 +16901,7 @@ function W2(e14) {
     flipped: false
   };
 }
-function G3(e14, t, n3) {
+function G2(e14, t, n3) {
   let r4 = n3.sizePx, i3 = n3.rotation ?? 0, a2 = n3.color ?? [
     1,
     1,
@@ -21056,7 +16922,7 @@ function G3(e14, t, n3) {
     count: p3.length
   };
 }
-var K3 = new k2((e14, t) => {
+var K2 = new k2((e14, t) => {
   let n3 = e14.isContextLost() ? null : e14.createTexture();
   if (!n3) throw Error("UIKit: failed to create the font texture");
   e14.bindTexture(e14.TEXTURE_2D, n3), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_MIN_FILTER, e14.LINEAR), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_MAG_FILTER, e14.LINEAR), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_WRAP_S, e14.CLAMP_TO_EDGE), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_WRAP_T, e14.CLAMP_TO_EDGE);
@@ -21100,8 +16966,8 @@ var Y2 = class {
     this.gl && this.gl !== e14 && this.destroy(), this.gl = e14;
     let n3 = O2(e14), r4 = !!this.texture && this.epoch === n3;
     if (r4 && this.atlas === t) return;
-    let i3 = K3.acquire(e14, t);
-    this.atlas && r4 && K3.release(e14, this.atlas), this.texture = i3, this.atlas = t, this.epoch = n3;
+    let i3 = K2.acquire(e14, t);
+    this.atlas && r4 && K2.release(e14, this.atlas), this.texture = i3, this.atlas = t, this.epoch = n3;
   }
   draw(e14, t, n3, r4, i3, a2) {
     if (r4 === 0) return;
@@ -21113,10 +16979,10 @@ var Y2 = class {
   }
   destroy() {
     let e14 = this.gl;
-    e14 && this.atlas && this.texture && this.epoch === O2(e14) && K3.release(e14, this.atlas), this.gl = null, this.texture = null, this.epoch = null, this.atlas = null;
+    e14 && this.atlas && this.texture && this.epoch === O2(e14) && K2.release(e14, this.atlas), this.gl = null, this.texture = null, this.epoch = null, this.atlas = null;
   }
 };
-var ie3 = 64;
+var ie2 = 64;
 var ae2 = /* @__PURE__ */ new WeakMap();
 var X2 = new k2((e14, t) => {
   let n3 = e14.createTexture({
@@ -21183,7 +17049,7 @@ var Z2 = class {
   }
   ensureCapacity(e14, t) {
     this.glyphBuffer && this.capacity >= t || (this.capacity = Math.max(t, this.capacity * 2, 64), this.glyphBuffer?.destroy(), this.glyphBuffer = e14.createBuffer({
-      size: this.capacity * ie3,
+      size: this.capacity * ie2,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
     }), this.bindGroup = null);
   }
@@ -21217,7 +17083,7 @@ var Z2 = class {
     this.paramsBuffer?.destroy(), this.glyphBuffer?.destroy(), this.device && this.atlas && X2.release(this.device, this.atlas), this.device = null, this.pipeline = null, this.bindLayout = null, this.paramsBuffer = null, this.glyphBuffer = null, this.sampler = null, this.texture = null, this.atlas = null, this.bindGroup = null, this.capacity = 0, this.key = "";
   }
 };
-function oe3({ distanceRange: e14, textureSize: t }, { outlineWidthPx: n3 = 0 }, r4) {
+function oe2({ distanceRange: e14, textureSize: t }, { outlineWidthPx: n3 = 0 }, r4) {
   if (n3 <= 0) return 0;
   let i3 = Infinity;
   for (let e15 = 0; e15 < r4.length; e15 += 16) {
@@ -21227,7 +17093,7 @@ function oe3({ distanceRange: e14, textureSize: t }, { outlineWidthPx: n3 = 0 },
   return Math.min(n3, (e14 - 1) / 2 * i3 - 0.5);
 }
 function Q2(e14, t) {
-  let n3 = t.map((t2) => G3(e14, t2.str, t2).glyphs), r4 = t.map((t2, r5) => oe3(e14, t2, n3[r5])), i3 = 0;
+  let n3 = t.map((t2) => G2(e14, t2.str, t2).glyphs), r4 = t.map((t2, r5) => oe2(e14, t2, n3[r5])), i3 = 0;
   n3.forEach((e15, t2) => {
     i3 += e15.length * (r4[t2] > 0 ? 2 : 1);
   });
@@ -21250,11 +17116,11 @@ function Q2(e14, t) {
     count: i3 / 16
   };
 }
-var $3 = 1.2;
+var $2 = 1.2;
 var ue2 = 0.3;
 var de2 = 0.25;
-function fe3(e14, t, n3) {
-  let { sizePx: r4 } = t, i3 = e14.text.split("\n"), a2 = $3 * r4, o3 = Math.max(ue2 * r4, t.outlineWidthPx), s3 = e14.y - i3.length * a2 / 2, c2 = (a2 + U2(n3) * r4) / 2, l3 = Math.max(...i3.map((e15) => H2(n3, e15, r4)));
+function fe2(e14, t, n3) {
+  let { sizePx: r4 } = t, i3 = e14.text.split("\n"), a2 = $2 * r4, o3 = Math.max(ue2 * r4, t.outlineWidthPx), s3 = e14.y - i3.length * a2 / 2, c2 = (a2 + U2(n3) * r4) / 2, l3 = Math.max(...i3.map((e15) => H2(n3, e15, r4)));
   return {
     x: e14.x - o3,
     y: s3 - o3,
@@ -21308,7 +17174,7 @@ function W3(e14, t, n3) {
   ]) if (e15 * i3 >= r4) return e15 * i3;
   return 10 * i3;
 }
-function G4(e14, t, n3, r4 = 6, i3 = 2 * r4) {
+function G3(e14, t, n3, r4 = 6, i3 = 2 * r4) {
   let a2 = t[0] - e14[0], o3 = t[1] - e14[1], s3 = Math.hypot(a2, o3);
   if (s3 === 0) return [];
   let c2 = -o3 / s3, l3 = a2 / s3, u3 = r4 * 3, d3 = [[
@@ -21336,7 +17202,7 @@ function G4(e14, t, n3, r4 = 6, i3 = 2 * r4) {
   }
   return d3;
 }
-function K4(e14, t, n3, r4, i3 = 2 * n3) {
+function K3(e14, t, n3, r4, i3 = 2 * n3) {
   if (e14 === 0 || t <= 0) return [];
   let a2 = Math.floor(t), o3 = W3(a2, e14 / t, i3), s3 = r4 * (`${a2}`.length * 0.7 + 0.6), c2 = -Infinity, l3 = [];
   for (let n4 = 5 * o3; n4 <= a2; n4 += 5 * o3) {
@@ -21352,7 +17218,7 @@ function q3(e14) {
   let { a: t, b: n3, length: r4, units: i3 = "", sizePx: a2 = 36, decimals: o3 = 1, label: s3 = `${r4.toFixed(o3)}${i3 && ` ${i3}`}`, textColor: c2 = U3, tickLength: l3 = 6, tickGap: u3, showTicks: d3 = true, showTickNumbers: f3 = false, textOutlineWidthPx: p3 = 2 } = e14, m3 = n3[0] - t[0], h3 = n3[1] - t[1], g3 = Math.hypot(m3, h3), _3 = [];
   if (g3 === 0) return _3;
   let { angle: v3, flipped: y3 } = W2(Math.atan2(h3, m3)), b3 = y3 ? -1 : 1, S3 = 0.5;
-  if (d3 && f3) for (let { value: e15, t: n4 } of K4(g3, r4, l3, a2 * S3, u3)) _3.push({
+  if (d3 && f3) for (let { value: e15, t: n4 } of K3(g3, r4, l3, a2 * S3, u3)) _3.push({
     str: `${e15}`,
     x: t[0] + n4 * m3,
     y: t[1] + n4 * h3,
@@ -23080,11 +18946,11 @@ async function Q3() {
     image: e14
   };
 }
-var $4 = null;
+var $3 = null;
 function je2() {
-  return $4 ??= Q3().catch((e14) => {
-    throw $4 = null, e14;
-  }), $4;
+  return $3 ??= Q3().catch((e14) => {
+    throw $3 = null, e14;
+  }), $3;
 }
 
 // node_modules/@niivue/niivue/dist/fonts-17a8QK8L.js
@@ -23190,7 +19056,7 @@ var fl = _a.b;
 var revfl = _a.r;
 fl[28] = 258, revfl[258] = 28;
 var _b = freb(fdeb, 0);
-var fd2 = _b.b;
+var fd = _b.b;
 var revfd = _b.r;
 var rev = new u16(32768);
 for (i3 = 0; i3 < 32768; ++i3) {
@@ -23419,7 +19285,7 @@ var inflt = function(dat, st3, buf, dict) {
         if (!d3)
           err(3);
         pos += d3 & 15;
-        var dt4 = fd2[dsym];
+        var dt4 = fd[dsym];
         if (dsym > 3) {
           var b3 = fdeb[dsym];
           dt4 += bits16(dat, pos) & (1 << b3) - 1, pos += b3;
@@ -23487,10 +19353,10 @@ function unzlibSync(data, opts) {
 function decompressSync(data, opts) {
   return data[0] == 31 && data[1] == 139 && data[2] == 8 ? gunzipSync(data, opts) : (data[0] & 15) != 8 || data[0] >> 4 > 7 || (data[0] << 8 | data[1]) % 31 ? inflateSync(data, opts) : unzlibSync(data, opts);
 }
-var td2 = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
 var tds = 0;
 try {
-  td2.decode(et2, { stream: true });
+  td.decode(et2, { stream: true });
   tds = 1;
 } catch (e14) {
 }
@@ -27173,7 +23039,7 @@ var W4;
 (function(e14) {
   e14[e14.IsOn = 0] = "IsOn", e14[e14.IsInside = 1] = "IsInside", e14[e14.IsOutside = 2] = "IsOutside";
 })(W4 ||= {});
-var G5;
+var G4;
 (function(e14) {
   e14.MaxInt64 = 9223372036854775807n, e14.MaxCoord = Number(e14.MaxInt64 / 4n), e14.max_coord = e14.MaxCoord, e14.min_coord = -e14.MaxCoord, e14.Invalid64 = Number(e14.MaxInt64), e14.floatingPointTolerance = 1e-12, e14.defaultMinimumEdgeLength = 0.1;
   function t(e15, t2, n4) {
@@ -27408,8 +23274,8 @@ var G5;
     }, t2) !== W4.IsOutside;
   }
   e14.path2ContainsPath1 = b3;
-})(G5 ||= {});
-var K5;
+})(G4 ||= {});
+var K4;
 (function(e14) {
   function t(e15 = 0, t2 = 0, n4 = 0) {
     return {
@@ -27459,8 +23325,8 @@ var K5;
     return e15.z !== void 0 && e15.z !== 0 ? `${e15.x},${e15.y},${e15.z} ` : `${e15.x},${e15.y} `;
   }
   e14.toString = s3;
-})(K5 ||= {});
-var Et3;
+})(K4 ||= {});
+var Et2;
 (function(e14) {
   function t(e15 = 0, t2 = 0, n4 = 0) {
     return {
@@ -27487,7 +23353,7 @@ var Et3;
   }
   e14.scale = r4;
   function i3(e15, t2) {
-    return G5.isAlmostZero(e15.x - t2.x) && G5.isAlmostZero(e15.y - t2.y);
+    return G4.isAlmostZero(e15.x - t2.x) && G4.isAlmostZero(e15.y - t2.y);
   }
   e14.equals = i3;
   function a2(e15) {
@@ -27498,8 +23364,8 @@ var Et3;
     return e15.z !== void 0 && e15.z !== 0 ? `${e15.x.toFixed(t2)},${e15.y.toFixed(t2)},${e15.z}` : `${e15.x.toFixed(t2)},${e15.y.toFixed(t2)}`;
   }
   e14.toString = o3;
-})(Et3 ||= {});
-var Dt3;
+})(Et2 ||= {});
+var Dt2;
 (function(e14) {
   function t(e15 = 0, t2 = 0, n4 = 0, r5 = 0) {
     return {
@@ -27579,7 +23445,7 @@ var Dt3;
     ];
   }
   e14.asPath = d3;
-})(Dt3 ||= {});
+})(Dt2 ||= {});
 var Ot2;
 (function(e14) {
   function t(e15 = 0, t2 = 0, n4 = 0, r5 = 0) {
@@ -27661,13 +23527,13 @@ var kt2;
 (function(e14) {
   function t(e15) {
     let t2 = "";
-    for (let n4 of e15) t2 += K5.toString(n4);
+    for (let n4 of e15) t2 += K4.toString(n4);
     return t2 + "\n";
   }
   e14.toString64 = t;
   function n3(e15, t2 = 2) {
     let n4 = "";
-    for (let r5 of e15) n4 += Et3.toString(r5, t2) + ", ";
+    for (let r5 of e15) n4 += Et2.toString(r5, t2) + ", ";
     return n4 !== "" && (n4 = n4.slice(0, -2)), n4;
   }
   e14.toStringD = n3;
@@ -27680,7 +23546,7 @@ var kt2;
   }
   e14.reverseD = i3;
 })(kt2 ||= {});
-var At3;
+var At2;
 (function(e14) {
   function t(e15) {
     let t2 = "";
@@ -27702,14 +23568,14 @@ var At3;
     return e15.map((e16) => kt2.reverseD(e16));
   }
   e14.reverseD = i3;
-})(At3 ||= {});
-var jt2 = Dt3.createInvalid();
-var Mt3 = Ot2.createInvalid();
+})(At2 ||= {});
+var jt2 = Dt2.createInvalid();
+var Mt2 = Ot2.createInvalid();
 var q4;
 (function(e14) {
   e14[e14.None = 0] = "None", e14[e14.OpenStart = 1] = "OpenStart", e14[e14.OpenEnd = 2] = "OpenEnd", e14[e14.LocalMax = 4] = "LocalMax", e14[e14.LocalMin = 8] = "LocalMin";
 })(q4 ||= {});
-var Nt3 = class {
+var Nt2 = class {
   data = [];
   push(e14) {
     this.data.push(e14), this.siftUp(this.data.length - 1);
@@ -27738,7 +23604,7 @@ var Nt3 = class {
     }
   }
 };
-var Pt3 = class {
+var Pt2 = class {
   pt;
   next = null;
   prev = null;
@@ -27781,10 +23647,10 @@ var Lt2 = class e4 {
     this._debugId = e4._nextId++, this.pt = t, this.outrec = n3, this.next = this, this.prev = this, this.horz = null;
   }
 };
-var Rt3;
+var Rt2;
 (function(e14) {
   e14[e14.None = 0] = "None", e14[e14.Left = 1] = "Left", e14[e14.Right = 2] = "Right";
-})(Rt3 ||= {});
+})(Rt2 ||= {});
 var zt2;
 (function(e14) {
   e14[e14.Bottom = 0] = "Bottom", e14[e14.Middle = 1] = "Middle", e14[e14.Top = 2] = "Top";
@@ -27827,7 +23693,7 @@ var Ht2 = class {
     this.op1 = e14, this.op2 = t;
   }
 };
-var Ut3 = class {
+var Ut2 = class {
   bot = {
     x: 0,
     y: 0,
@@ -27852,7 +23718,7 @@ var Ut3 = class {
   vertexTop = null;
   localMin = null;
   isLeftBound = false;
-  joinWith = Rt3.None;
+  joinWith = Rt2.None;
 };
 var Wt2;
 (function(e14) {
@@ -27868,9 +23734,9 @@ var Wt2;
       let s4 = e15[o3], c2 = null, l3 = null;
       for (let e16 = 0, t2 = s4.length; e16 < t2; e16++) {
         let t3 = s4[e16];
-        if (c2 === null) c2 = new Pt3(t3, q4.None, null), a2.push(c2), l3 = c2;
+        if (c2 === null) c2 = new Pt2(t3, q4.None, null), a2.push(c2), l3 = c2;
         else if (l3.pt.x !== t3.x || l3.pt.y !== t3.y) {
-          let e17 = new Pt3(t3, q4.None, l3);
+          let e17 = new Pt2(t3, q4.None, l3);
           a2.push(e17), l3.next = e17, l3 = e17;
         }
       }
@@ -27937,7 +23803,7 @@ var Gt2 = class {
     return t + "\n";
   }
 };
-var Kt3 = class e6 extends Gt2 {
+var Kt2 = class e6 extends Gt2 {
   polygon = null;
   constructor(e14 = null) {
     super(e14);
@@ -27959,7 +23825,7 @@ var Kt3 = class e6 extends Gt2 {
     return e14;
   }
 };
-var qt2 = class extends Kt3 {
+var qt2 = class extends Kt2 {
 };
 var Jt2 = class e7 {
   cliptype = V3.NoClip;
@@ -27970,7 +23836,7 @@ var Jt2 = class e7 {
   intersectList = [];
   vertexList = [];
   outrecList = [];
-  scanlineHeap = new Nt3();
+  scanlineHeap = new Nt2();
   scanlineSet = /* @__PURE__ */ new Set();
   scanlineArr = [];
   useScanlineArray = false;
@@ -28023,7 +23889,7 @@ var Jt2 = class e7 {
     return n3 === 0 ? t.x > e14.x ? -Infinity : Infinity : (t.x - e14.x) / n3;
   }
   static topX(e14, t) {
-    return t === e14.top.y || e14.top.x === e14.bot.x ? e14.top.x : t === e14.bot.y ? e14.bot.x : G5.roundToEven(e14.bot.x + e14.dx * (t - e14.bot.y));
+    return t === e14.top.y || e14.top.x === e14.bot.x ? e14.top.x : t === e14.bot.y ? e14.bot.x : G4.roundToEven(e14.bot.x + e14.dx * (t - e14.bot.y));
   }
   static isHorizontal(e14) {
     return e14.top.y === e14.bot.y;
@@ -28156,7 +24022,7 @@ var Jt2 = class e7 {
         n3.pt.x < e14.left && (e14.left = n3.pt.x), n3.pt.x > e14.right && (e14.right = n3.pt.x), n3.pt.y < e14.top && (e14.top = n3.pt.y), n3.pt.y > e14.bottom && (e14.bottom = n3.pt.y), n3 = n3.next;
       while (n3 !== t);
     }
-    return Dt3.isEmpty(e14) ? {
+    return Dt2.isEmpty(e14) ? {
       left: 0,
       top: 0,
       right: 0,
@@ -28183,7 +24049,7 @@ var Jt2 = class e7 {
   insertLocalMinimaIntoAEL(t) {
     for (; this.hasLocMinAtY(t); ) {
       let t2 = this.popLocalMinima(), n3;
-      (t2.vertex.flags & q4.OpenStart) === q4.None ? (n3 = new Ut3(), n3.bot = {
+      (t2.vertex.flags & q4.OpenStart) === q4.None ? (n3 = new Ut2(), n3.bot = {
         x: t2.vertex.pt.x,
         y: t2.vertex.pt.y,
         z: t2.vertex.pt.z || 0
@@ -28193,7 +24059,7 @@ var Jt2 = class e7 {
         z: t2.vertex.prev.pt.z || 0
       }, n3.outrec = null, n3.localMin = t2, e7.setDx(n3)) : n3 = null;
       let r4;
-      (t2.vertex.flags & q4.OpenEnd) === q4.None ? (r4 = new Ut3(), r4.bot = {
+      (t2.vertex.flags & q4.OpenEnd) === q4.None ? (r4 = new Ut2(), r4.bot = {
         x: t2.vertex.pt.x,
         y: t2.vertex.pt.y,
         z: t2.vertex.pt.z || 0
@@ -28366,7 +24232,7 @@ var Jt2 = class e7 {
       }
       r4 = r4.next;
     } while (r4 !== e14);
-    return G5.path2ContainsPath1(this.getCleanPath(e14), this.getCleanPath(t));
+    return G4.path2ContainsPath1(this.getCleanPath(e14), this.getCleanPath(t));
   }
   pointInOpPolygon(e14, t) {
     if (t === t.next || t.prev === t.next) return W4.IsOutside;
@@ -28388,7 +24254,7 @@ var Jt2 = class e7 {
         if (n3.pt.x <= e14.x || n3.prev.pt.x <= e14.x) {
           if (n3.prev.pt.x < e14.x && n3.pt.x < e14.x) a2 = 1 - a2;
           else {
-            let t2 = G5.crossProduct(n3.prev.pt, n3.pt, e14);
+            let t2 = G4.crossProduct(n3.prev.pt, n3.pt, e14);
             if (t2 === 0) return W4.IsOn;
             t2 < 0 === r4 && (a2 = 1 - a2);
           }
@@ -28398,7 +24264,7 @@ var Jt2 = class e7 {
     }
     if (r4 === i3) return a2 === 0 ? W4.IsOutside : W4.IsInside;
     {
-      let t2 = G5.crossProduct(n3.prev.pt, n3.pt, e14);
+      let t2 = G4.crossProduct(n3.prev.pt, n3.pt, e14);
       if (t2 === 0) return W4.IsOn;
       t2 < 0 === r4 && (a2 = 1 - a2);
     }
@@ -28486,14 +24352,14 @@ var Jt2 = class e7 {
     e14.outrec.isOpen || this.horzSegList.push(new Vt2(e14));
   }
   addNewIntersectNode(t, n3, r4) {
-    let i3 = G5.getLineIntersectPt(t.bot, t.top, n3.bot, n3.top), a2;
+    let i3 = G4.getLineIntersectPt(t.bot, t.top, n3.bot, n3.top), a2;
     if (a2 = i3.intersects ? i3.point : {
       x: t.curX,
       y: r4,
       z: 0
     }, a2.y > this.currentBotY || a2.y < r4) {
       let i4 = Math.abs(t.dx), o4 = Math.abs(n3.dx);
-      i4 > 100 && o4 > 100 ? a2 = i4 > o4 ? G5.getClosestPtOnSegment(a2, t.bot, t.top) : G5.getClosestPtOnSegment(a2, n3.bot, n3.top) : i4 > 100 ? a2 = G5.getClosestPtOnSegment(a2, t.bot, t.top) : o4 > 100 ? a2 = G5.getClosestPtOnSegment(a2, n3.bot, n3.top) : (a2.y < r4 ? a2.y = r4 : a2.y = this.currentBotY, i4 < o4 ? a2.x = e7.topX(t, a2.y) : a2.x = e7.topX(n3, a2.y));
+      i4 > 100 && o4 > 100 ? a2 = i4 > o4 ? G4.getClosestPtOnSegment(a2, t.bot, t.top) : G4.getClosestPtOnSegment(a2, n3.bot, n3.top) : i4 > 100 ? a2 = G4.getClosestPtOnSegment(a2, t.bot, t.top) : o4 > 100 ? a2 = G4.getClosestPtOnSegment(a2, n3.bot, n3.top) : (a2.y < r4 ? a2.y = r4 : a2.y = this.currentBotY, i4 < o4 ? a2.x = e7.topX(t, a2.y) : a2.x = e7.topX(n3, a2.y));
     }
     let o3 = It2(a2, t, n3);
     this.intersectList.push(o3);
@@ -28547,7 +24413,7 @@ var Jt2 = class e7 {
     else {
       let t = this.actives;
       for (; t.nextInAEL !== null && this.isValidAelOrder(t.nextInAEL, e14); ) t = t.nextInAEL;
-      t.joinWith === Rt3.Right && (t = t.nextInAEL), e14.nextInAEL = t.nextInAEL, t.nextInAEL !== null && (t.nextInAEL.prevInAEL = e14), e14.prevInAEL = t, t.nextInAEL = e14;
+      t.joinWith === Rt2.Right && (t = t.nextInAEL), e14.nextInAEL = t.nextInAEL, t.nextInAEL !== null && (t.nextInAEL.prevInAEL = e14), e14.prevInAEL = t, t.nextInAEL = e14;
     }
   }
   insertRightEdge(e14, t) {
@@ -28643,7 +24509,7 @@ var Jt2 = class e7 {
       if (r4) {
         if (this.perpendicDistFromLineSqrd(n3, i3.bot, i3.top) > 0.25) return;
       } else if (t.curX !== i3.curX) return;
-      G5.isCollinear(t.top, n3, i3.top) && (t.outrec.idx === i3.outrec.idx ? this.addLocalMaxPoly(i3, t, n3) : t.outrec.idx < i3.outrec.idx ? this.joinOutrecPaths(t, i3) : this.joinOutrecPaths(i3, t), i3.joinWith = Rt3.Right, t.joinWith = Rt3.Left);
+      G4.isCollinear(t.top, n3, i3.top) && (t.outrec.idx === i3.outrec.idx ? this.addLocalMaxPoly(i3, t, n3) : t.outrec.idx < i3.outrec.idx ? this.joinOutrecPaths(t, i3) : this.joinOutrecPaths(i3, t), i3.joinWith = Rt2.Right, t.joinWith = Rt2.Left);
     }
   }
   checkJoinRight(t, n3, r4 = false) {
@@ -28652,7 +24518,7 @@ var Jt2 = class e7 {
       if (r4) {
         if (this.perpendicDistFromLineSqrd(n3, i3.bot, i3.top) > 0.25) return;
       } else if (t.curX !== i3.curX) return;
-      G5.isCollinear(t.top, n3, i3.top) && (t.outrec.idx === i3.outrec.idx ? this.addLocalMaxPoly(t, i3, n3) : t.outrec.idx < i3.outrec.idx ? this.joinOutrecPaths(t, i3) : this.joinOutrecPaths(i3, t), t.joinWith = Rt3.Right, i3.joinWith = Rt3.Left);
+      G4.isCollinear(t.top, n3, i3.top) && (t.outrec.idx === i3.outrec.idx ? this.addLocalMaxPoly(t, i3, n3) : t.outrec.idx < i3.outrec.idx ? this.joinOutrecPaths(t, i3) : this.joinOutrecPaths(i3, t), t.joinWith = Rt2.Right, i3.joinWith = Rt2.Left);
     }
   }
   perpendicDistFromLineSqrd(e14, t, n3) {
@@ -28757,18 +24623,18 @@ var Jt2 = class e7 {
   }
   isValidAelOrder(t, n3) {
     if (n3.curX !== t.curX) return n3.curX > t.curX;
-    let r4 = G5.crossProduct(t.top, n3.bot, n3.top);
+    let r4 = G4.crossProduct(t.top, n3.bot, n3.top);
     if (r4 !== 0) return r4 < 0;
-    if (!e7.isMaxima(t) && t.top.y > n3.top.y) return G5.crossProduct(n3.bot, t.top, e7.nextVertex(t).pt) <= 0;
-    if (!e7.isMaxima(n3) && n3.top.y > t.top.y) return G5.crossProduct(n3.bot, n3.top, e7.nextVertex(n3).pt) >= 0;
+    if (!e7.isMaxima(t) && t.top.y > n3.top.y) return G4.crossProduct(n3.bot, t.top, e7.nextVertex(t).pt) <= 0;
+    if (!e7.isMaxima(n3) && n3.top.y > t.top.y) return G4.crossProduct(n3.bot, n3.top, e7.nextVertex(n3).pt) >= 0;
     let i3 = n3.bot.y, a2 = n3.isLeftBound;
-    return t.bot.y !== i3 || t.localMin.vertex.pt.y !== i3 ? n3.isLeftBound : t.isLeftBound === a2 ? G5.isCollinear(e7.prevPrevVertex(t).pt, t.bot, t.top) ? true : G5.crossProduct(e7.prevPrevVertex(t).pt, n3.bot, e7.prevPrevVertex(n3).pt) > 0 === a2 : a2;
+    return t.bot.y !== i3 || t.localMin.vertex.pt.y !== i3 ? n3.isLeftBound : t.isLeftBound === a2 ? G4.isCollinear(e7.prevPrevVertex(t).pt, t.bot, t.top) ? true : G4.crossProduct(e7.prevPrevVertex(t).pt, n3.bot, e7.prevPrevVertex(n3).pt) > 0 === a2 : a2;
   }
   isJoined(e14) {
-    return e14.joinWith !== Rt3.None;
+    return e14.joinWith !== Rt2.None;
   }
   split(e14, t) {
-    e14.joinWith === Rt3.Right ? (e14.joinWith = Rt3.None, e14.nextInAEL.joinWith = Rt3.None, this.addLocalMinPoly(e14, e14.nextInAEL, t, true)) : (e14.joinWith = Rt3.None, e14.prevInAEL.joinWith = Rt3.None, this.addLocalMinPoly(e14.prevInAEL, e14, t, true));
+    e14.joinWith === Rt2.Right ? (e14.joinWith = Rt2.None, e14.nextInAEL.joinWith = Rt2.None, this.addLocalMinPoly(e14, e14.nextInAEL, t, true)) : (e14.joinWith = Rt2.None, e14.prevInAEL.joinWith = Rt2.None, this.addLocalMinPoly(e14.prevInAEL, e14, t, true));
   }
   setSides(e14, t, n3) {
     e14.frontEdge = t, e14.backEdge = n3;
@@ -28876,10 +24742,10 @@ var Jt2 = class e7 {
     }
   }
   checkBounds(t) {
-    return t.pts === null ? false : !Dt3.isEmpty(t.bounds) || (this.cleanCollinear(t), t.pts === null || !e7.buildPath(t.pts, this.reverseSolution, false, t.path) ? false : (t.bounds = G5.getBounds(t.path), true));
+    return t.pts === null ? false : !Dt2.isEmpty(t.bounds) || (this.cleanCollinear(t), t.pts === null || !e7.buildPath(t.pts, this.reverseSolution, false, t.path) ? false : (t.bounds = G4.getBounds(t.path), true));
   }
   recursiveCheckOwners(e14, t) {
-    if (!(e14.polypath !== null || Dt3.isEmpty(e14.bounds))) {
+    if (!(e14.polypath !== null || Dt2.isEmpty(e14.bounds))) {
       for (; e14.owner !== null && !(e14.owner.splits !== null && this.checkSplitOwner(e14, e14.owner.splits) || e14.owner.pts !== null && this.checkBounds(e14.owner) && this.containsRect(e14.owner.bounds, e14.bounds) && this.path1InsidePath2(e14.pts, e14.owner.pts)); ) e14.owner = e14.owner.owner;
       e14.owner === null ? e14.polypath = t.addChild(e14.path) : (e14.owner.polypath === null && this.recursiveCheckOwners(e14.owner, t), e14.polypath = e14.owner.polypath.addChild(e14.path));
     }
@@ -28891,7 +24757,7 @@ var Jt2 = class e7 {
       return;
     }
     let t = e14.pts, n3 = t;
-    for (; ; ) if (n3 !== null && G5.isCollinear(n3.prev.pt, n3.pt, n3.next.pt) && (n3.pt.x === n3.prev.pt.x && n3.pt.y === n3.prev.pt.y || n3.pt.x === n3.next.pt.x && n3.pt.y === n3.next.pt.y || !this.preserveCollinear || G5.dotProduct(n3.prev.pt, n3.pt, n3.next.pt) < 0)) {
+    for (; ; ) if (n3 !== null && G4.isCollinear(n3.prev.pt, n3.pt, n3.next.pt) && (n3.pt.x === n3.prev.pt.x && n3.pt.y === n3.prev.pt.y || n3.pt.x === n3.next.pt.x && n3.pt.y === n3.next.pt.y || !this.preserveCollinear || G4.dotProduct(n3.prev.pt, n3.pt, n3.next.pt) < 0)) {
       if (n3 === e14.pts && (e14.pts = n3.prev), n3 = this.disposeOutPt(n3), !this.isValidClosedPath(n3)) {
         e14.pts = null;
         return;
@@ -28910,8 +24776,8 @@ var Jt2 = class e7 {
   fixSelfIntersects(e14) {
     let t = e14.pts;
     if (t.prev !== t.next.next) for (; ; ) {
-      if (t.next && t.next.next && this.boundingBoxesOverlap(t.prev.pt, t.pt, t.next.pt, t.next.next.pt) && G5.segsIntersect(t.prev.pt, t.pt, t.next.pt, t.next.next.pt)) {
-        if (t.next.next.next && this.boundingBoxesOverlap(t.prev.pt, t.pt, t.next.next.pt, t.next.next.next.pt) && G5.segsIntersect(t.prev.pt, t.pt, t.next.next.pt, t.next.next.next.pt)) t = this.duplicateOp(t, false), t.pt = t.next.next.next.pt, t = t.next;
+      if (t.next && t.next.next && this.boundingBoxesOverlap(t.prev.pt, t.pt, t.next.pt, t.next.next.pt) && G4.segsIntersect(t.prev.pt, t.pt, t.next.pt, t.next.next.pt)) {
+        if (t.next.next.next && this.boundingBoxesOverlap(t.prev.pt, t.pt, t.next.next.pt, t.next.next.next.pt) && G4.segsIntersect(t.prev.pt, t.pt, t.next.next.pt, t.next.next.next.pt)) t = this.duplicateOp(t, false), t.pt = t.next.next.next.pt, t = t.next;
         else {
           if ((t === e14.pts || t.next === e14.pts) && (e14.pts = e14.pts.prev), this.doSplitOp(e14, t), e14.pts === null) return;
           if (t = e14.pts, t.prev === t.next.next) break;
@@ -28924,7 +24790,7 @@ var Jt2 = class e7 {
   doSplitOp(t, n3) {
     let r4 = n3.prev, i3 = n3.next.next;
     t.pts = r4;
-    let a2 = G5.getLineIntersectPt(r4.pt, n3.pt, n3.next.pt, i3.pt).point, o3 = e7.areaOutPt(r4), s3 = Math.abs(o3);
+    let a2 = G4.getLineIntersectPt(r4.pt, n3.pt, n3.next.pt, i3.pt).point, o3 = e7.areaOutPt(r4), s3 = Math.abs(o3);
     if (s3 < 2) {
       t.pts = null;
       return;
@@ -29021,7 +24887,7 @@ var Xt2 = class extends Jt2 {
   scale;
   invScale;
   constructor(e14 = 2) {
-    super(), G5.checkPrecision(e14), this.scale = 10 ** e14, this.invScale = 1 / this.scale;
+    super(), G4.checkPrecision(e14), this.scale = 10 ** e14, this.invScale = 1 / this.scale;
   }
   getZCallback() {
     return this.zCallback;
@@ -29160,10 +25026,10 @@ var Zt2;
   }
   e14.scalePathsD = o3;
 })(Zt2 ||= {});
-var Qt3;
+var Qt2;
 (function(e14) {
   e14[e14.Miter = 0] = "Miter", e14[e14.Square = 1] = "Square", e14[e14.Bevel = 2] = "Bevel", e14[e14.Round = 3] = "Round";
-})(Qt3 ||= {});
+})(Qt2 ||= {});
 var J3;
 (function(e14) {
   e14[e14.Polygon = 0] = "Polygon", e14[e14.Joined = 1] = "Joined", e14[e14.Butt = 2] = "Butt", e14[e14.Square = 3] = "Square", e14[e14.Round = 4] = "Round";
@@ -29199,7 +25065,7 @@ var en = class e8 {
   stepsPerRad = 0;
   stepSin = 0;
   stepCos = 0;
-  joinType = Qt3.Bevel;
+  joinType = Qt2.Bevel;
   endType = J3.Polygon;
   arcTolerance = 0;
   mergeGroups = true;
@@ -29331,8 +25197,8 @@ var en = class e8 {
     });
   }
   static intersectPoint(e14, t, n3, r4) {
-    if (G5.isAlmostZero(e14.x - t.x)) {
-      if (G5.isAlmostZero(n3.x - r4.x)) return {
+    if (G4.isAlmostZero(e14.x - t.x)) {
+      if (G4.isAlmostZero(n3.x - r4.x)) return {
         x: 0,
         y: 0
       };
@@ -29342,7 +25208,7 @@ var en = class e8 {
         y: t2 * e14.x + i3
       };
     }
-    if (G5.isAlmostZero(n3.x - r4.x)) {
+    if (G4.isAlmostZero(n3.x - r4.x)) {
       let r5 = (t.y - e14.y) / (t.x - e14.x), i3 = e14.y - r5 * e14.x;
       return {
         x: n3.x,
@@ -29351,7 +25217,7 @@ var en = class e8 {
     }
     {
       let i3 = (t.y - e14.y) / (t.x - e14.x), a2 = e14.y - i3 * e14.x, o3 = (r4.y - n3.y) / (r4.x - n3.x), s3 = n3.y - o3 * n3.x;
-      if (G5.isAlmostZero(i3 - o3)) return {
+      if (G4.isAlmostZero(i3 - o3)) return {
         x: 0,
         y: 0
       };
@@ -29417,10 +25283,10 @@ var en = class e8 {
         x: l3.x + i3.x * this.groupDelta,
         y: l3.y + i3.y * this.groupDelta
       }, n4 = e8.intersectPoint(s3, c2, l3, t2);
-      this.pathOut.push(K5.fromPointD(e8.reflectPoint(n4, o3))), this.pathOut.push(K5.fromPointD(n4));
+      this.pathOut.push(K4.fromPointD(e8.reflectPoint(n4, o3))), this.pathOut.push(K4.fromPointD(n4));
     } else {
       let i4 = this.getPerpendicD(t[n3], this.normals[r4]), a3 = e8.intersectPoint(s3, c2, l3, i4);
-      this.pathOut.push(K5.fromPointD(a3)), this.pathOut.push(K5.fromPointD(e8.reflectPoint(a3, o3)));
+      this.pathOut.push(K4.fromPointD(a3)), this.pathOut.push(K4.fromPointD(e8.reflectPoint(a3, o3)));
     }
   }
   doMiter(e14, t, n3, r4) {
@@ -29439,7 +25305,7 @@ var en = class e8 {
       x: this.normals[r4].x * this.groupDelta,
       y: this.normals[r4].y * this.groupDelta
     };
-    n3 === r4 && Et3.negate(o3), this.pathOut.push({
+    n3 === r4 && Et2.negate(o3), this.pathOut.push({
       x: Math.round(a2.x + o3.x),
       y: Math.round(a2.y + o3.y)
     });
@@ -29461,19 +25327,19 @@ var en = class e8 {
     }
   }
   offsetPoint(t, n3, r4, i3) {
-    if (K5.equals(n3[r4], n3[i3])) return;
-    let a2 = G5.crossProductD(this.normals[r4], this.normals[i3]), o3 = G5.dotProductD(this.normals[r4], this.normals[i3]);
+    if (K4.equals(n3[r4], n3[i3])) return;
+    let a2 = G4.crossProductD(this.normals[r4], this.normals[i3]), o3 = G4.dotProductD(this.normals[r4], this.normals[i3]);
     if (a2 > 1 ? a2 = 1 : a2 < -1 && (a2 = -1), this.deltaCallback !== null && (this.groupDelta = this.deltaCallback(n3, this.normals, r4, i3), t.pathsReversed && (this.groupDelta = -this.groupDelta)), Math.abs(this.groupDelta) < e8.Tolerance) this.pathOut.push(n3[r4]);
     else if (o3 > -0.999 && a2 * this.groupDelta < 0) this.pathOut.push(this.getPerpendic(n3[r4], this.normals[i3])), this.pathOut.push(n3[r4]), this.pathOut.push(this.getPerpendic(n3[r4], this.normals[r4]));
-    else if (o3 > 0.999 && this.joinType !== Qt3.Round) this.doMiter(n3, r4, i3, o3);
+    else if (o3 > 0.999 && this.joinType !== Qt2.Round) this.doMiter(n3, r4, i3, o3);
     else switch (this.joinType) {
-      case Qt3.Miter:
+      case Qt2.Miter:
         o3 > this.mitLimSqr - 1 ? this.doMiter(n3, r4, i3, o3) : this.doSquare(n3, r4, i3);
         break;
-      case Qt3.Round:
+      case Qt2.Round:
         this.doRound(n3, r4, i3, Math.atan2(a2, o3));
         break;
-      case Qt3.Bevel:
+      case Qt2.Bevel:
         this.doBevel(n3, r4, i3);
         break;
       default:
@@ -29527,7 +25393,7 @@ var en = class e8 {
   doGroupOffset(t) {
     t.endType === J3.Polygon ? (t.lowestPathIdx < 0 && (this.delta = Math.abs(this.delta)), this.groupDelta = t.pathsReversed ? -this.delta : this.delta) : this.groupDelta = Math.abs(this.delta);
     let n3 = Math.abs(this.groupDelta);
-    if (this.joinType = t.joinType, this.endType = t.endType, t.joinType === Qt3.Round || t.endType === J3.Round) {
+    if (this.joinType = t.joinType, this.endType = t.endType, t.joinType === Qt2.Round || t.endType === J3.Round) {
       let t2 = this.arcTolerance > 0.01 ? this.arcTolerance : n3 * e8.arc_const, r4 = Math.PI / Math.acos(1 - t2 / n3);
       this.stepSin = Math.sin(2 * Math.PI / r4), this.stepCos = Math.cos(2 * Math.PI / r4), this.groupDelta < 0 && (this.stepSin = -this.stepSin), this.stepsPerRad = r4 / (2 * Math.PI);
     }
@@ -29566,7 +25432,7 @@ var en = class e8 {
           ];
         }
         this.solution.push([...this.pathOut]);
-      } else switch (r4 === 2 && t.endType === J3.Joined && (this.endType = t.joinType === Qt3.Round ? J3.Round : J3.Square), this.buildNormals(n4), this.endType) {
+      } else switch (r4 === 2 && t.endType === J3.Joined && (this.endType = t.joinType === Qt2.Round ? J3.Round : J3.Square), this.buildNormals(n4), this.endType) {
         case J3.Polygon:
           this.offsetPolygon(t, n4);
           break;
@@ -29583,8 +25449,8 @@ var en = class e8 {
     if (n3 === 0) return r4;
     let i3 = e14[0];
     r4.push(i3);
-    for (let t2 = 1; t2 < n3; t2++) K5.equals(i3, e14[t2]) || (i3 = e14[t2], r4.push(i3));
-    return t && K5.equals(i3, r4[0]) && r4.pop(), r4;
+    for (let t2 = 1; t2 < n3; t2++) K4.equals(i3, e14[t2]) || (i3 = e14[t2], r4.push(i3));
+    return t && K4.equals(i3, r4[0]) && r4.pop(), r4;
   }
   static area(e14) {
     let t = 0, n3 = e14.length;
@@ -29628,7 +25494,7 @@ var Y4;
 (function(e14) {
   e14[e14.left = 0] = "left", e14[e14.top = 1] = "top", e14[e14.right = 2] = "right", e14[e14.bottom = 3] = "bottom", e14[e14.inside = 4] = "inside";
 })(Y4 ||= {});
-var nn2 = class e9 {
+var nn = class e9 {
   rect;
   mp;
   rectPath;
@@ -29642,7 +25508,7 @@ var nn2 = class e9 {
   edges = [];
   currIdx = -1;
   constructor(e14) {
-    this.currIdx = -1, this.rect = e14, this.mp = Dt3.midPoint(e14), this.rectPath = Dt3.asPath(this.rect), this.results = [], this.edges = [];
+    this.currIdx = -1, this.rect = e14, this.mp = Dt2.midPoint(e14), this.rectPath = Dt2.asPath(this.rect), this.results = [], this.edges = [];
     for (let e15 = 0; e15 < 8; e15++) this.edges[e15] = [];
   }
   add(e14, t = false) {
@@ -29651,7 +25517,7 @@ var nn2 = class e9 {
     else {
       n3--;
       let t2 = this.results[n3];
-      if (t2 && K5.equals(t2.pt, e14)) return t2;
+      if (t2 && K4.equals(t2.pt, e14)) return t2;
       r4 = new tn(e14), r4.ownerIdx = n3, r4.next = t2.next, t2.next.prev = r4, t2.next = r4, r4.prev = t2, this.results[n3] = r4;
     }
     return r4;
@@ -29659,7 +25525,7 @@ var nn2 = class e9 {
   static path1ContainsPath2(e14, t) {
     let n3 = 0;
     for (let r4 of t) {
-      switch (G5.pointInPolygon(r4, e14)) {
+      switch (G4.pointInPolygon(r4, e14)) {
         case W4.IsInside:
           n3--;
           break;
@@ -29671,7 +25537,7 @@ var nn2 = class e9 {
     return n3 <= 0;
   }
   static isClockwise(t, n3, r4, i3, a2) {
-    return e9.areOpposites(t, n3) ? G5.crossProduct(r4, a2, i3) < 0 : e9.headingClockwise(t, n3);
+    return e9.areOpposites(t, n3) ? G4.crossProduct(r4, a2, i3) < 0 : e9.headingClockwise(t, n3);
   }
   static areOpposites(e14, t) {
     return Math.abs(e14 - t) === 2;
@@ -29764,13 +25630,13 @@ var nn2 = class e9 {
     return e14.y === t.y;
   }
   static getSegmentIntersection(t, n3, r4, i3) {
-    let a2 = G5.crossProduct(t, r4, i3), o3 = G5.crossProduct(n3, r4, i3);
+    let a2 = G4.crossProduct(t, r4, i3), o3 = G4.crossProduct(n3, r4, i3);
     if (a2 === 0) {
       let n4 = t;
       return o3 === 0 ? {
         intersects: false,
         point: n4
-      } : K5.equals(t, r4) || K5.equals(t, i3) ? {
+      } : K4.equals(t, r4) || K4.equals(t, i3) ? {
         intersects: true,
         point: n4
       } : e9.isHorizontal(r4, i3) ? {
@@ -29783,7 +25649,7 @@ var nn2 = class e9 {
     }
     if (o3 === 0) {
       let t2 = n3;
-      return K5.equals(n3, r4) || K5.equals(n3, i3) ? {
+      return K4.equals(n3, r4) || K4.equals(n3, i3) ? {
         intersects: true,
         point: t2
       } : e9.isHorizontal(r4, i3) ? {
@@ -29801,10 +25667,10 @@ var nn2 = class e9 {
         y: 0
       }
     };
-    let s3 = G5.crossProduct(r4, t, n3), c2 = G5.crossProduct(i3, t, n3);
+    let s3 = G4.crossProduct(r4, t, n3), c2 = G4.crossProduct(i3, t, n3);
     if (s3 === 0) {
       let i4 = r4;
-      return K5.equals(r4, t) || K5.equals(r4, n3) ? {
+      return K4.equals(r4, t) || K4.equals(r4, n3) ? {
         intersects: true,
         point: i4
       } : e9.isHorizontal(t, n3) ? {
@@ -29817,7 +25683,7 @@ var nn2 = class e9 {
     }
     if (c2 === 0) {
       let r5 = i3;
-      return K5.equals(i3, t) || K5.equals(i3, n3) ? {
+      return K4.equals(i3, t) || K4.equals(i3, n3) ? {
         intersects: true,
         point: r5
       } : e9.isHorizontal(t, n3) ? {
@@ -29834,7 +25700,7 @@ var nn2 = class e9 {
         x: 0,
         y: 0
       }
-    } : G5.getLineIntersectPt(t, n3, r4, i3);
+    } : G4.getLineIntersectPt(t, n3, r4, i3);
   }
   static getIntersection(t, n3, r4, i3) {
     let a2 = {
@@ -30047,7 +25913,7 @@ var nn2 = class e9 {
     return t > 0;
   }
   executeInternal(t) {
-    if (t.length < 3 || Dt3.isEmpty(this.rect)) return;
+    if (t.length < 3 || Dt2.isEmpty(this.rect)) return;
     let n3 = [], r4 = Y4.inside, i3 = r4, a2 = r4, o3 = t.length - 1, s3 = e9.getLocation(this.rect, t[o3]), c2 = s3.location;
     if (s3.isOnRect) {
       let n4 = o3 - 1;
@@ -30101,7 +25967,7 @@ var nn2 = class e9 {
       } else if (a2 !== Y4.inside) {
         c2 = a2;
         let o4 = e9.getIntersection(this.rectPath, d3, t[u3], c2).point;
-        if (s4 !== Y4.inside && s4 !== c2 && this.addCorner(s4, c2), r4 === Y4.inside && (r4 = c2, n3.push(a2)), c2 = i3, this.add(o4), K5.equals(p3, o4)) {
+        if (s4 !== Y4.inside && s4 !== c2 && this.addCorner(s4, c2), r4 === Y4.inside && (r4 = c2, n3.push(a2)), c2 = i3, this.add(o4), K4.equals(p3, o4)) {
           c2 = e9.getLocation(this.rect, t[u3]).location, this.addCorner(i3, c2), i3 = c2;
           continue;
         }
@@ -30109,7 +25975,7 @@ var nn2 = class e9 {
       this.add(p3);
     }
     if (r4 === Y4.inside) {
-      if (l3 === Y4.inside || !Dt3.containsRect(this.pathBounds, this.rect) || !e9.path1ContainsPath2(t, this.rectPath)) return;
+      if (l3 === Y4.inside || !Dt2.containsRect(this.pathBounds, this.rect) || !e9.path1ContainsPath2(t, this.rectPath)) return;
       let r5 = e9.startLocsAreClockwise(n3);
       for (let t2 = 0; t2 < 4; t2++) {
         let n4 = r5 ? t2 : 3 - t2;
@@ -30126,9 +25992,9 @@ var nn2 = class e9 {
   }
   execute(e14) {
     let t = [];
-    if (Dt3.isEmpty(this.rect)) return t;
-    for (let n3 of e14) if (!(n3.length < 3) && (this.pathBounds = G5.getBounds(n3), Dt3.intersects(this.rect, this.pathBounds))) {
-      if (Dt3.containsRect(this.rect, this.pathBounds)) t.push(n3);
+    if (Dt2.isEmpty(this.rect)) return t;
+    for (let n3 of e14) if (!(n3.length < 3) && (this.pathBounds = G4.getBounds(n3), Dt2.intersects(this.rect, this.pathBounds))) {
+      if (Dt2.containsRect(this.rect, this.pathBounds)) t.push(n3);
       else {
         this.executeInternal(n3), this.checkEdges();
         for (let e15 = 0; e15 < 4; ++e15) this.tidyEdgePair(e15, this.edges[e15 * 2], this.edges[e15 * 2 + 1]);
@@ -30147,7 +26013,7 @@ var nn2 = class e9 {
       let n3 = this.results[t], r4 = n3;
       if (n3 === null) continue;
       do
-        if (G5.isCollinear(r4.prev.pt, r4.pt, r4.next.pt)) {
+        if (G4.isCollinear(r4.prev.pt, r4.pt, r4.next.pt)) {
           if (r4 === n3) {
             if (r4 = e9.unlinkOpBack(r4), r4 === null) break;
             n3 = r4.prev;
@@ -30199,27 +26065,27 @@ var nn2 = class e9 {
       let p3, m3;
       a2 ? (p3 = l3, m3 = u3) : (p3 = t2, m3 = d3), this.results[p3.ownerIdx] = p3, this.results[m3.ownerIdx] = m3;
       let h3, g3;
-      i3 ? (h3 = p3.pt.x > p3.prev.pt.x, g3 = m3.pt.x > m3.prev.pt.x) : (h3 = p3.pt.y > p3.prev.pt.y, g3 = m3.pt.y > m3.prev.pt.y), p3.next === p3.prev || K5.equals(p3.pt, p3.prev.pt) ? g3 === a2 ? (n3[o3] = m3, r4[s3++] = null) : (r4[s3] = m3, n3[o3++] = null) : m3.next === m3.prev || K5.equals(m3.pt, m3.prev.pt) ? h3 === a2 ? (n3[o3] = p3, r4[s3++] = null) : (r4[s3] = p3, n3[o3++] = null) : h3 === g3 ? h3 === a2 ? (n3[o3] = p3, e9.uncoupleEdge(m3), e9.addToEdge(n3, m3), r4[s3++] = null) : (n3[o3++] = null, r4[s3] = m3, e9.uncoupleEdge(p3), e9.addToEdge(r4, p3), s3 = 0) : (h3 === a2 ? n3[o3] = p3 : r4[s3] = p3, g3 === a2 ? n3[o3] = m3 : r4[s3] = m3);
+      i3 ? (h3 = p3.pt.x > p3.prev.pt.x, g3 = m3.pt.x > m3.prev.pt.x) : (h3 = p3.pt.y > p3.prev.pt.y, g3 = m3.pt.y > m3.prev.pt.y), p3.next === p3.prev || K4.equals(p3.pt, p3.prev.pt) ? g3 === a2 ? (n3[o3] = m3, r4[s3++] = null) : (r4[s3] = m3, n3[o3++] = null) : m3.next === m3.prev || K4.equals(m3.pt, m3.prev.pt) ? h3 === a2 ? (n3[o3] = p3, r4[s3++] = null) : (r4[s3] = p3, n3[o3++] = null) : h3 === g3 ? h3 === a2 ? (n3[o3] = p3, e9.uncoupleEdge(m3), e9.addToEdge(n3, m3), r4[s3++] = null) : (n3[o3++] = null, r4[s3] = m3, e9.uncoupleEdge(p3), e9.addToEdge(r4, p3), s3 = 0) : (h3 === a2 ? n3[o3] = p3 : r4[s3] = p3, g3 === a2 ? n3[o3] = m3 : r4[s3] = m3);
     }
   }
   getPath(t) {
     let n3 = [];
     if (t === null || t.prev === t.next) return n3;
     let r4 = t.next;
-    for (; r4 !== null && r4 !== t; ) G5.isCollinear(r4.prev.pt, r4.pt, r4.next.pt) ? (t = r4.prev, r4 = e9.unlinkOp(r4)) : r4 = r4.next;
+    for (; r4 !== null && r4 !== t; ) G4.isCollinear(r4.prev.pt, r4.pt, r4.next.pt) ? (t = r4.prev, r4 = e9.unlinkOp(r4)) : r4 = r4.next;
     if (r4 === null) return [];
     for (n3.push(t.pt), r4 = t.next; r4 !== t; ) n3.push(r4.pt), r4 = r4.next;
     return n3;
   }
 };
-var rn = class extends nn2 {
+var rn = class extends nn {
   constructor(e14) {
     super(e14);
   }
   execute(e14) {
     let t = [];
-    if (Dt3.isEmpty(this.rect)) return t;
-    for (let n3 of e14) if (!(n3.length < 2) && (this.pathBounds = G5.getBounds(n3), Dt3.intersects(this.rect, this.pathBounds))) {
+    if (Dt2.isEmpty(this.rect)) return t;
+    for (let n3 of e14) if (!(n3.length < 2) && (this.pathBounds = G4.getBounds(n3), Dt2.intersects(this.rect, this.pathBounds))) {
       this.executeInternalLines(n3);
       for (let e15 of this.results) {
         let n4 = this.getPathLines(e15);
@@ -30239,11 +26105,11 @@ var rn = class extends nn2 {
     return t;
   }
   executeInternalLines(e14) {
-    if (this.results.length = 0, e14.length < 2 || Dt3.isEmpty(this.rect)) return;
-    let t = Y4.inside, n3 = 1, r4 = e14.length - 1, i3 = nn2.getLocation(this.rect, e14[0]), a2 = i3.location;
+    if (this.results.length = 0, e14.length < 2 || Dt2.isEmpty(this.rect)) return;
+    let t = Y4.inside, n3 = 1, r4 = e14.length - 1, i3 = nn.getLocation(this.rect, e14[0]), a2 = i3.location;
     if (i3.isOnRect) {
       for (; n3 <= r4; ) {
-        let r5 = nn2.getLocation(this.rect, e14[n3]);
+        let r5 = nn.getLocation(this.rect, e14[n3]);
         if (!r5.isOnRect) {
           t = r5.location;
           break;
@@ -30260,7 +26126,7 @@ var rn = class extends nn2 {
       t = a2;
       let i4 = this.getNextLocation(e14, a2, n3, r4);
       if (a2 = i4.location, n3 = i4.index, n3 > r4) break;
-      let o3 = e14[n3 - 1], s3 = a2, c2 = nn2.getIntersection(this.rectPath, e14[n3], o3, s3);
+      let o3 = e14[n3 - 1], s3 = a2, c2 = nn.getIntersection(this.rectPath, e14[n3], o3, s3);
       if (!c2.intersects) {
         ++n3;
         continue;
@@ -30269,20 +26135,20 @@ var rn = class extends nn2 {
       if (s3 = c2.newLocation, a2 === Y4.inside) this.add(l3, true);
       else if (t !== Y4.inside) {
         s3 = t;
-        let r5 = nn2.getIntersection(this.rectPath, o3, e14[n3], s3).point;
+        let r5 = nn.getIntersection(this.rectPath, o3, e14[n3], s3).point;
         this.add(r5, true), this.add(l3);
       } else this.add(l3);
     }
   }
 };
-var an2;
+var an;
 (function(e14) {
   function t(e15, t2, n4, r5) {
     let i4 = +!r5, a3 = e15.length, s4 = t2.length, l4 = [];
     for (let r6 of t2) {
       let t3 = [];
-      if (n4) for (let n5 of e15) t3.push(K5.add(r6, n5));
-      else for (let n5 of e15) t3.push(K5.subtract(r6, n5));
+      if (n4) for (let n5 of e15) t3.push(K4.add(r6, n5));
+      else for (let n5 of e15) t3.push(K4.subtract(r6, n5));
       l4.push(t3);
     }
     let u4 = [], d4 = r5 ? s4 - 1 : 0, f3 = a3 - 1;
@@ -30334,8 +26200,8 @@ var an2;
   function l3(e15, t2) {
     let n4 = [];
     for (let r5 of e15) n4.push({
-      x: G5.roundToEven(r5.x * t2),
-      y: G5.roundToEven(r5.y * t2)
+      x: G4.roundToEven(r5.x * t2),
+      y: G4.roundToEven(r5.y * t2)
     });
     return n4;
   }
@@ -30355,24 +26221,24 @@ var an2;
     let n4 = [], r5 = new Yt2();
     return r5.addPaths(e15, H3.Subject), r5.execute(V3.Union, t2, n4), n4;
   }
-})(an2 ||= {});
-var on2;
+})(an ||= {});
+var on;
 (function(e14) {
   e14[e14.success = 0] = "success", e14[e14.fail = 1] = "fail", e14[e14.noPolygons = 2] = "noPolygons", e14[e14.pathsIntersect = 3] = "pathsIntersect";
-})(on2 ||= {});
-var sn2;
+})(on ||= {});
+var sn;
 (function(e14) {
   e14[e14.loose = 0] = "loose", e14[e14.ascend = 1] = "ascend", e14[e14.descend = 2] = "descend";
-})(sn2 ||= {});
-var cn2;
+})(sn ||= {});
+var cn;
 (function(e14) {
   e14[e14.none = 0] = "none", e14[e14.collinear = 1] = "collinear", e14[e14.intersect = 2] = "intersect";
-})(cn2 ||= {});
-var ln2;
+})(cn ||= {});
+var ln;
 (function(e14) {
   e14[e14.neither = 0] = "neither", e14[e14.left = 1] = "left", e14[e14.right = 2] = "right";
-})(ln2 ||= {});
-var un2 = class {
+})(ln ||= {});
+var un = class {
   pt;
   edges = [];
   innerLM = false;
@@ -30380,19 +26246,19 @@ var un2 = class {
     this.pt = e14;
   }
 };
-var dn2 = class {
+var dn = class {
   vL = null;
   vR = null;
   vB = null;
   vT = null;
-  kind = sn2.loose;
+  kind = sn.loose;
   triA = null;
   triB = null;
   isActive = false;
   nextE = null;
   prevE = null;
 };
-var fn2 = class {
+var fn = class {
   edges = [
     ,
     ,
@@ -30402,7 +26268,7 @@ var fn2 = class {
     this.edges[0] = e14, this.edges[1] = t, this.edges[2] = n3;
   }
 };
-var pn2 = class e10 {
+var pn = class e10 {
   allVertices = [];
   allEdges = [];
   allTriangles = [];
@@ -30423,33 +26289,33 @@ var pn2 = class e10 {
     for (r4 = o3.idx, i3 = e10.prev(r4, n3); t[i3].x === t[r4].x && t[i3].y === t[r4].y; ) i3 = e10.prev(i3, n3);
     a2 = e10.next(r4, n3);
     let s3 = r4;
-    for (; G5.crossProductSign(t[i3], t[s3], t[a2]) === 0; ) {
+    for (; G4.crossProductSign(t[i3], t[s3], t[a2]) === 0; ) {
       let r5 = e10.findLocMinIdx(t, n3, s3);
       if (!r5.found) return;
       for (s3 = r5.idx, i3 = e10.prev(s3, n3); t[i3].x === t[s3].x && t[i3].y === t[s3].y; ) i3 = e10.prev(i3, n3);
       a2 = e10.next(s3, n3);
     }
-    let c2 = this.allVertices.length, l3 = new un2(t[s3]);
+    let c2 = this.allVertices.length, l3 = new un(t[s3]);
     this.allVertices.push(l3), e10.leftTurning(t[i3], t[s3], t[a2]) && (l3.innerLM = true);
     let u3 = l3;
     for (s3 = a2; ; ) {
-      if (this.locMinStack.push(u3), (this.lowermostVertex === null || u3.pt.y > this.lowermostVertex.pt.y || u3.pt.y === this.lowermostVertex.pt.y && u3.pt.x < this.lowermostVertex.pt.x) && (this.lowermostVertex = u3), a2 = e10.next(s3, n3), G5.crossProductSign(u3.pt, t[s3], t[a2]) === 0) {
+      if (this.locMinStack.push(u3), (this.lowermostVertex === null || u3.pt.y > this.lowermostVertex.pt.y || u3.pt.y === this.lowermostVertex.pt.y && u3.pt.x < this.lowermostVertex.pt.x) && (this.lowermostVertex = u3), a2 = e10.next(s3, n3), G4.crossProductSign(u3.pt, t[s3], t[a2]) === 0) {
         s3 = a2;
         continue;
       }
       for (; t[s3].y <= u3.pt.y; ) {
-        let r5 = new un2(t[s3]);
-        for (this.allVertices.push(r5), this.createEdge(u3, r5, sn2.ascend), u3 = r5, s3 = a2, a2 = e10.next(s3, n3); G5.crossProductSign(u3.pt, t[s3], t[a2]) === 0; ) s3 = a2, a2 = e10.next(s3, n3);
+        let r5 = new un(t[s3]);
+        for (this.allVertices.push(r5), this.createEdge(u3, r5, sn.ascend), u3 = r5, s3 = a2, a2 = e10.next(s3, n3); G4.crossProductSign(u3.pt, t[s3], t[a2]) === 0; ) s3 = a2, a2 = e10.next(s3, n3);
       }
       let i4 = u3;
       for (; s3 !== r4 && t[s3].y >= u3.pt.y; ) {
-        let r5 = new un2(t[s3]);
-        for (this.allVertices.push(r5), this.createEdge(r5, u3, sn2.descend), u3 = r5, s3 = a2, a2 = e10.next(s3, n3); G5.crossProductSign(u3.pt, t[s3], t[a2]) === 0; ) s3 = a2, a2 = e10.next(s3, n3);
+        let r5 = new un(t[s3]);
+        for (this.allVertices.push(r5), this.createEdge(r5, u3, sn.descend), u3 = r5, s3 = a2, a2 = e10.next(s3, n3); G4.crossProductSign(u3.pt, t[s3], t[a2]) === 0; ) s3 = a2, a2 = e10.next(s3, n3);
       }
       if (s3 === r4) break;
       e10.leftTurning(i4.pt, u3.pt, t[s3]) && (u3.innerLM = true);
     }
-    this.createEdge(l3, u3, sn2.descend);
+    this.createEdge(l3, u3, sn.descend);
     let d3 = this.allVertices.length - c2, f3 = c2;
     if (d3 < 3 || d3 === 3 && (e10.distSqr(this.allVertices[f3].pt, this.allVertices[f3 + 1].pt) <= 1 || e10.distSqr(this.allVertices[f3 + 1].pt, this.allVertices[f3 + 2].pt) <= 1 || e10.distSqr(this.allVertices[f3 + 2].pt, this.allVertices[f3].pt) <= 1)) for (let e14 = c2; e14 < this.allVertices.length; ++e14) this.allVertices[e14].edges = [];
   }
@@ -30469,7 +26335,7 @@ var pn2 = class e10 {
       for (let r4 = t + 1; r4 < this.allEdges.length; ++r4) {
         let t2 = this.allEdges[r4];
         if (t2.vL.pt.x >= n3.vR.pt.x) break;
-        if (t2.vT.pt.y < n3.vB.pt.y && t2.vB.pt.y > n3.vT.pt.y && e10.segsIntersect(t2.vL.pt, t2.vR.pt, n3.vL.pt, n3.vR.pt) === cn2.intersect && !this.removeIntersection(t2, n3)) return false;
+        if (t2.vT.pt.y < n3.vB.pt.y && t2.vB.pt.y > n3.vT.pt.y && e10.segsIntersect(t2.vL.pt, t2.vR.pt, n3.vL.pt, n3.vR.pt) === cn.intersect && !this.removeIntersection(t2, n3)) return false;
       }
     }
     return true;
@@ -30488,7 +26354,7 @@ var pn2 = class e10 {
           let n4 = r4.edges[t2];
           if (!(e10.isHorizontal(n4) || n4.vB !== r4)) for (let e14 = t2 + 1; e14 < r4.edges.length; ++e14) {
             let t3 = r4.edges[e14];
-            if (t3.vB === r4 && n4.vT.pt.y !== t3.vT.pt.y && G5.crossProductSign(n4.vT.pt, r4.pt, t3.vT.pt) === 0) {
+            if (t3.vB === r4 && n4.vT.pt.y !== t3.vT.pt.y && G4.crossProductSign(n4.vT.pt, r4.pt, t3.vT.pt) === 0) {
               n4.vT.pt.y < t3.vT.pt.y ? this.splitEdge(n4, t3) : this.splitEdge(t3, n4);
               break;
             }
@@ -30508,11 +26374,11 @@ var pn2 = class e10 {
     return e10.removeEdgeFromVertex(s3, i3), i3.vL === s3 ? i3.vL = r4 : i3.vR = r4, i3.vT = r4, r4.edges.push(i3), r4.innerLM = false, i3.vB.innerLM && e10.getLocMinAngle(i3.vB) <= 0 && (i3.vB.innerLM = false), this.createEdge(r4, s3, i3.kind), true;
   }
   createEdge(e14, t, n3) {
-    let r4 = new dn2();
-    return this.allEdges.push(r4), e14.pt.y === t.pt.y ? (r4.vB = e14, r4.vT = t) : e14.pt.y < t.pt.y ? (r4.vB = t, r4.vT = e14) : (r4.vB = e14, r4.vT = t), e14.pt.x <= t.pt.x ? (r4.vL = e14, r4.vR = t) : (r4.vL = t, r4.vR = e14), r4.kind = n3, e14.edges.push(r4), t.edges.push(r4), n3 === sn2.loose && (this.pendingDelaunayStack.push(r4), this.addEdgeToActives(r4)), r4;
+    let r4 = new dn();
+    return this.allEdges.push(r4), e14.pt.y === t.pt.y ? (r4.vB = e14, r4.vT = t) : e14.pt.y < t.pt.y ? (r4.vB = t, r4.vT = e14) : (r4.vB = e14, r4.vT = t), e14.pt.x <= t.pt.x ? (r4.vL = e14, r4.vR = t) : (r4.vL = t, r4.vR = e14), r4.kind = n3, e14.edges.push(r4), t.edges.push(r4), n3 === sn.loose && (this.pendingDelaunayStack.push(r4), this.addEdgeToActives(r4)), r4;
   }
   createTriangle(t, n3, r4) {
-    let i3 = new fn2(t, n3, r4);
+    let i3 = new fn(t, n3, r4);
     this.allTriangles.push(i3);
     for (let t2 = 0; t2 < 3; ++t2) {
       let n4 = i3.edges[t2];
@@ -30534,14 +26400,14 @@ var pn2 = class e10 {
     for (let r5 = 0; r5 < 3; ++r5) {
       if (t.triA.edges[r5] === t) continue;
       let o4 = t.triA.edges[r5], s3 = e10.edgeContains(o4, t.vL);
-      s3 === ln2.left ? (i3[1] = o4, n3 = o4.vR) : s3 === ln2.right ? (i3[1] = o4, n3 = o4.vL) : a2[1] = o4;
+      s3 === ln.left ? (i3[1] = o4, n3 = o4.vR) : s3 === ln.right ? (i3[1] = o4, n3 = o4.vL) : a2[1] = o4;
     }
     for (let n4 = 0; n4 < 3; ++n4) {
       if (t.triB.edges[n4] === t) continue;
       let o4 = t.triB.edges[n4], s3 = e10.edgeContains(o4, t.vL);
-      s3 === ln2.left ? (i3[2] = o4, r4 = o4.vR) : s3 === ln2.right ? (i3[2] = o4, r4 = o4.vL) : a2[2] = o4;
+      s3 === ln.left ? (i3[2] = o4, r4 = o4.vR) : s3 === ln.right ? (i3[2] = o4, r4 = o4.vL) : a2[2] = o4;
     }
-    if (n3 === null || r4 === null || G5.crossProductSign(n3.pt, t.vL.pt, t.vR.pt) === 0) return;
+    if (n3 === null || r4 === null || G4.crossProductSign(n3.pt, t.vL.pt, t.vR.pt) === 0) return;
     let o3 = e10.inCircleTest(n3.pt, t.vL.pt, t.vR.pt, r4.pt);
     if (o3 !== 0 && e10.rightTurning(n3.pt, t.vL.pt, t.vR.pt) !== o3 < 0) {
       t.vL = n3, t.vR = r4, t.triA.edges[0] = t;
@@ -30576,9 +26442,9 @@ var pn2 = class e10 {
     }
     if (a2 === null) return null;
     let s3 = a2.vT.pt.y <= r4 ? a2.vB : a2.vT, c2 = s3.pt.x, l3 = s3.pt.y;
-    if (i3 = this.firstActive, c2 < n3) for (; i3 !== null; ) i3.vR.pt.x > c2 && i3.vL.pt.x < n3 && i3.vB.pt.y > r4 && i3.vT.pt.y < l3 && e10.segsIntersect(i3.vB.pt, i3.vT.pt, s3.pt, t.pt) === cn2.intersect && (s3 = i3.vT.pt.y > r4 ? i3.vT : i3.vB, c2 = s3.pt.x, l3 = s3.pt.y), i3 = i3.nextE;
-    else for (; i3 !== null; ) i3.vR.pt.x < c2 && i3.vL.pt.x > n3 && i3.vB.pt.y > r4 && i3.vT.pt.y < l3 && e10.segsIntersect(i3.vB.pt, i3.vT.pt, s3.pt, t.pt) === cn2.intersect && (s3 = i3.vT.pt.y > r4 ? i3.vT : i3.vB, c2 = s3.pt.x, l3 = s3.pt.y), i3 = i3.nextE;
-    return this.createEdge(s3, t, sn2.loose);
+    if (i3 = this.firstActive, c2 < n3) for (; i3 !== null; ) i3.vR.pt.x > c2 && i3.vL.pt.x < n3 && i3.vB.pt.y > r4 && i3.vT.pt.y < l3 && e10.segsIntersect(i3.vB.pt, i3.vT.pt, s3.pt, t.pt) === cn.intersect && (s3 = i3.vT.pt.y > r4 ? i3.vT : i3.vB, c2 = s3.pt.x, l3 = s3.pt.y), i3 = i3.nextE;
+    else for (; i3 !== null; ) i3.vR.pt.x < c2 && i3.vL.pt.x > n3 && i3.vB.pt.y > r4 && i3.vT.pt.y < l3 && e10.segsIntersect(i3.vB.pt, i3.vT.pt, s3.pt, t.pt) === cn.intersect && (s3 = i3.vT.pt.y > r4 ? i3.vT : i3.vB, c2 = s3.pt.x, l3 = s3.pt.y), i3 = i3.nextE;
+    return this.createEdge(s3, t, sn.loose);
   }
   horizontalBetween(e14, t) {
     let n3 = e14.pt.y, r4, i3;
@@ -30593,7 +26459,7 @@ var pn2 = class e10 {
       if (r5 === t || !r5.isActive) continue;
       let s4 = r5.vT === n3 ? r5.vB : r5.vT;
       if (s4 === o3) continue;
-      let c2 = G5.crossProductSign(o3.pt, n3.pt, s4.pt);
+      let c2 = G4.crossProductSign(o3.pt, n3.pt, s4.pt);
       if (c2 === 0) {
         if (o3.pt.x > n3.pt.x == n3.pt.x > s4.pt.x) continue;
       } else if (c2 > 0 || i3 !== null && !e10.leftTurning(s4.pt, n3.pt, i3.pt)) continue;
@@ -30606,7 +26472,7 @@ var pn2 = class e10 {
     let s3 = e10.findLinkingEdge(i3, o3, i3.pt.y < o3.pt.y);
     if (s3 === null) {
       if (i3.pt.y === o3.pt.y && o3.pt.y === r4 && this.horizontalBetween(i3, o3) !== null) return;
-      s3 = this.createEdge(i3, o3, sn2.loose);
+      s3 = this.createEdge(i3, o3, sn.loose);
     }
     this.createTriangle(t, a2, s3), e10.edgeCompleted(s3) || this.doTriangulateLeft(s3, i3, r4);
   }
@@ -30616,7 +26482,7 @@ var pn2 = class e10 {
       if (r5 === t || !r5.isActive) continue;
       let s4 = r5.vT === n3 ? r5.vB : r5.vT;
       if (s4 === o3) continue;
-      let c2 = G5.crossProductSign(o3.pt, n3.pt, s4.pt);
+      let c2 = G4.crossProductSign(o3.pt, n3.pt, s4.pt);
       if (c2 === 0) {
         if (o3.pt.x > n3.pt.x == n3.pt.x > s4.pt.x) continue;
       } else if (c2 < 0 || i3 !== null && !e10.rightTurning(s4.pt, n3.pt, i3.pt)) continue;
@@ -30629,7 +26495,7 @@ var pn2 = class e10 {
     let s3 = e10.findLinkingEdge(i3, o3, i3.pt.y > o3.pt.y);
     if (s3 === null) {
       if (i3.pt.y === o3.pt.y && o3.pt.y === r4 && this.horizontalBetween(i3, o3) !== null) return;
-      s3 = this.createEdge(i3, o3, sn2.loose);
+      s3 = this.createEdge(i3, o3, sn.loose);
     }
     this.createTriangle(t, s3, a2), e10.edgeCompleted(s3) || this.doTriangulateRight(s3, i3, r4);
   }
@@ -30644,7 +26510,7 @@ var pn2 = class e10 {
   execute(t) {
     let n3 = [];
     if (!this.addPaths(t)) return {
-      result: on2.noPolygons,
+      result: on.noPolygons,
       solution: n3
     };
     if (this.lowermostVertex.innerLM) {
@@ -30652,10 +26518,10 @@ var pn2 = class e10 {
         let e14 = this.locMinStack.pop();
         e14.innerLM = !e14.innerLM;
       }
-      for (let e14 of this.allEdges) e14.kind === sn2.ascend ? e14.kind = sn2.descend : e14.kind === sn2.descend && (e14.kind = sn2.ascend);
+      for (let e14 of this.allEdges) e14.kind === sn.ascend ? e14.kind = sn.descend : e14.kind === sn.descend && (e14.kind = sn.ascend);
     } else this.locMinStack.length = 0;
     if (this.allEdges.sort((e14, t2) => e14.vL.pt.x < t2.vL.pt.x ? -1 : +(e14.vL.pt.x > t2.vL.pt.x)), !this.fixupEdgeIntersects()) return this.cleanUp(), {
-      result: on2.pathsIntersect,
+      result: on.pathsIntersect,
       solution: n3
     };
     this.allVertices.sort((e14, t2) => e14.pt.y === t2.pt.y ? e14.pt.x < t2.pt.x ? -1 : +(e14.pt.x > t2.pt.x) : t2.pt.y < e14.pt.y ? -1 : 1), this.mergeDupOrCollinearVertices();
@@ -30665,7 +26531,7 @@ var pn2 = class e10 {
         for (; this.locMinStack.length > 0; ) {
           let t3 = this.locMinStack.pop(), i3 = this.createInnerLocMinLooseEdge(t3);
           if (i3 === null) return this.cleanUp(), {
-            result: on2.fail,
+            result: on.fail,
             solution: n3
           };
           e10.isHorizontal(i3) ? i3.vL === i3.vB ? this.doTriangulateLeft(i3, i3.vB, r4) : this.doTriangulateRight(i3, i3.vB, r4) : (this.doTriangulateLeft(i3, i3.vB, r4), e10.edgeCompleted(i3) || this.doTriangulateRight(i3, i3.vB, r4)), this.addEdgeToActives(t3.edges[0]), this.addEdgeToActives(t3.edges[1]);
@@ -30692,37 +26558,37 @@ var pn2 = class e10 {
       this.forceLegal(e14);
     }
     for (let t2 of this.allTriangles) {
-      let r5 = e10.pathFromTriangle(t2), i3 = G5.crossProductSign(r5[0], r5[1], r5[2]);
+      let r5 = e10.pathFromTriangle(t2), i3 = G4.crossProductSign(r5[0], r5[1], r5[2]);
       i3 !== 0 && (i3 < 0 && r5.reverse(), n3.push(r5));
     }
     return this.cleanUp(), {
-      result: on2.success,
+      result: on.success,
       solution: n3
     };
   }
   static isLooseEdge(e14) {
-    return e14.kind === sn2.loose;
+    return e14.kind === sn.loose;
   }
   static isLeftEdge(e14) {
-    return e14.kind === sn2.ascend;
+    return e14.kind === sn.ascend;
   }
   static isRightEdge(e14) {
-    return e14.kind === sn2.descend;
+    return e14.kind === sn.descend;
   }
   static isHorizontal(e14) {
     return e14.vB.pt.y === e14.vT.pt.y;
   }
   static leftTurning(e14, t, n3) {
-    return G5.crossProductSign(e14, t, n3) < 0;
+    return G4.crossProductSign(e14, t, n3) < 0;
   }
   static rightTurning(e14, t, n3) {
-    return G5.crossProductSign(e14, t, n3) > 0;
+    return G4.crossProductSign(e14, t, n3) > 0;
   }
   static edgeCompleted(e14) {
-    return e14.triA === null ? false : e14.triB !== null || e14.kind !== sn2.loose;
+    return e14.triA === null ? false : e14.triB !== null || e14.kind !== sn.loose;
   }
   static edgeContains(e14, t) {
-    return e14.vL === t ? ln2.left : e14.vR === t ? ln2.right : ln2.neither;
+    return e14.vL === t ? ln.left : e14.vR === t ? ln.right : ln.neither;
   }
   static getAngle(e14, t, n3) {
     let r4 = Number(t.x - e14.x), i3 = Number(t.y - e14.y), a2 = Number(t.x - n3.x), o3 = Number(t.y - n3.y), s3 = r4 * a2 + i3 * o3, c2 = r4 * o3 - i3 * a2;
@@ -30730,7 +26596,7 @@ var pn2 = class e10 {
   }
   static getLocMinAngle(t) {
     let n3, r4;
-    return t.edges[0].kind === sn2.ascend ? (n3 = 0, r4 = 1) : (r4 = 0, n3 = 1), e10.getAngle(t.edges[r4].vT.pt, t.pt, t.edges[n3].vT.pt);
+    return t.edges[0].kind === sn.ascend ? (n3 = 0, r4 = 1) : (r4 = 0, n3 = 1), e10.getAngle(t.edges[r4].vT.pt, t.pt, t.edges[n3].vT.pt);
   }
   static removeEdgeFromVertex(e14, t) {
     let n3 = e14.edges.indexOf(t);
@@ -30762,7 +26628,7 @@ var pn2 = class e10 {
   static findLinkingEdge(e14, t, n3) {
     let r4 = null;
     for (let i3 of e14.edges) if (i3.vL === t || i3.vR === t) {
-      if (i3.kind === sn2.loose || i3.kind === sn2.ascend === n3) return i3;
+      if (i3.kind === sn.loose || i3.kind === sn.ascend === n3) return i3;
       r4 = i3;
     }
     return r4;
@@ -30781,17 +26647,17 @@ var pn2 = class e10 {
   }
   static segsIntersect(e14, t, n3, r4) {
     let i3 = Number(t.y - e14.y), a2 = Number(t.x - e14.x), o3 = Number(r4.y - n3.y), s3 = Number(r4.x - n3.x), c2 = i3 * s3 - o3 * a2;
-    if (c2 === 0) return cn2.collinear;
+    if (c2 === 0) return cn.collinear;
     let l3 = Number(e14.x - n3.x) * o3 - Number(e14.y - n3.y) * s3;
-    if (l3 === 0) return cn2.none;
+    if (l3 === 0) return cn.none;
     if (l3 > 0) {
-      if (c2 < 0 || l3 >= c2) return cn2.none;
-    } else if (c2 > 0 || l3 <= c2) return cn2.none;
-    if (l3 = Number(e14.x - n3.x) * i3 - Number(e14.y - n3.y) * a2, l3 === 0) return cn2.none;
+      if (c2 < 0 || l3 >= c2) return cn.none;
+    } else if (c2 > 0 || l3 <= c2) return cn.none;
+    if (l3 = Number(e14.x - n3.x) * i3 - Number(e14.y - n3.y) * a2, l3 === 0) return cn.none;
     if (l3 > 0) {
-      if (c2 > 0 && l3 < c2) return cn2.intersect;
-    } else if (c2 < 0 && l3 > c2) return cn2.intersect;
-    return cn2.none;
+      if (c2 > 0 && l3 < c2) return cn.intersect;
+    } else if (c2 < 0 && l3 > c2) return cn.intersect;
+    return cn.none;
   }
   static distSqr(e14, t) {
     let n3 = Number(e14.x - t.x), r4 = Number(e14.y - t.y);
@@ -30802,9 +26668,9 @@ var pn2 = class e10 {
     return n3 * n3 + r4 * r4;
   }
 };
-var mn2;
+var mn;
 (function(e14) {
-  e14.invalidRect64 = jt2, e14.invalidRectD = Mt3;
+  e14.invalidRect64 = jt2, e14.invalidRectD = Mt2;
   function t(e15, t2, n4) {
     return l3(V3.Intersection, e15, t2, n4);
   }
@@ -30869,7 +26735,7 @@ var mn2;
   }
   e14.inflatePaths = p3;
   function m3(e15, t2, n4, r5, i4 = 2, a3 = 2, o4 = 0) {
-    G5.checkPrecision(a3);
+    G4.checkPrecision(a3);
     let s4 = 10 ** a3, c3 = ae3(e15, s4), l4 = new en(i4, s4 * o4);
     l4.addPaths(c3, n4, r5);
     let u4 = [];
@@ -30879,10 +26745,10 @@ var mn2;
   function h3(e15, t2, n4) {
     if ("left" in e15 && typeof e15.left == "number" && Number.isInteger(e15.left)) {
       let n5 = e15;
-      if (Dt3.isEmpty(n5)) return [];
+      if (Dt2.isEmpty(n5)) return [];
       if (Array.isArray(t2[0])) {
         let e16 = t2;
-        return e16.length === 0 ? [] : new nn2(n5).execute(e16);
+        return e16.length === 0 ? [] : new nn(n5).execute(e16);
       }
       {
         let e16 = t2;
@@ -30891,13 +26757,13 @@ var mn2;
     }
     {
       let r5 = e15, i4 = n4 || 2;
-      if (G5.checkPrecision(i4), Ot2.isEmpty(r5)) return [];
+      if (G4.checkPrecision(i4), Ot2.isEmpty(r5)) return [];
       let a3 = 10 ** i4, o4 = M4(r5, a3);
       if (Array.isArray(t2[0])) {
         let e16 = t2;
         if (e16.length === 0) return [];
         let n5 = ae3(e16, a3);
-        return re3(new nn2(o4).execute(n5), 1 / a3);
+        return re3(new nn(o4).execute(n5), 1 / a3);
       }
       {
         let e16 = t2;
@@ -30909,7 +26775,7 @@ var mn2;
   function g3(e15, t2, n4) {
     if ("left" in e15 && typeof e15.left == "number" && Number.isInteger(e15.left)) {
       let n5 = e15;
-      if (Dt3.isEmpty(n5)) return [];
+      if (Dt2.isEmpty(n5)) return [];
       if (Array.isArray(t2[0])) {
         let e16 = t2;
         return e16.length === 0 ? [] : new rn(n5).execute(e16);
@@ -30921,7 +26787,7 @@ var mn2;
     }
     {
       let r5 = e15, i4 = n4 || 2;
-      if (G5.checkPrecision(i4), Ot2.isEmpty(r5)) return [];
+      if (G4.checkPrecision(i4), Ot2.isEmpty(r5)) return [];
       let a3 = 10 ** i4, o4 = M4(r5, a3);
       if (Array.isArray(t2[0])) {
         let e16 = t2;
@@ -30937,19 +26803,19 @@ var mn2;
   }
   e14.rectClipLines = g3;
   function _3(e15, t2, n4) {
-    return an2.sum(e15, t2, n4);
+    return an.sum(e15, t2, n4);
   }
   e14.minkowskiSum = _3;
   function v3(e15, t2, n4) {
-    return an2.sumD(e15, t2, n4);
+    return an.sumD(e15, t2, n4);
   }
   e14.minkowskiSumD = v3;
   function y3(e15, t2, n4) {
-    return an2.diff(e15, t2, n4);
+    return an.diff(e15, t2, n4);
   }
   e14.minkowskiDiff = y3;
   function b3(e15, t2, n4) {
-    return an2.diffD(e15, t2, n4);
+    return an.diffD(e15, t2, n4);
   }
   e14.minkowskiDiffD = b3;
   function x3(e15) {
@@ -30990,7 +26856,7 @@ var mn2;
   e14.isPositiveD = E3;
   function D3(e15) {
     let t2 = "";
-    for (let n4 of e15) t2 += K5.toString(n4);
+    for (let n4 of e15) t2 += K4.toString(n4);
     return t2 + "\n";
   }
   e14.path64ToString = D3;
@@ -31002,7 +26868,7 @@ var mn2;
   e14.paths64ToString = O3;
   function k3(e15, t2 = 2) {
     let n4 = "";
-    for (let r5 of e15) n4 += Et3.toString(r5, t2);
+    for (let r5 of e15) n4 += Et2.toString(r5, t2);
     return n4 + "\n";
   }
   e14.pathDToString = k3;
@@ -31045,7 +26911,7 @@ var mn2;
   }
   e14.scaleRect = M4;
   function N4(e15, t2) {
-    if (G5.isAlmostZero(t2 - 1)) return e15;
+    if (G4.isAlmostZero(t2 - 1)) return e15;
     let n4 = [];
     for (let r5 of e15) n4.push({
       x: Math.round(r5.x * t2),
@@ -31055,21 +26921,21 @@ var mn2;
   }
   e14.scalePath = N4;
   function ne3(e15, t2) {
-    if (G5.isAlmostZero(t2 - 1)) return e15;
+    if (G4.isAlmostZero(t2 - 1)) return e15;
     let n4 = [];
     for (let r5 of e15) n4.push(N4(r5, t2));
     return n4;
   }
   e14.scalePaths = ne3;
   function P3(e15, t2) {
-    if (G5.isAlmostZero(t2 - 1)) return e15;
+    if (G4.isAlmostZero(t2 - 1)) return e15;
     let n4 = [];
-    for (let r5 of e15) n4.push(Et3.scale(r5, t2));
+    for (let r5 of e15) n4.push(Et2.scale(r5, t2));
     return n4;
   }
   e14.scalePathD = P3;
   function re3(e15, t2) {
-    if (G5.isAlmostZero(t2 - 1)) return e15;
+    if (G4.isAlmostZero(t2 - 1)) return e15;
     let n4 = [];
     for (let r5 of e15) n4.push(P3(r5, t2));
     return n4;
@@ -31107,7 +26973,7 @@ var mn2;
   e14.scalePathsDFromInt = se3;
   function ce3(e15) {
     let t2 = [];
-    for (let n4 of e15) t2.push(K5.fromPointD(n4));
+    for (let n4 of e15) t2.push(K4.fromPointD(n4));
     return t2;
   }
   e14.path64FromD = ce3;
@@ -31125,7 +26991,7 @@ var mn2;
   e14.pathsD = ue3;
   function F4(e15) {
     let t2 = [];
-    for (let n4 of e15) t2.push(Et3.fromPoint64(n4));
+    for (let n4 of e15) t2.push(Et2.fromPoint64(n4));
     return t2;
   }
   e14.pathD = F4;
@@ -31180,11 +27046,11 @@ var mn2;
   }
   e14.reversePathsD = ve2;
   function ye2(e15) {
-    return G5.getBounds(e15);
+    return G4.getBounds(e15);
   }
   e14.getBounds = ye2;
   function be2(e15) {
-    let t2 = Dt3.createInvalid();
+    let t2 = Dt2.createInvalid();
     for (let n4 of e15) for (let e16 of n4) e16.x < t2.left && (t2.left = e16.x), e16.x > t2.right && (t2.right = e16.x), e16.y < t2.top && (t2.top = e16.y), e16.y > t2.bottom && (t2.bottom = e16.y);
     return t2.left === 2 ** 53 - 1 ? {
       left: 0,
@@ -31197,7 +27063,7 @@ var mn2;
   function xe3(e15) {
     let t2 = Ot2.createInvalid();
     for (let n4 of e15) n4.x < t2.left && (t2.left = n4.x), n4.x > t2.right && (t2.right = n4.x), n4.y < t2.top && (t2.top = n4.y), n4.y > t2.bottom && (t2.bottom = n4.y);
-    return Math.abs(t2.left - Number.MAX_VALUE) < G5.floatingPointTolerance ? {
+    return Math.abs(t2.left - Number.MAX_VALUE) < G4.floatingPointTolerance ? {
       left: 0,
       top: 0,
       right: 0,
@@ -31208,7 +27074,7 @@ var mn2;
   function Se2(e15) {
     let t2 = Ot2.createInvalid();
     for (let n4 of e15) for (let e16 of n4) e16.x < t2.left && (t2.left = e16.x), e16.x > t2.right && (t2.right = e16.x), e16.y < t2.top && (t2.top = e16.y), e16.y > t2.bottom && (t2.bottom = e16.y);
-    return Math.abs(t2.left - Number.MAX_VALUE) < G5.floatingPointTolerance ? {
+    return Math.abs(t2.left - Number.MAX_VALUE) < G4.floatingPointTolerance ? {
       left: 0,
       top: 0,
       right: 0,
@@ -31284,8 +27150,8 @@ var mn2;
     if (n4 === 0) return r5;
     let i4 = e15[0];
     r5.push(i4);
-    for (let t3 = 1; t3 < n4; t3++) K5.equals(i4, e15[t3]) || (i4 = e15[t3], r5.push(i4));
-    return t2 && K5.equals(i4, r5[0]) && r5.pop(), r5;
+    for (let t3 = 1; t3 < n4; t3++) K4.equals(i4, e15[t3]) || (i4 = e15[t3], r5.push(i4));
+    return t2 && K4.equals(i4, r5[0]) && r5.pop(), r5;
   }
   e14.stripDuplicates = Me2;
   function Ne2(e15, t2) {
@@ -31322,7 +27188,7 @@ var mn2;
   function ze2(e15, t2, n4, r5, i4) {
     for (; ; ) {
       let a3 = 0, o4 = 0;
-      for (; n4 > t2 && K5.equals(e15[t2], e15[n4]); ) i4[n4--] = false;
+      for (; n4 > t2 && K4.equals(e15[t2], e15[n4]); ) i4[n4--] = false;
       for (let r6 = t2 + 1; r6 < n4; ++r6) {
         let i5 = Re2(e15[r6], e15[t2], e15[n4]);
         i5 <= o4 || (o4 = i5, a3 = r6);
@@ -31351,7 +27217,7 @@ var mn2;
   function Ve2(e15, t2, n4, r5, i4) {
     for (; ; ) {
       let a3 = 0, o4 = 0;
-      for (; n4 > t2 && Et3.equals(e15[t2], e15[n4]); ) i4[n4--] = false;
+      for (; n4 > t2 && Et2.equals(e15[t2], e15[n4]); ) i4[n4--] = false;
       for (let r6 = t2 + 1; r6 < n4; ++r6) {
         let i5 = Le3(e15[r6], e15[t2], e15[n4]);
         i5 <= o4 || (o4 = i5, a3 = r6);
@@ -31476,35 +27342,35 @@ var mn2;
   function Xe3(e15, t2 = false) {
     let n4 = e15.length, r5 = 0;
     if (!t2) {
-      for (; r5 < n4 - 1 && G5.isCollinear(e15[n4 - 1], e15[r5], e15[r5 + 1]); ) r5++;
-      for (; r5 < n4 - 1 && G5.isCollinear(e15[n4 - 2], e15[n4 - 1], e15[r5]); ) n4--;
+      for (; r5 < n4 - 1 && G4.isCollinear(e15[n4 - 1], e15[r5], e15[r5 + 1]); ) r5++;
+      for (; r5 < n4 - 1 && G4.isCollinear(e15[n4 - 2], e15[n4 - 1], e15[r5]); ) n4--;
     }
-    if (n4 - r5 < 3) return !t2 || n4 < 2 || K5.equals(e15[0], e15[1]) ? [] : e15;
+    if (n4 - r5 < 3) return !t2 || n4 < 2 || K4.equals(e15[0], e15[1]) ? [] : e15;
     let i4 = [], a3 = e15[r5];
-    for (i4.push(a3), r5++; r5 < n4 - 1; r5++) G5.isCollinear(a3, e15[r5], e15[r5 + 1]) || (a3 = e15[r5], i4.push(a3));
+    for (i4.push(a3), r5++; r5 < n4 - 1; r5++) G4.isCollinear(a3, e15[r5], e15[r5 + 1]) || (a3 = e15[r5], i4.push(a3));
     if (t2) i4.push(e15[n4 - 1]);
-    else if (!G5.isCollinear(a3, e15[n4 - 1], i4[0])) i4.push(e15[n4 - 1]);
+    else if (!G4.isCollinear(a3, e15[n4 - 1], i4[0])) i4.push(e15[n4 - 1]);
     else {
-      for (; i4.length > 2 && G5.isCollinear(i4[i4.length - 1], i4[i4.length - 2], i4[0]); ) i4.pop();
+      for (; i4.length > 2 && G4.isCollinear(i4[i4.length - 1], i4[i4.length - 2], i4[0]); ) i4.pop();
       i4.length < 3 && (i4.length = 0);
     }
     return i4;
   }
   e14.trimCollinear = Xe3;
   function Ze3(e15, t2, n4 = false) {
-    G5.checkPrecision(t2);
+    G4.checkPrecision(t2);
     let r5 = 10 ** t2, i4 = ie4(e15, r5);
     return i4 = Xe3(i4, n4), oe4(i4, 1 / r5);
   }
   e14.trimCollinearD = Ze3;
   function Qe2(e15, t2) {
-    return G5.pointInPolygon(e15, t2);
+    return G4.pointInPolygon(e15, t2);
   }
   e14.pointInPolygon = Qe2;
   function $e2(e15, t2, n4 = 2) {
-    G5.checkPrecision(n4);
-    let r5 = 10 ** n4, i4 = K5.fromPointD(Et3.scale(e15, r5)), a3 = ie4(t2, r5);
-    return G5.pointInPolygon(i4, a3);
+    G4.checkPrecision(n4);
+    let r5 = 10 ** n4, i4 = K4.fromPointD(Et2.scale(e15, r5)), a3 = ie4(t2, r5);
+    return G4.pointInPolygon(i4, a3);
   }
   e14.pointInPolygonD = $e2;
   function et3(e15, t2, n4 = 0, r5 = 0) {
@@ -31544,47 +27410,47 @@ var mn2;
   }
   e14.ellipseD = tt2;
   function nt2(e15, t2 = true) {
-    return new pn2(t2).execute(e15);
+    return new pn(t2).execute(e15);
   }
   e14.triangulate = nt2;
   function rt2(e15, t2, n4 = true) {
     let r5;
     r5 = t2 <= 0 ? 1 : t2 > 8 ? 10 ** 8 : 10 ** t2;
-    let i4 = ae3(e15, r5), { result: a3, solution: o4 } = new pn2(n4).execute(i4), s4;
-    return s4 = a3 === on2.success ? re3(o4, 1 / r5) : [], {
+    let i4 = ae3(e15, r5), { result: a3, solution: o4 } = new pn(n4).execute(i4), s4;
+    return s4 = a3 === on.success ? re3(o4, 1 / r5) : [], {
       result: a3,
       solution: s4
     };
   }
   e14.triangulateD = rt2;
-})(mn2 ||= {});
-var { intersect: hn2, intersectD: gn2, union: _n, unionD: vn2, difference: yn2, differenceD: bn2, xor: xn, xorD: Sn, booleanOp: Cn, booleanOpWithPolyTree: wn2, booleanOpD: Tn2, booleanOpDWithPolyTree: En2, inflatePaths: Dn, inflatePathsD: On, rectClip: kn, rectClipLines: An, minkowskiSum: jn, minkowskiSumD: Mn, minkowskiDiff: Nn, minkowskiDiffD: Pn, area: Fn, areaPaths: In, areaD: Ln, areaPathsD: Rn, isPositive: zn, isPositiveD: Bn, getBounds: Vn, getBoundsPaths: Hn, getBoundsD: Un, getBoundsPathsD: Wn, makePath: Gn, makePathD: Kn, scalePath64: qn, scalePaths64: Jn, scalePathD: Yn, scalePathsD: Xn, translatePath: Zn, translatePaths: Qn, translatePathD: $n, translatePathsD: er2, reversePath: tr2, reversePathD: nr2, reversePaths: rr2, reversePathsD: ir2, stripDuplicates: ar2, trimCollinear: or2, trimCollinearD: sr2, pointInPolygon: cr2, pointInPolygonD: lr2, ellipse: ur2, ellipseD: dr2, simplifyPath: fr2, simplifyPaths: pr2, simplifyPathD: mr2, simplifyPathsD: hr2, ramerDouglasPeucker: gr2, ramerDouglasPeuckerPaths: _r, ramerDouglasPeuckerD: vr2, ramerDouglasPeuckerPathsD: yr2, triangulate: br2, triangulateD: xr2 } = mn2;
-var Sr2 = 100;
+})(mn ||= {});
+var { intersect: hn, intersectD: gn, union: _n, unionD: vn, difference: yn, differenceD: bn, xor: xn, xorD: Sn, booleanOp: Cn, booleanOpWithPolyTree: wn, booleanOpD: Tn, booleanOpDWithPolyTree: En, inflatePaths: Dn, inflatePathsD: On, rectClip: kn, rectClipLines: An, minkowskiSum: jn, minkowskiSumD: Mn, minkowskiDiff: Nn, minkowskiDiffD: Pn, area: Fn, areaPaths: In, areaD: Ln, areaPathsD: Rn, isPositive: zn, isPositiveD: Bn, getBounds: Vn, getBoundsPaths: Hn, getBoundsD: Un, getBoundsPathsD: Wn, makePath: Gn, makePathD: Kn, scalePath64: qn, scalePaths64: Jn, scalePathD: Yn, scalePathsD: Xn, translatePath: Zn, translatePaths: Qn, translatePathD: $n, translatePathsD: er, reversePath: tr, reversePathD: nr, reversePaths: rr, reversePathsD: ir, stripDuplicates: ar, trimCollinear: or, trimCollinearD: sr, pointInPolygon: cr, pointInPolygonD: lr, ellipse: ur, ellipseD: dr, simplifyPath: fr, simplifyPaths: pr, simplifyPathD: mr, simplifyPathsD: hr, ramerDouglasPeucker: gr, ramerDouglasPeuckerPaths: _r, ramerDouglasPeuckerD: vr, ramerDouglasPeuckerPathsD: yr, triangulate: br, triangulateD: xr } = mn;
+var Sr = 100;
 function Cr(e14) {
   return e14.map((e15) => ({
-    x: Math.round(e15.x * Sr2),
-    y: Math.round(e15.y * Sr2)
+    x: Math.round(e15.x * Sr),
+    y: Math.round(e15.y * Sr)
   }));
 }
-function wr2(e14) {
-  return or2(Cr(e14));
+function wr(e14) {
+  return or(Cr(e14));
 }
-function Tr2(e14) {
+function Tr(e14) {
   return e14.map((e15) => ({
-    x: e15.x / Sr2,
-    y: e15.y / Sr2
+    x: e15.x / Sr,
+    y: e15.y / Sr
   }));
 }
-function Er2(e14) {
+function Er(e14) {
   return [...e14].reverse();
 }
 function Dr(e14, t = false) {
   let n3 = [];
   for (let r4 of e14) {
-    let e15 = wr2(r4.outer);
-    if (!(e15.length < 3) && (n3.push(zn(e15) ? e15 : Er2(e15)), r4.holes)) for (let e16 of r4.holes) {
-      let r5 = wr2(e16);
-      r5.length < 3 || (t ? n3.push(zn(r5) ? Er2(r5) : r5) : n3.push(r5));
+    let e15 = wr(r4.outer);
+    if (!(e15.length < 3) && (n3.push(zn(e15) ? e15 : Er(e15)), r4.holes)) for (let e16 of r4.holes) {
+      let r5 = wr(e16);
+      r5.length < 3 || (t ? n3.push(zn(r5) ? Er(r5) : r5) : n3.push(r5));
     }
   }
   return n3;
@@ -31597,13 +27463,13 @@ function Or(e14) {
     let i3 = [];
     for (let e15 = 0; e15 < r4.count; e15++) {
       let n4 = r4.child(e15);
-      if (!(!n4.polygon || n4.polygon.length < 3) && (i3.push(Tr2(n4.polygon)), n4.count > 0)) {
+      if (!(!n4.polygon || n4.polygon.length < 3) && (i3.push(Tr(n4.polygon)), n4.count > 0)) {
         let e16 = Or(n4);
         t.push(...e16);
       }
     }
     t.push({
-      outer: Tr2(r4.polygon),
+      outer: Tr(r4.polygon),
       holes: i3
     });
   }
@@ -31616,46 +27482,46 @@ function kr(e14) {
     holes: []
   }];
   let t = Dr(e14, true), n3 = new qt2();
-  return wn2(V3.Union, t, null, n3, U4.NonZero), Or(n3);
+  return wn(V3.Union, t, null, n3, U4.NonZero), Or(n3);
 }
-function Ar2(e14, t) {
+function Ar(e14, t) {
   let n3 = Dr([e14]), r4 = Dr([t]), i3 = new qt2();
-  return wn2(V3.Intersection, n3, r4, i3, U4.EvenOdd), i3.count > 0;
+  return wn(V3.Intersection, n3, r4, i3, U4.EvenOdd), i3.count > 0;
 }
 function jr(e14, t) {
   let n3 = Dr([e14]), r4 = Dr([t]), i3 = new qt2();
-  return wn2(V3.Difference, n3, r4, i3, U4.EvenOdd), Or(i3);
+  return wn(V3.Difference, n3, r4, i3, U4.EvenOdd), Or(i3);
 }
 function Mr(e14, t) {
   if (e14.length === 0 || t <= 0) return [];
-  let n3 = Math.round(t * Sr2), r4 = Dn([Cr(e14)], n3, Qt3.Round, J3.Round);
+  let n3 = Math.round(t * Sr), r4 = Dn([Cr(e14)], n3, Qt2.Round, J3.Round);
   if (r4.length === 0) return [];
   let i3 = new qt2();
-  return wn2(V3.Union, r4, null, i3, U4.NonZero), Or(i3);
+  return wn(V3.Union, r4, null, i3, U4.NonZero), Or(i3);
 }
 function Nr(e14, t, n3) {
   if (t.length === 0 || n3 <= 0) return [{
     outer: [...e14.outer],
     holes: [...e14.holes ?? []]
   }];
-  let r4 = Math.round(n3 * Sr2), i3 = Dn([Cr(t)], r4, Qt3.Round, J3.Round);
+  let r4 = Math.round(n3 * Sr), i3 = Dn([Cr(t)], r4, Qt2.Round, J3.Round);
   if (i3.length === 0) return [{
     outer: [...e14.outer],
     holes: [...e14.holes ?? []]
   }];
   let a2 = Dr([e14]), o3 = new qt2();
-  if (wn2(V3.Intersection, a2, i3, o3, U4.EvenOdd), o3.count === 0) return [{
+  if (wn(V3.Intersection, a2, i3, o3, U4.EvenOdd), o3.count === 0) return [{
     outer: [...e14.outer],
     holes: [...e14.holes ?? []]
   }];
   let s3 = new qt2();
-  return wn2(V3.Difference, a2, i3, s3, U4.EvenOdd), Or(s3);
+  return wn(V3.Difference, a2, i3, s3, U4.EvenOdd), Or(s3);
 }
 function Pr(e14) {
-  let t = (e15) => Tn2(V3.Union, [e15], null, U4.EvenOdd, 4), n3 = e14.flatMap((e15) => Tn2(V3.Difference, t(e15.outer), e15.holes.flatMap(t), U4.NonZero, 4));
-  return Math.abs(Rn(Tn2(V3.Union, n3, null, U4.NonZero, 4)));
+  let t = (e15) => Tn(V3.Union, [e15], null, U4.EvenOdd, 4), n3 = e14.flatMap((e15) => Tn(V3.Difference, t(e15.outer), e15.holes.flatMap(t), U4.NonZero, 4));
+  return Math.abs(Rn(Tn(V3.Union, n3, null, U4.NonZero, 4)));
 }
-var Ir2 = class {
+var Ir = class {
   constructor(e14) {
     this.dist = e14, this.heap = [];
   }
@@ -31686,7 +27552,7 @@ var Ir2 = class {
     return t;
   }
 };
-function Lr2(e14, t, n3, r4) {
+function Lr(e14, t, n3, r4) {
   let i3 = [], a2 = r4 * t + n3, o3 = e14.length + 1;
   for (; a2 >= 0 && o3-- > 0; ) i3.push({
     x: a2 % t,
@@ -31723,10 +27589,10 @@ function Rr(e14, t, n3, r4, i3) {
   };
 }
 var zr = 2 / (3 * Math.PI);
-function Br2(e14, t, n3, r4, i3) {
+function Br(e14, t, n3, r4, i3) {
   let { grad: a2, laplace: o3, ux: s3, uy: c2 } = e14, l3 = t * n3, u3 = new Float32Array(l3).fill(Infinity), d3 = new Int32Array(l3).fill(-1), f3 = new Uint8Array(l3), p3 = i3 * t + r4;
   u3[p3] = 0;
-  let m3 = new Ir2(u3);
+  let m3 = new Ir(u3);
   for (m3.push(p3); m3.size > 0; ) {
     let e15 = m3.pop();
     if (f3[e15]) continue;
@@ -31848,26 +27714,26 @@ function Qr(e14) {
   }
 }
 var $r = 0.1;
-var ei2 = 0.1;
-function ti2(e14, t) {
+var ei = 0.1;
+function ti(e14, t) {
   if (!Number.isFinite(e14) || e14 <= 0) return $r;
   let n3 = Math.sign(t);
   if (n3 === 0) return e14;
   let r4 = Math.round(e14 * (1 + 0.1 * n3) * 10) / 10;
-  return Math.abs(r4 - e14) < ei2 / 2 && (r4 = Math.round((e14 + ei2 * n3) * 10) / 10), ni2(r4, e14);
+  return Math.abs(r4 - e14) < ei / 2 && (r4 = Math.round((e14 + ei * n3) * 10) / 10), ni(r4, e14);
 }
-function ni2(e14, t) {
+function ni(e14, t) {
   return Math.max(Math.min($r, t), Math.min(Math.max(10, t), e14));
 }
-var ri2 = 0.025;
-var ii2 = 0.99;
-function ai2(e14, t) {
+var ri = 0.025;
+var ii = 0.99;
+function ai(e14, t) {
   let n3 = Math.sign(t);
   if (n3 === 0) return e14;
-  let r4 = e14 + ri2 * n3;
-  return Math.max(-0.99, Math.min(ii2, r4));
+  let r4 = e14 + ri * n3;
+  return Math.max(-0.99, Math.min(ii, r4));
 }
-function oi2(e14, t, n3, r4, i3) {
+function oi(e14, t, n3, r4, i3) {
   let a2 = e14[3] ?? 1, o3 = [
     e14[0],
     e14[1],
@@ -31881,7 +27747,7 @@ function oi2(e14, t, n3, r4, i3) {
   }
   return o3;
 }
-function si2(e14, t, n3) {
+function si(e14, t, n3) {
   let r4 = [
     e14[0],
     e14[1],
@@ -31896,19 +27762,19 @@ function si2(e14, t, n3) {
   }
   return r4;
 }
-function ci2(e14, t, n3, r4, i3 = 0) {
+function ci(e14, t, n3, r4, i3 = 0) {
   let a2 = n3[i3 % 180 ? 3 : 2];
   if (!(a2 > 0)) return 0;
   let o3 = r4 && r4.length > 2 ? r4[2] : 1;
   return Math.abs(t[0] - e14[0]) / (o3 > 0 ? o3 : 1) / a2;
 }
-function li2(e14, t, n3) {
+function li(e14, t, n3) {
   let r4 = Math.min(e14[2], e14[3]);
   if (!(r4 > 0)) return 0;
   let i3 = n3 > 0 ? n3 : 1;
   return 2 * (0.8 * t / i3) / r4;
 }
-function ui2(e14, t, n3, r4 = 0, i3 = 0, a2 = false, o3, s3, c2, l3 = true, u3 = 0) {
+function ui(e14, t, n3, r4 = 0, i3 = 0, a2 = false, o3, s3, c2, l3 = true, u3 = 0) {
   let d3, f3, p3, m3;
   if (s3) {
     let e15 = (n3[0] - t[0]) / 2, r5 = (n3[1] - t[1]) / 2;
@@ -31949,13 +27815,13 @@ function ui2(e14, t, n3, r4 = 0, i3 = 0, a2 = false, o3, s3, c2, l3 = true, u3 =
       b3[n4] = e15 * r5 + t2 * i4, b3[n4 + 1] = e15 * i4 - t2 * r5;
     }
   }
-  return fi2(b3, g3, o3);
+  return fi(b3, g3, o3);
 }
-var di2 = mat4_exports.create();
-function fi2(e14, t, n3) {
-  mat4_exports.invert(di2, t);
+var di = mat4_exports.create();
+function fi(e14, t, n3) {
+  mat4_exports.invert(di, t);
   let r4 = mat4_exports.create();
-  mat4_exports.transpose(r4, di2);
+  mat4_exports.transpose(r4, di);
   let i3 = mat4_exports.create();
   return mat4_exports.multiply(i3, e14, t), [
     i3,
@@ -31964,12 +27830,12 @@ function fi2(e14, t, n3) {
     Hr(t, n3)
   ];
 }
-var pi2 = 0.1;
-function mi2(e14, t, n3, r4, i3) {
+var pi = 0.1;
+function mi(e14, t, n3, r4, i3) {
   let a2 = mat4_exports.clone(e14), o3 = (t[0] * e14[2] + t[1] * e14[6] + t[2] * e14[10] < 0 ? -1 : 1) / (i3 ? 2 * r4 : r4), s3 = t[0] * n3[0] + t[1] * n3[1] + t[2] * n3[2];
   return a2[2] = o3 * t[0], a2[6] = o3 * t[1], a2[10] = o3 * t[2], a2[14] = -o3 * s3 + (i3 ? 0.5 : 0), a2;
 }
-function hi2(e14, t, n3, r4, i3, a2, o3, s3) {
+function hi(e14, t, n3, r4, i3, a2, o3, s3) {
   let c2 = mat4_exports.create(), l3 = mat4_exports.create(), u3 = e14[2] / e14[3], d3 = 0.8 * i3, f3 = d3 / a2, p3 = u3 < 1 ? -f3 : -f3 * u3, m3 = u3 < 1 ? f3 : f3 * u3, h3 = u3 < 1 ? -f3 / u3 : -f3, g3 = u3 < 1 ? f3 / u3 : f3, _3 = d3 * 0.01, v3 = d3 * 8;
   if (mat4_exports.orthoZO(l3, p3, m3, h3, g3, _3, v3), s3 && (s3[0] !== 0 || s3[1] !== 0)) {
     let e15 = mat4_exports.create();
@@ -31984,7 +27850,7 @@ function hi2(e14, t, n3, r4, i3, a2, o3, s3) {
     -r4[0],
     -r4[1],
     -r4[2]
-  ]), fi2(l3, c2, o3);
+  ]), fi(l3, c2, o3);
 }
 function gi(e14, t, n3, r4, i3, a2, o3, s3, c2 = false) {
   let l3 = Math.max(0.01, e14[2] / Math.max(1, e14[3])), u3 = t?.fov ?? 55, d3 = t?.near ?? 0.1, f3 = t?.far ?? 900, p3 = mat4_exports.create();
@@ -32008,7 +27874,7 @@ function gi(e14, t, n3, r4, i3, a2, o3, s3, c2 = false) {
     -x3[2]
   ]);
   let D3 = mat4_exports.create();
-  return mat4_exports.multiply(D3, b3, E3), fi2(p3, D3, s3);
+  return mat4_exports.multiply(D3, b3, E3), fi(p3, D3, s3);
 }
 function _i(e14, t, n3, r4) {
   let i3 = mat4_exports.create();
@@ -32101,7 +27967,7 @@ function yi(e14, t, n3, r4, i3, a2) {
     s3[2] + c2[2] * f3
   ];
 }
-function bi2(e14, t, n3, r4, i3, a2, o3, s3 = 512) {
+function bi(e14, t, n3, r4, i3, a2, o3, s3 = 512) {
   let c2 = vi(e14, t, n3, r4, a2, o3);
   if (!c2) return null;
   let { o: l3, d: u3, tmin: d3, tmax: f3, skipMin: p3, skipMax: m3 } = c2, h3 = Math.max(1, Math.floor(s3));
@@ -33101,7 +28967,7 @@ function ka(e14, t, n3, r4) {
   ];
 }
 function Aa(e14, t, n3, r4, i3) {
-  return t === 3 ? ja2(e14, n3, r4, i3) : t === 4 && e14.byteOffset % 4 == 0 ? Fi(e14, new Uint8Array(n3[1] * n3[2] * n3[3] * 4), r4[0] + r4[1] + r4[2], n3[1], n3[2], n3[3], i3[0], i3[1], i3[2]) : Ni(e14, t, [
+  return t === 3 ? ja(e14, n3, r4, i3) : t === 4 && e14.byteOffset % 4 == 0 ? Fi(e14, new Uint8Array(n3[1] * n3[2] * n3[3] * 4), r4[0] + r4[1] + r4[2], n3[1], n3[2], n3[3], i3[0], i3[1], i3[2]) : Ni(e14, t, [
     0,
     0,
     0
@@ -33111,7 +28977,7 @@ function Aa(e14, t, n3, r4, i3) {
     n3[3]
   ], r4, i3);
 }
-function ja2(e14, t, n3, r4) {
+function ja(e14, t, n3, r4) {
   let i3 = t[1], a2 = t[2], o3 = t[3], s3 = new Uint8Array(i3 * a2 * o3 * 3), c2 = n3[0] + n3[1] + n3[2], l3 = r4[0] * 3, u3 = r4[1], d3 = r4[2], f3 = 0;
   for (let t2 = 0; t2 < o3; t2++) {
     let n4 = c2 + t2 * d3;
@@ -33160,7 +29026,7 @@ function Pa(e14) {
     img: e14.img.subarray(n3, n3 + t)
   };
 }
-function Fa2(e14) {
+function Fa(e14) {
   if (!e14.img || !e14.dimsRAS || !e14.img2RASstep || !e14.img2RASstart) return null;
   let t = e14.img2RASstep, n3 = e14.img2RASstart, r4 = e14.dimsRAS[1], i3 = e14.dimsRAS[2], a2 = e14.dimsRAS[3], o3 = r4 * i3 * a2;
   if (Mi(e14) && e14.img instanceof Float32Array && e14.img.length >= o3) return e14.img.length === o3 ? e14.img : e14.img.subarray(0, o3);
@@ -33247,7 +29113,7 @@ function Ra(e14, t, n3, r4) {
   }
   return d3;
 }
-function za2(e14, t) {
+function za(e14, t) {
   let n3 = /* @__PURE__ */ new Uint8Array(1024), r4 = e14.length / 4;
   for (let i3 = 0; i3 < r4; i3++) {
     let r5 = t + i3;
@@ -33263,8 +29129,8 @@ function Ba(e14, t) {
   for (let e15 of t) n3[e15] = 1;
   for (let t2 = 0; t2 < e14.length; t2 += 4) n3[e14[t2 + 1]] && (e14[t2 + 1] = 0, e14[t2 + 3] = 0), n3[e14[t2]] && (e14[t2] = e14[t2 + 3] ? e14[t2 + 1] : 0, e14[t2 + 2] = e14[t2 + 3], e14[t2 + 1] = 0, e14[t2 + 3] = 0);
 }
-var Va2 = 64;
-function Ha2(e14, t, n3, r4, i3 = Va2) {
+var Va = 64;
+function Ha(e14, t, n3, r4, i3 = Va) {
   let a2 = [];
   for (let o3 = 0; o3 < i3; o3++) {
     let s3 = o3 / i3 * Math.PI * 2;
@@ -33281,14 +29147,14 @@ function Ha2(e14, t, n3, r4, i3 = Va2) {
 function Ua(e14) {
   return e14 === "circle" || e14 === "measureCircle";
 }
-function Wa2(e14) {
+function Wa(e14) {
   return Ua(e14) || e14 === "ellipse" || e14 === "measureEllipse" || e14 === "rectangle" || e14 === "measureRect";
 }
-function Ga2(e14, t) {
+function Ga(e14, t) {
   let n3 = (e14.x + t.x) / 2, r4 = (e14.y + t.y) / 2, i3 = Math.abs(t.x - e14.x) / 2, a2 = Math.abs(t.y - e14.y) / 2;
-  return i3 < 0.25 && a2 < 0.25 ? [] : Ha2(n3, r4, i3, a2);
+  return i3 < 0.25 && a2 < 0.25 ? [] : Ha(n3, r4, i3, a2);
 }
-function Ka2(e14, t) {
+function Ka(e14, t) {
   let n3 = Math.abs(t.x - e14.x), r4 = Math.abs(t.y - e14.y);
   if (n3 < 0.25 && r4 < 0.25) return [];
   let i3 = Math.min(e14.x, t.x), a2 = Math.min(e14.y, t.y), o3 = Math.max(e14.x, t.x), s3 = Math.max(e14.y, t.y);
@@ -33314,14 +29180,14 @@ function Ka2(e14, t) {
     holes: []
   }];
 }
-function qa2(e14, t, n3) {
+function qa(e14, t, n3) {
   let r4 = Math.sqrt(e14 * e14 + t * t);
   return r4 < 1e-9 ? [0, 0] : [-t / r4 * n3, e14 / r4 * n3];
 }
-function Ja2(e14, t, n3, r4 = 0.25) {
+function Ja(e14, t, n3, r4 = 0.25) {
   let i3 = t.x - e14.x, a2 = t.y - e14.y, o3 = Math.sqrt(i3 * i3 + a2 * a2);
   if (o3 === 0 || o3 < r4) return [];
-  let [s3, c2] = qa2(i3, a2, n3 / 2);
+  let [s3, c2] = qa(i3, a2, n3 / 2);
   return [{
     outer: [
       {
@@ -33344,12 +29210,12 @@ function Ja2(e14, t, n3, r4 = 0.25) {
     holes: []
   }];
 }
-function Ya2(e14, t, n3) {
+function Ya(e14, t, n3) {
   let r4 = t.x - e14.x, i3 = t.y - e14.y, a2 = Math.sqrt(r4 * r4 + i3 * i3);
   if (a2 < 0.5) return [];
   let o3 = r4 / a2, s3 = i3 / a2, c2 = n3 / 2, l3 = n3 * 1.5, u3 = n3 * 4;
   u3 > a2 * 0.5 && (u3 = a2 * 0.5);
-  let d3 = t.x - o3 * u3, f3 = t.y - s3 * u3, [p3, m3] = qa2(r4, i3, c2), [h3, g3] = qa2(r4, i3, l3);
+  let d3 = t.x - o3 * u3, f3 = t.y - s3 * u3, [p3, m3] = qa(r4, i3, c2), [h3, g3] = qa(r4, i3, l3);
   return [{
     outer: [
       {
@@ -33384,17 +29250,17 @@ function Ya2(e14, t, n3) {
     holes: []
   }];
 }
-function Xa2(e14, t) {
+function Xa(e14, t) {
   let n3 = t.x - e14.x, r4 = t.y - e14.y, i3 = Math.max(Math.abs(n3), Math.abs(r4));
   return {
     x: e14.x + Math.sign(n3 || 1) * i3,
     y: e14.y + Math.sign(r4 || 1) * i3
   };
 }
-function Za2(e14, t, n3, r4, i3 = false) {
+function Za(e14, t, n3, r4, i3 = false) {
   if (e14 === "arrow") return [n3, t];
   let a2 = Ua(e14);
-  if (i3 && !a2 && Wa2(e14) && (n3 = Xa2(t, n3)), !r4 || !(a2 || e14 === "ellipse" || e14 === "measureEllipse")) return [t, a2 ? Xa2(t, n3) : n3];
+  if (i3 && !a2 && Wa(e14) && (n3 = Xa(t, n3)), !r4 || !(a2 || e14 === "ellipse" || e14 === "measureEllipse")) return [t, a2 ? Xa(t, n3) : n3];
   let o3 = a2 ? Math.hypot(n3.x - t.x, n3.y - t.y) : 0, s3 = a2 ? o3 : Math.abs(n3.x - t.x), c2 = a2 ? o3 : Math.abs(n3.y - t.y);
   return [{
     x: t.x - s3,
@@ -33404,11 +29270,11 @@ function Za2(e14, t, n3, r4, i3 = false) {
     y: t.y + c2
   }];
 }
-function Qa2(e14, t) {
-  let n3 = Xa2(e14, t), r4 = (e14.x + n3.x) / 2, i3 = (e14.y + n3.y) / 2, a2 = Math.abs(n3.x - e14.x) / 2;
-  return a2 < 0.25 ? [] : Ha2(r4, i3, a2, a2);
+function Qa(e14, t) {
+  let n3 = Xa(e14, t), r4 = (e14.x + n3.x) / 2, i3 = (e14.y + n3.y) / 2, a2 = Math.abs(n3.x - e14.x) / 2;
+  return a2 < 0.25 ? [] : Ha(r4, i3, a2, a2);
 }
-var $a2 = 20;
+var $a = 20;
 function eo(e14, t, n3, r4, i3) {
   let a2 = i3 * i3, o3 = a2 * i3, s3 = (e15, t2, n4, r5) => 0.5 * (2 * t2 + (-e15 + n4) * i3 + (2 * e15 - 5 * t2 + 4 * n4 - r5) * a2 + (-e15 + 3 * t2 - 3 * n4 + r5) * o3);
   return {
@@ -33422,7 +29288,7 @@ function to(e14) {
   let n3 = (e15) => (e15 % t + t) % t, r4 = [];
   for (let i3 = 0; i3 < t; i3++) {
     let t2 = e14[n3(i3 - 1)], a2 = e14[n3(i3)], o3 = e14[n3(i3 + 1)], s3 = e14[n3(i3 + 2)];
-    for (let e15 = 0; e15 < $a2; e15++) r4.push(eo(t2, a2, o3, s3, e15 / $a2));
+    for (let e15 = 0; e15 < $a; e15++) r4.push(eo(t2, a2, o3, s3, e15 / $a));
   }
   return [{
     outer: r4,
@@ -33442,22 +29308,22 @@ function ro(e14, t, n3, r4) {
   switch (e14) {
     case "ellipse":
     case "measureEllipse":
-      return Ga2(t, n3);
+      return Ga(t, n3);
     case "rectangle":
     case "measureRect":
-      return Ka2(t, n3);
+      return Ka(t, n3);
     case "line":
-      return Ja2(t, n3, r4);
+      return Ja(t, n3, r4);
     case "measureLine":
-      return Ja2(t, n3, r4, 0);
+      return Ja(t, n3, r4, 0);
     case "arrow":
-      return Ya2(t, n3, r4);
+      return Ya(t, n3, r4);
     case "circle":
     case "measureCircle":
-      return Qa2(t, n3);
+      return Qa(t, n3);
     case "measurePoint":
     case "text":
-      return Ha2(n3.x, n3.y, r4, r4, 16);
+      return Ha(n3.x, n3.y, r4, r4, 16);
     default:
       return [];
   }
@@ -33614,7 +29480,7 @@ function Co(e14, t, n3, r4, i3, a2, o3) {
 function wo(e14) {
   let { shape: t } = e14;
   if (!t || !(t.type === "ellipse" || t.type === "measureEllipse" || Ua(t.type)) || ao(e14)) return null;
-  let { start: n3 } = t, r4 = Ua(t.type) ? Xa2(n3, t.end) : t.end;
+  let { start: n3 } = t, r4 = Ua(t.type) ? Xa(n3, t.end) : t.end;
   return {
     cx: (n3.x + r4.x) / 2,
     cy: (n3.y + r4.y) / 2,
@@ -34292,7 +30158,7 @@ function Zo(e14, t, n3) {
   };
 }
 function Qo(e14, t, n3, r4) {
-  let i3 = es2(e14) ? ns2(t, n3) : ts2(t, n3);
+  let i3 = es(e14) ? ns(t, n3) : ts(t, n3);
   return i3 && $o(r4, i3);
 }
 function $o(e14, t) {
@@ -34301,15 +30167,15 @@ function $o(e14, t) {
     holes: e15.holes.map((e16) => e16.map(t))
   }));
 }
-var es2 = (e14) => e14 === "line" || e14 === "arrow" || e14 === "measureLine";
-function ts2(e14, t) {
+var es = (e14) => e14 === "line" || e14 === "arrow" || e14 === "measureLine";
+function ts(e14, t) {
   let n3 = Math.min(e14.start.x, e14.end.x), r4 = Math.min(e14.start.y, e14.end.y), i3 = Math.abs(e14.end.x - e14.start.x), a2 = Math.abs(e14.end.y - e14.start.y), o3 = Math.abs(t.end.x - t.start.x), s3 = Math.abs(t.end.y - t.start.y), c2 = Math.min(t.start.x, t.end.x), l3 = Math.min(t.start.y, t.end.y), u3 = i3 === 0 ? Number(o3 === 0) : o3 / i3, d3 = a2 === 0 ? Number(s3 === 0) : s3 / a2;
   return u3 === 0 || d3 === 0 ? null : (e15) => ({
     x: c2 + (e15.x - n3) * u3,
     y: l3 + (e15.y - r4) * d3
   });
 }
-function ns2(e14, t) {
+function ns(e14, t) {
   let n3 = e14.end.x - e14.start.x, r4 = e14.end.y - e14.start.y, i3 = t.end.x - t.start.x, a2 = t.end.y - t.start.y, o3 = Math.hypot(n3, r4), s3 = Math.hypot(i3, a2);
   if (o3 === 0 || s3 === 0) return null;
   let c2 = e14.width && t.width ? t.width / e14.width : 1;
@@ -34321,11 +30187,11 @@ function ns2(e14, t) {
     };
   };
 }
-function rs2(e14) {
+function rs(e14) {
   if (e14.length < 4) return null;
   let t = e14[e14.length - 2], n3 = e14[e14.length - 1];
   for (let r4 = 0; r4 <= e14.length - 4; r4++) {
-    let i3 = e14[r4], a2 = e14[r4 + 1], o3 = is2(t, n3, i3, a2);
+    let i3 = e14[r4], a2 = e14[r4 + 1], o3 = is(t, n3, i3, a2);
     if (o3) return {
       intersection: o3,
       segmentStartIndex: r4
@@ -34333,7 +30199,7 @@ function rs2(e14) {
   }
   return null;
 }
-function is2(e14, t, n3, r4) {
+function is(e14, t, n3, r4) {
   let i3 = (e14.x - t.x) * (n3.y - r4.y) - (e14.y - t.y) * (n3.x - r4.x);
   if (Math.abs(i3) < 1e-7) return null;
   let a2 = ((e14.x - n3.x) * (n3.y - r4.y) - (e14.y - n3.y) * (n3.x - r4.x)) / i3, o3 = ((e14.x - n3.x) * (e14.y - t.y) - (e14.y - n3.y) * (e14.x - t.x)) / i3;
@@ -34342,7 +30208,7 @@ function is2(e14, t, n3, r4) {
     y: e14.y + a2 * (t.y - e14.y)
   };
 }
-function as2(e14, t) {
+function as(e14, t) {
   let n3 = [{ ...t.intersection }];
   for (let r4 = t.segmentStartIndex + 1; r4 <= e14.length - 2; r4++) {
     let t2 = e14[r4], i3 = n3[n3.length - 1];
@@ -34350,7 +30216,7 @@ function as2(e14, t) {
   }
   return n3;
 }
-function os2(e14, t, n3, r4, i3, a2, o3) {
+function os(e14, t, n3, r4, i3, a2, o3) {
   return {
     id: crypto.randomUUID(),
     label: e14,
@@ -34366,7 +30232,7 @@ function os2(e14, t, n3, r4, i3, a2, o3) {
     }
   };
 }
-function ss2(e14, t, n3, r4 = 1, i3 = "default", a2) {
+function ss(e14, t, n3, r4 = 1, i3 = "default", a2) {
   let [o3, s3, c2] = e14;
   if (!o3 || !s3) return null;
   let [l3, u3, d3] = e14.map((e15) => co(e15, t));
@@ -34383,7 +30249,7 @@ function ss2(e14, t, n3, r4 = 1, i3 = "default", a2) {
     let [e15, t2] = [m3(o3, s3), m3(c2, s3)], n4 = (e15[0] * t2[0] + e15[1] * t2[1] + e15[2] * t2[2]) / (h3(e15) * h3(t2));
     g3 = { angle: Math.acos(Math.max(-1, Math.min(1, n4))) * 180 / Math.PI };
   } else g3 = { length: h3(m3(s3, o3)) };
-  let _3 = os2(r4, i3, t, o3[k(t)], p3, n3, [...o3]);
+  let _3 = os(r4, i3, t, o3[k(t)], p3, n3, [...o3]);
   return _3.shape = {
     type: c2 || a2 ? "measureAngle" : "measureLine",
     start: l3,
@@ -34402,7 +30268,7 @@ function ss2(e14, t, n3, r4 = 1, i3 = "default", a2) {
     ...g3
   }), _3;
 }
-function cs2(e14, t) {
+function cs(e14, t) {
   for (let n3 = 0; n3 < t.polygons.length; n3++) {
     let r4 = t.polygons[n3];
     if (Io(e14, r4.outer)) {
@@ -34416,14 +30282,14 @@ function cs2(e14, t) {
   }
   return -1;
 }
-function ls2(e14, t, n3, r4, i3) {
+function ls(e14, t, n3, r4, i3) {
   let a2 = [], o3 = [...t.polygons], s3 = false;
   for (let c2 of e14) if (c2.group !== t.group || !r4(c2, t) || c2.label !== t.label && !i3(c2)) a2.push(c2);
   else if (!n3(c2)) {
     if (a2.push(c2), c2.label !== t.label) for (let e15 of c2.polygons) o3 = o3.flatMap((t2) => jr(t2, e15));
-  } else if (c2.label === t.label && c2.group === t.group) c2.polygons.some((e15) => o3.some((t2) => Ar2(e15, t2))) ? (o3.push(...c2.polygons), o3 = kr(o3), s3 = true) : a2.push(c2);
+  } else if (c2.label === t.label && c2.group === t.group) c2.polygons.some((e15) => o3.some((t2) => Ar(e15, t2))) ? (o3.push(...c2.polygons), o3 = kr(o3), s3 = true) : a2.push(c2);
   else {
-    if (!c2.polygons.some((e16) => t.polygons.some((t2) => Ar2(e16, t2)))) {
+    if (!c2.polygons.some((e16) => t.polygons.some((t2) => Ar(e16, t2)))) {
       a2.push(c2);
       continue;
     }
@@ -34440,7 +30306,7 @@ function ls2(e14, t, n3, r4, i3) {
   }
   if (o3.length > 0) {
     let { shape: e15 } = t;
-    s3 && (e15 = e15 && (Wa2(e15.type) || e15.type === "measureSpline" || e15.type === "measureLivewire") ? {
+    s3 && (e15 = e15 && (Wa(e15.type) || e15.type === "measureSpline" || e15.type === "measureLivewire") ? {
       ...e15,
       type: Ua(e15.type) ? e15.type === "circle" ? "ellipse" : "measureEllipse" : e15.type,
       ...Bo(o3.flatMap((e16) => e16.outer))
@@ -34452,13 +30318,13 @@ function ls2(e14, t, n3, r4, i3) {
   }
   return a2;
 }
-function us2(e14, t, n3 = {}) {
-  let { mergedGroups: r4 = null, isEditable: i3 = () => true, isSameSlice: a2 = (e15, t2) => e15.sliceType === t2.sliceType && Math.abs(e15.slicePosition - t2.slicePosition) <= 0.01, isCut: o3 = () => true } = n3, s3 = (e15) => ds2.has(e15.shape?.type ?? "");
+function us(e14, t, n3 = {}) {
+  let { mergedGroups: r4 = null, isEditable: i3 = () => true, isSameSlice: a2 = (e15, t2) => e15.sliceType === t2.sliceType && Math.abs(e15.slicePosition - t2.slicePosition) <= 0.01, isCut: o3 = () => true } = n3, s3 = (e15) => ds.has(e15.shape?.type ?? "");
   if (s3(t) || r4 && !r4.includes(t.group)) return [...e14, t];
   let c2 = e14.filter(s3);
-  return c2.length === 0 ? ls2(e14, t, i3, a2, o3) : [...ls2(e14.filter((e15) => !s3(e15)), t, i3, a2, o3), ...c2];
+  return c2.length === 0 ? ls(e14, t, i3, a2, o3) : [...ls(e14.filter((e15) => !s3(e15)), t, i3, a2, o3), ...c2];
 }
-var ds2 = /* @__PURE__ */ new Set([
+var ds = /* @__PURE__ */ new Set([
   "measurePoint",
   "text",
   "measureLine",
@@ -34467,8 +30333,8 @@ var ds2 = /* @__PURE__ */ new Set([
   "bidirectional",
   "measureBidirectional"
 ]);
-var fs2 = 1e-5;
-function ps2(e14) {
+var fs = 1e-5;
+function ps(e14) {
   let t = vec3_exports.create(), n3 = mat4_exports.create();
   for (let r5 = 0; r5 < 3; r5++) {
     let i4 = [
@@ -34479,7 +30345,7 @@ function ps2(e14) {
     t[r5] = a3 / 2;
     for (let e15 = 0; e15 < 3; e15++) n3[4 * r5 + e15] = i4[e15] / a3;
   }
-  if (!(Math.abs(mat4_exports.determinant(n3)) > fs2)) return null;
+  if (!(Math.abs(mat4_exports.determinant(n3)) > fs)) return null;
   let r4 = vec3_exports.transformMat4(vec3_exports.create(), [
     0.5,
     0.5,
@@ -34494,19 +30360,19 @@ function ps2(e14) {
     halfSpan: t
   } : null;
 }
-function ms2(e14, t, n3) {
+function ms(e14, t, n3) {
   if (n3 && n3.length === 3 && e14 >= 0 && e14 < 3) {
     let t2 = n3[e14];
     if (Array.isArray(t2) && t2.length >= 3) return t2;
   }
   return t;
 }
-var hs2 = vec4_exports.create();
-var gs2 = vec4_exports.fromValues(0, 0, 0, 1);
-function _s2(e14, t, n3) {
-  return gs2[0] = e14[0], gs2[1] = e14[1], gs2[2] = e14[2], vec4_exports.transformMat4(hs2, gs2, t), [n3[0] + (hs2[0] + 1) * 0.5 * n3[2], n3[1] + (1 - hs2[1]) * 0.5 * n3[3]];
+var hs = vec4_exports.create();
+var gs = vec4_exports.fromValues(0, 0, 0, 1);
+function _s(e14, t, n3) {
+  return gs[0] = e14[0], gs[1] = e14[1], gs[2] = e14[2], vec4_exports.transformMat4(hs, gs, t), [n3[0] + (hs[0] + 1) * 0.5 * n3[2], n3[1] + (1 - hs[1]) * 0.5 * n3[3]];
 }
-function vs2(e14) {
+function vs(e14) {
   if (e14.axCorSag === x.RENDER) return null;
   let { mvpMatrix: t, leftTopWidthHeight: n3, planeNormal: r4, planePoint: i3 } = e14;
   return !t || !n3 || !r4 || !i3 ? null : {
@@ -34516,25 +30382,25 @@ function vs2(e14) {
     pp: i3
   };
 }
-function ys2(e14) {
+function ys(e14) {
   return structuredClone(e14);
 }
-function bs2(e14) {
+function bs(e14) {
   let t = e14.rotation2D ?? 0, n3 = !!e14.isFlipped2DHorizontal, r4 = !!e14.isFlipped2DVertical, i3 = n3 ? r4 ? t + 180 : -t : r4 ? 180 - t : t;
   return {
     isMirrorToggled: n3 !== r4,
     clipRot: ce(i3)
   };
 }
-var xs2 = (e14, t = 0) => t % 180 ? [e14[1], e14[0]] : [e14[0], e14[1]];
-function Ss2(e14) {
+var xs = (e14, t = 0) => t % 180 ? [e14[1], e14[0]] : [e14[0], e14[1]];
+function Ss(e14) {
   return e14.isSagittalNoseLeft ?? e14.isRadiological;
 }
-function Cs2(e14, t) {
-  return e14 === x.RENDER ? t.isRadiological : (e14 === x.SAGITTAL ? Ss2(t) : t.isRadiological) !== bs2(t).isMirrorToggled;
+function Cs(e14, t) {
+  return e14 === x.RENDER ? t.isRadiological : (e14 === x.SAGITTAL ? Ss(t) : t.isRadiological) !== bs(t).isMirrorToggled;
 }
-function ws2(e14, t) {
-  let n3 = Cs2(e14, t);
+function ws(e14, t) {
+  let n3 = Cs(e14, t);
   return e14 === x.SAGITTAL ? {
     azimuth: n3 ? 90 : -90,
     elevation: 0
@@ -34549,14 +30415,14 @@ function ws2(e14, t) {
     elevation: 0
   };
 }
-var Ts2 = (e14) => ({
+var Ts = (e14) => ({
   isRadiological: e14.isRadiologicalConvention ?? false,
   isSagittalNoseLeft: e14.isSagittalNoseLeft ?? null,
   rotation2D: e14.rotation2D,
   isFlipped2DHorizontal: e14.isFlipped2DHorizontal,
   isFlipped2DVertical: e14.isFlipped2DVertical
 });
-var Es2 = [
+var Es = [
   [
     0,
     1,
@@ -34573,16 +30439,16 @@ var Es2 = [
     0
   ]
 ];
-function Ds2(e14, t) {
-  let n3 = Es2[t];
+function Ds(e14, t) {
+  let n3 = Es[t];
   return [
     e14[n3[0]],
     e14[n3[1]],
     e14[3] ?? 1
   ];
 }
-function Os2(e14, t) {
-  let n3 = t.toWorld, [r4, i3] = [Es2[e14][0], Es2[e14][1]].map((e15) => [
+function Os(e14, t) {
+  let n3 = t.toWorld, [r4, i3] = [Es[e14][0], Es[e14][1]].map((e15) => [
     n3[4 * e15],
     n3[4 * e15 + 1],
     n3[4 * e15 + 2]
@@ -34594,41 +30460,41 @@ function Os2(e14, t) {
     i3.map((e15) => -e15)
   ];
 }
-function ks2(e14, t) {
-  if (!e14.frame) return Ds2(t, e14.axCorSag);
+function ks(e14, t) {
+  if (!e14.frame) return Ds(t, e14.axCorSag);
   let n3 = e14.frame.toAligned;
-  return Ds2([...[
+  return Ds([...[
     0,
     1,
     2
   ].map((e15) => n3[e15] * t[0] + n3[4 + e15] * t[1] + n3[8 + e15] * t[2]), t[3]], e14.axCorSag);
 }
-function As2(e14, t, n3) {
-  let { mnMM: r4, mxMM: i3 } = t.screen, a2 = e14.volumes[0]?.obliqueRAS, o3 = ui2(t.leftTopWidthHeight, r4, i3, t.azimuth, t.elevation, Cs2(t.axCorSag, e14.layout), t.frame ? void 0 : a2, void 0, ks2(t, e14.scene.pan2Dxyzmm), n3, t.clipRot);
+function As(e14, t, n3) {
+  let { mnMM: r4, mxMM: i3 } = t.screen, a2 = e14.volumes[0]?.obliqueRAS, o3 = ui(t.leftTopWidthHeight, r4, i3, t.azimuth, t.elevation, Cs(t.axCorSag, e14.layout), t.frame ? void 0 : a2, void 0, ks(t, e14.scene.pan2Dxyzmm), n3, t.clipRot);
   if (!t.frame) return o3;
   let { toAligned: s3, toWorld: c2 } = t.frame, [l3, u3, d3] = o3, f3 = mat4_exports.transpose(mat4_exports.create(), c2);
   return mat4_exports.multiply(l3, l3, s3), mat4_exports.multiply(u3, u3, s3), mat4_exports.multiply(d3, d3, f3), o3[3] = Hr(mat4_exports.clone(u3), a2), o3;
 }
-function js2(e14, t = []) {
+function js(e14, t = []) {
   let n3 = t.find((e15) => e15.frame)?.frame?.center;
   return n3 ? [n3, n3] : [e14.extentsMin, e14.extentsMax];
 }
-function Ms2(e14) {
+function Ms(e14) {
   let { sliceAlignment: t, sliceType: n3, mosaicString: r4, customLayout: i3 } = e14.layout;
-  return t !== "image" || !e14.tex2mm || n3 > x.MULTIPLANAR || r4?.trim() || i3?.length ? null : ps2(e14.tex2mm);
+  return t !== "image" || !e14.tex2mm || n3 > x.MULTIPLANAR || r4?.trim() || i3?.length ? null : ps(e14.tex2mm);
 }
-function Ns2(e14, t) {
-  let { mnMM: n3, mxMM: r4 } = t.screen, i3 = t.frame.toAligned, a2 = Es2[t.axCorSag][2], o3 = i3[12 + a2], s3 = o3;
+function Ns(e14, t) {
+  let { mnMM: n3, mxMM: r4 } = t.screen, i3 = t.frame.toAligned, a2 = Es[t.axCorSag][2], o3 = i3[12 + a2], s3 = o3;
   for (let t2 = 0; t2 < 3; t2++) {
     let n4 = i3[4 * t2 + a2] * e14.extentsMin[t2], r5 = i3[4 * t2 + a2] * e14.extentsMax[t2];
     o3 += Math.min(n4, r5), s3 += Math.max(n4, r5);
   }
   n3[2] = Math.min(n3[2], o3), r4[2] = Math.max(r4[2], s3);
 }
-function Ps2(e14, t, n3, r4) {
+function Ps(e14, t, n3, r4) {
   let i3 = e14.mesh.thicknessOn2D;
   if (t.axCorSag === x.RENDER || !(i3 > 0 && Number.isFinite(i3))) return null;
-  if (t.planeNormal && t.planePoint) return mi2(n3, t.planeNormal, t.planePoint, i3, r4);
+  if (t.planeNormal && t.planePoint) return mi(n3, t.planeNormal, t.planePoint, i3, r4);
   let a2 = k(t.axCorSag), o3 = [
     0,
     0,
@@ -34636,19 +30502,19 @@ function Ps2(e14, t, n3, r4) {
   ];
   o3[a2] = 1;
   let s3 = e14.scene2mm(e14.scene.crosshairPos);
-  return t.sliceMM !== void 0 && (s3[a2] = t.sliceMM), mi2(n3, o3, s3, i3, r4);
+  return t.sliceMM !== void 0 && (s3[a2] = t.sliceMM), mi(n3, o3, s3, i3, r4);
 }
-function Fs2(e14, t) {
+function Fs(e14, t) {
   let n3 = e14.ui.crosshairWidth;
   if (!(n3 > 0)) return 0;
   let r4 = t.leftTopWidthHeight;
   if (!r4) return 0;
   let i3 = 0;
-  return t.axCorSag === x.RENDER ? i3 = li2(r4, e14.furthestFromPivot, e14.scene.scaleMultiplier) : t.screen && (i3 = ci2(t.screen.mnMM, t.screen.mxMM, r4, ks2(t, e14.scene.pan2Dxyzmm), t.clipRot)), n3 * i3 / 2;
+  return t.axCorSag === x.RENDER ? i3 = li(r4, e14.furthestFromPivot, e14.scene.scaleMultiplier) : t.screen && (i3 = ci(t.screen.mnMM, t.screen.mxMM, r4, ks(t, e14.scene.pan2Dxyzmm), t.clipRot)), n3 * i3 / 2;
 }
-var Is2 = (e14, t, n3) => {
+var Is = (e14, t, n3) => {
   let r4 = vec3_exports.create();
-  return vec3_exports.sub(r4, t, e14), Es2.map((i3, a2) => {
+  return vec3_exports.sub(r4, t, e14), Es.map((i3, a2) => {
     let o3 = vec3_exports.fromValues(e14[i3[0]], e14[i3[1]], e14[i3[2]]), s3 = vec3_exports.fromValues(t[i3[0]], t[i3[1]], t[i3[2]]), c2 = vec3_exports.fromValues(r4[i3[0]], r4[i3[1]], r4[i3[2]]), l3 = a2;
     return {
       axCorSag: l3,
@@ -34657,11 +30523,11 @@ var Is2 = (e14, t, n3) => {
         mxMM: s3,
         fovMM: c2
       },
-      ...ws2(l3, n3)
+      ...ws(l3, n3)
     };
   });
 };
-var Ls2 = (e14, t, n3, r4) => Es2.map((i3, a2) => {
+var Ls = (e14, t, n3, r4) => Es.map((i3, a2) => {
   let o3 = (e14[i3[0]] + t[i3[0]]) / 2, s3 = (e14[i3[1]] + t[i3[1]]) / 2, c2 = r4 / 2, l3 = vec3_exports.fromValues(o3 - c2, s3 - c2, e14[i3[2]]), u3 = vec3_exports.fromValues(o3 + c2, s3 + c2, t[i3[2]]), d3 = vec3_exports.fromValues(r4, r4, t[i3[2]] - e14[i3[2]]), f3 = a2;
   return {
     axCorSag: f3,
@@ -34670,27 +30536,27 @@ var Ls2 = (e14, t, n3, r4) => Es2.map((i3, a2) => {
       mxMM: u3,
       fovMM: d3
     },
-    ...ws2(f3, n3)
+    ...ws(f3, n3)
   };
 });
-var Rs2 = (e14) => ({
+var Rs = (e14) => ({
   mnMM: vec3_exports.clone(e14.mnMM),
   mxMM: vec3_exports.clone(e14.mxMM),
   fovMM: vec3_exports.clone(e14.fovMM)
 });
-var zs2 = (e14, t) => {
-  let n3 = Rs2(e14);
+var zs = (e14, t) => {
+  let n3 = Rs(e14);
   return t.forEach((t2, r4) => {
     let i3 = (e14.mnMM[r4] + e14.mxMM[r4]) / 2;
     n3.mnMM[r4] = i3 - t2 / 2, n3.mxMM[r4] = i3 + t2 / 2;
   }), n3;
 };
-var Bs2 = (e14, t, n3, r4, i3 = 0) => {
+var Bs = (e14, t, n3, r4, i3 = 0) => {
   if (n3) return [r4, r4];
-  let [a2, o3] = Es2[e14];
-  return xs2([t[a2], t[o3]], i3);
+  let [a2, o3] = Es[e14];
+  return xs([t[a2], t[o3]], i3);
 };
-var Vs2 = (e14, t, n3, r4 = []) => {
+var Vs = (e14, t, n3, r4 = []) => {
   let i3 = n3.reduce((e15, t2) => e15 + t2.w, 0) + t * (n3.length - 1), a2 = Math.max(...n3.map((e15) => e15.h)), o3 = (e14[0] - i3) / 2, s3 = (e14[1] - a2) / 2, c2 = o3;
   return n3.map((e15, n4) => {
     let i4 = s3 + (a2 - e15.h) / 2, o4 = { leftTopWidthHeight: [
@@ -34705,7 +30571,7 @@ var Vs2 = (e14, t, n3, r4 = []) => {
     };
   });
 };
-var Hs2 = (e14, t, n3, r4 = []) => {
+var Hs = (e14, t, n3, r4 = []) => {
   let i3 = n3.reduce((e15, t2) => e15 + t2.h, 0) + t * (n3.length - 1), a2 = Math.max(...n3.map((e15) => e15.w)), o3 = (e14[0] - a2) / 2, s3 = (e14[1] - i3) / 2;
   return n3.map((e15, n4) => {
     let i4 = { leftTopWidthHeight: [
@@ -34720,16 +30586,16 @@ var Hs2 = (e14, t, n3, r4 = []) => {
     };
   });
 };
-function Us2(e14) {
+function Us(e14) {
   let t = (e14.sliceMosaicString ?? "").trim();
   if (!t) return [];
-  let { extentsMin: n3, extentsMax: r4, canvasWH: i3 } = e14, a2 = Ts2(e14), o3 = e14.tileMargin ?? 0, s3 = e14.isMultiplanarEqualSize ?? false, c2 = e14.isCenterMosaic ?? true, l3 = e14.isCrossLines ?? false, u3 = {
+  let { extentsMin: n3, extentsMax: r4, canvasWH: i3 } = e14, a2 = Ts(e14), o3 = e14.tileMargin ?? 0, s3 = e14.isMultiplanarEqualSize ?? false, c2 = e14.isCenterMosaic ?? true, l3 = e14.isCrossLines ?? false, u3 = {
     ...a2,
     isFlipped2DHorizontal: false,
     isFlipped2DVertical: false
   }, d3 = vec3_exports.create();
   vec3_exports.sub(d3, r4, n3);
-  let f3 = Math.max(d3[0], d3[1], d3[2]), p3 = s3 ? Ls2(n3, r4, a2, f3) : Is2(n3, r4, a2), m3 = t.replace(/;/g, " ; ").split(/\s+/).filter((e15) => e15.length > 0), h3 = [], g3 = [], _3 = [], v3 = [], y3 = [], b3 = x.AXIAL, x3 = false, S3 = false, C3 = false;
+  let f3 = Math.max(d3[0], d3[1], d3[2]), p3 = s3 ? Ls(n3, r4, a2, f3) : Is(n3, r4, a2), m3 = t.replace(/;/g, " ; ").split(/\s+/).filter((e15) => e15.length > 0), h3 = [], g3 = [], _3 = [], v3 = [], y3 = [], b3 = x.AXIAL, x3 = false, S3 = false, C3 = false;
   for (let t2 of m3) {
     let n4 = t2.toUpperCase();
     if (n4 === "A") {
@@ -34766,7 +30632,7 @@ function Us2(e14) {
     }
     let r5 = parseFloat(t2);
     if (Number.isNaN(r5)) continue;
-    let [i4, a3] = Bs2(b3, d3, s3, f3, x3 ? 0 : e14.rotation2D);
+    let [i4, a3] = Bs(b3, d3, s3, f3, x3 ? 0 : e14.rotation2D);
     y3.push({
       orient: b3,
       sliceMM: r5,
@@ -34794,7 +30660,7 @@ function Us2(e14) {
   for (let e15 = 0; e15 < v3.length; e15++) {
     let t2 = w3[e15] * A4 + o3 * Math.max(0, v3[e15].length - 1), n4 = te3 + (j4 - t2) / 2;
     for (let t3 of v3[e15]) {
-      let r5 = t3.w * A4, i4 = t3.h * A4, s4 = (T3[e15] * A4 - i4) / 2, c3 = ws2(t3.orient, t3.isRender ? u3 : a2), l4 = c3.azimuth;
+      let r5 = t3.w * A4, i4 = t3.h * A4, s4 = (T3[e15] * A4 - i4) / 2, c3 = ws(t3.orient, t3.isRender ? u3 : a2), l4 = c3.azimuth;
       t3.isRender && (t3.sliceMM < 0 || Object.is(t3.sliceMM, -0)) && (l4 += 180);
       let d4 = {
         leftTopWidthHeight: [
@@ -34804,7 +30670,7 @@ function Us2(e14) {
           i4
         ],
         axCorSag: t3.isRender ? x.RENDER : t3.orient,
-        screen: Rs2(p3[t3.orient].screen),
+        screen: Rs(p3[t3.orient].screen),
         azimuth: l4,
         elevation: c3.elevation,
         showLabels: t3.showLabels
@@ -34819,10 +30685,10 @@ function Us2(e14) {
   }
   return ne3;
 }
-function Ws2(e14) {
-  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = Ts2(e14), a2 = e14.tileMargin ?? 0, o3 = e14.heroImageFraction ?? 0, s3 = e14.heroSliceType ?? x.RENDER, c2 = e14.isMultiplanarEqualSize ?? false, l3 = vec3_exports.create();
+function Ws(e14) {
+  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = Ts(e14), a2 = e14.tileMargin ?? 0, o3 = e14.heroImageFraction ?? 0, s3 = e14.heroSliceType ?? x.RENDER, c2 = e14.isMultiplanarEqualSize ?? false, l3 = vec3_exports.create();
   vec3_exports.sub(l3, r4, n3);
-  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = c2 ? Ls2(n3, r4, i3, u3) : Is2(n3, r4, i3), f3 = t[0] * o3, p3 = t[0] - f3 - a2, m3;
+  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = c2 ? Ls(n3, r4, i3, u3) : Is(n3, r4, i3), f3 = t[0] * o3, p3 = t[0] - f3 - a2, m3;
   if (s3 === x.RENDER) m3 = {
     axCorSag: x.RENDER,
     leftTopWidthHeight: [
@@ -34835,10 +30701,10 @@ function Ws2(e14) {
   else {
     let n4 = d3[s3], r5 = n4.screen?.fovMM;
     if (!r5) throw Error("Missing fovMM for hero slice");
-    let [i4, a3] = xs2(r5, e14.rotation2D), o4 = Math.min(f3 / i4, t[1] / a3), c3 = i4 * o4, l4 = a3 * o4;
+    let [i4, a3] = xs(r5, e14.rotation2D), o4 = Math.min(f3 / i4, t[1] / a3), c3 = i4 * o4, l4 = a3 * o4;
     m3 = {
       axCorSag: s3,
-      screen: Rs2(n4.screen),
+      screen: Rs(n4.screen),
       azimuth: n4.azimuth,
       elevation: n4.elevation,
       leftTopWidthHeight: [
@@ -34849,7 +30715,7 @@ function Ws2(e14) {
       ]
     };
   }
-  let h3 = Gs2({
+  let h3 = Gs({
     ...e14,
     canvasWH: [p3, t[1]],
     heroImageFraction: 0,
@@ -34858,10 +30724,10 @@ function Ws2(e14) {
   for (let e15 of h3) e15.leftTopWidthHeight && (e15.leftTopWidthHeight[0] += g3);
   return [m3, ...h3];
 }
-function Gs2(e14) {
-  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = Ts2(e14), a2 = e14.tileMargin ?? 0, o3 = e14.multiplanarLayout ?? b.AUTO, s3 = e14.multiplanarShowRender ?? h.AUTO, c2 = e14.isMultiplanarEqualSize ?? false, l3 = vec3_exports.create();
+function Gs(e14) {
+  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = Ts(e14), a2 = e14.tileMargin ?? 0, o3 = e14.multiplanarLayout ?? b.AUTO, s3 = e14.multiplanarShowRender ?? h.AUTO, c2 = e14.isMultiplanarEqualSize ?? false, l3 = vec3_exports.create();
   vec3_exports.sub(l3, r4, n3);
-  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = c2 ? Ls2(n3, r4, i3, u3) : Is2(n3, r4, i3), { rotation2D: f3 } = e14, { AXIAL: p3, CORONAL: m3, SAGITTAL: h3 } = x, [g3, _3] = Bs2(p3, l3, c2, u3, f3), [v3, y3] = Bs2(m3, l3, c2, u3, f3), [b3, x3] = Bs2(h3, l3, c2, u3, f3), S3 = Math.max(g3, v3), C3 = Math.max(y3, x3), w3 = Math.min((t[0] - 2 * a2) / (g3 + v3 + b3), t[1] / Math.max(_3, y3, x3)), T3 = Math.min((t[0] - 3 * a2) / (g3 + v3 + b3 + u3), t[1] / Math.max(_3, y3, x3, u3)), E3 = Math.min(t[0] / Math.max(g3, v3, b3), (t[1] - 2 * a2) / (_3 + y3 + x3)), D3 = Math.min(t[0] / Math.max(g3, v3, b3, u3), (t[1] - 3 * a2) / (_3 + y3 + x3 + u3)), O3 = Math.min((t[0] - a2) / (S3 + b3), (t[1] - a2) / (_3 + C3)), k3 = [
+  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = c2 ? Ls(n3, r4, i3, u3) : Is(n3, r4, i3), { rotation2D: f3 } = e14, { AXIAL: p3, CORONAL: m3, SAGITTAL: h3 } = x, [g3, _3] = Bs(p3, l3, c2, u3, f3), [v3, y3] = Bs(m3, l3, c2, u3, f3), [b3, x3] = Bs(h3, l3, c2, u3, f3), S3 = Math.max(g3, v3), C3 = Math.max(y3, x3), w3 = Math.min((t[0] - 2 * a2) / (g3 + v3 + b3), t[1] / Math.max(_3, y3, x3)), T3 = Math.min((t[0] - 3 * a2) / (g3 + v3 + b3 + u3), t[1] / Math.max(_3, y3, x3, u3)), E3 = Math.min(t[0] / Math.max(g3, v3, b3), (t[1] - 2 * a2) / (_3 + y3 + x3)), D3 = Math.min(t[0] / Math.max(g3, v3, b3, u3), (t[1] - 3 * a2) / (_3 + y3 + x3 + u3)), O3 = Math.min((t[0] - a2) / (S3 + b3), (t[1] - a2) / (_3 + C3)), k3 = [
     {
       type: b.ROW,
       hasRender: false,
@@ -34924,7 +30790,7 @@ function Gs2(e14) {
     return A4.hasRender && (e15.push({
       w: ae3,
       h: ae3
-    }), n4.push(M4)), Vs2(t, a2, e15, n4);
+    }), n4.push(M4)), Vs(t, a2, e15, n4);
   }
   if (A4.type === b.COLUMN) {
     let e15 = [
@@ -34939,7 +30805,7 @@ function Gs2(e14) {
     return A4.hasRender && (e15.push({
       w: ae3,
       h: ae3
-    }), n4.push(M4)), Hs2(t, a2, e15, n4);
+    }), n4.push(M4)), Hs(t, a2, e15, n4);
   }
   let oe4 = Math.min(ie4.w, P3.h), se3 = S3 * ne3, ce3 = C3 * ne3, le3 = se3 + ie4.w + a2, ue3 = P3.h + ce3 + a2, F4 = (t[0] - le3) / 2, de3 = (t[1] - ue3) / 2, fe4 = [
     {
@@ -34980,7 +30846,7 @@ function Gs2(e14) {
     ]
   }), fe4;
 }
-function Ks2(e14) {
+function Ks(e14) {
   let { AXIAL: t, CORONAL: n3, SAGITTAL: r4, RENDER: i3 } = x, a2 = 1e-4;
   for (let a3 = 0; a3 < e14.length; a3++) {
     if (![
@@ -35019,12 +30885,12 @@ function Ks2(e14) {
   }
   return { valid: true };
 }
-function qs2(e14) {
+function qs(e14) {
   let { canvasWH: t, extentsMin: n3, extentsMax: r4, customLayout: i3 } = e14;
   if (!i3 || i3.length === 0) return [];
-  let a2 = Ts2(e14), o3 = e14.isMultiplanarEqualSize ?? false, s3 = vec3_exports.create();
+  let a2 = Ts(e14), o3 = e14.isMultiplanarEqualSize ?? false, s3 = vec3_exports.create();
   vec3_exports.sub(s3, r4, n3);
-  let c2 = Math.max(s3[0], s3[1], s3[2]), l3 = o3 ? Ls2(n3, r4, a2, c2) : Is2(n3, r4, a2), u3 = [];
+  let c2 = Math.max(s3[0], s3[1], s3[2]), l3 = o3 ? Ls(n3, r4, a2, c2) : Is(n3, r4, a2), u3 = [];
   for (let n4 of i3) {
     let [r5, i4, o4, s4] = n4.position, c3 = r5 * t[0], d3 = i4 * t[1], f3 = Math.min(o4 * t[0], t[0] - c3), p3 = Math.min(s4 * t[1], t[1] - d3);
     if (!(f3 <= 0 || p3 <= 0)) {
@@ -35040,7 +30906,7 @@ function qs2(e14) {
       else {
         let t2 = n4.sliceType, r6 = l3[t2];
         if (!r6?.screen) continue;
-        let i5 = xs2(r6.screen.fovMM, e14.rotation2D), o5 = Math.min(f3 / i5[0], p3 / i5[1]), s5 = Number.isFinite(o5) && o5 > 0, m3 = (n4.fill ?? false) && s5, h3 = s5 && !m3, g3 = h3 ? i5[0] * o5 : f3, _3 = h3 ? i5[1] * o5 : p3, v3 = ws2(t2, a2), y3 = {
+        let i5 = xs(r6.screen.fovMM, e14.rotation2D), o5 = Math.min(f3 / i5[0], p3 / i5[1]), s5 = Number.isFinite(o5) && o5 > 0, m3 = (n4.fill ?? false) && s5, h3 = s5 && !m3, g3 = h3 ? i5[0] * o5 : f3, _3 = h3 ? i5[1] * o5 : p3, v3 = ws(t2, a2), y3 = {
           leftTopWidthHeight: [
             c3 + (f3 - g3) / 2,
             d3 + (p3 - _3) / 2,
@@ -35048,7 +30914,7 @@ function qs2(e14) {
             _3
           ],
           axCorSag: t2,
-          screen: m3 ? zs2(r6.screen, xs2([g3 / o5, _3 / o5], e14.rotation2D)) : Rs2(r6.screen),
+          screen: m3 ? zs(r6.screen, xs([g3 / o5, _3 / o5], e14.rotation2D)) : Rs(r6.screen),
           azimuth: v3.azimuth,
           elevation: v3.elevation
         };
@@ -35058,7 +30924,7 @@ function qs2(e14) {
   }
   return u3;
 }
-function Js2(e14) {
+function Js(e14) {
   let t = Infinity, n3 = -Infinity;
   for (let r4 of e14) {
     let e15 = r4.leftTopWidthHeight;
@@ -35066,8 +30932,8 @@ function Js2(e14) {
   }
   return !Number.isFinite(t) || !Number.isFinite(n3) ? 0 : n3 - t;
 }
-function Ys2(e14, t) {
-  let n3 = Qs2(e14);
+function Ys(e14, t) {
+  let n3 = Qs(e14);
   if (t <= 0) return {
     screenSlices: n3,
     graphWidth: 0
@@ -35076,27 +30942,27 @@ function Ys2(e14, t) {
     screenSlices: n3,
     graphWidth: t
   };
-  let r4 = e14.canvasWH[0], i3 = Js2(n3);
+  let r4 = e14.canvasWH[0], i3 = Js(n3);
   return i3 <= 0 || i3 >= r4 - 1 ? {
     screenSlices: n3,
     graphWidth: t
   } : {
-    screenSlices: Qs2({
+    screenSlices: Qs({
       ...e14,
       canvasWH: [i3, e14.canvasWH[1]]
     }),
     graphWidth: t + (r4 - i3)
   };
 }
-function Xs2(e14, t, n3, r4 = [0, 0]) {
+function Xs(e14, t, n3, r4 = [0, 0]) {
   if (e14.isSpatialViewHidden()) return {
     screenSlices: [],
     graphWidth: n3
   };
-  let i3 = Ms2(e14), { extentsMin: a2, extentsMax: o3 } = i3 ? {
+  let i3 = Ms(e14), { extentsMin: a2, extentsMax: o3 } = i3 ? {
     extentsMin: vec3_exports.subtract(vec3_exports.create(), i3.center, i3.halfSpan),
     extentsMax: vec3_exports.add(vec3_exports.create(), i3.center, i3.halfSpan)
-  } : e14, s3 = Ys2({
+  } : e14, s3 = Ys({
     canvasWH: t,
     sliceType: e14.layout.sliceType,
     tileMargin: e14.layout.margin,
@@ -35118,14 +30984,14 @@ function Xs2(e14, t, n3, r4 = [0, 0]) {
     isSingleViewFillCanvas: e14.layout.isSingleViewFillCanvas,
     customLayout: e14.layout.customLayout
   }, n3);
-  if (i3) for (let t2 of s3.screenSlices) t2.axCorSag > x.SAGITTAL || (t2.frame = i3, Ns2(e14, t2));
+  if (i3) for (let t2 of s3.screenSlices) t2.axCorSag > x.SAGITTAL || (t2.frame = i3, Ns(e14, t2));
   if (r4[0] !== 0 || r4[1] !== 0) for (let e15 of s3.screenSlices) {
     let t2 = e15.leftTopWidthHeight;
     t2 && (t2[0] += r4[0], t2[1] += r4[1]);
   }
   return s3;
 }
-function Zs2(e14, t, n3, r4) {
+function Zs(e14, t, n3, r4) {
   let i3 = (e15) => {
     let t2 = n3[e15] * r4;
     return Number.isFinite(t2) && t2 > 0 ? Math.round(t2) : 0;
@@ -35137,15 +31003,15 @@ function Zs2(e14, t, n3, r4) {
     Math.max(Math.min(1, t), t - o3 - i3(3))
   ];
 }
-function Qs2(e14) {
-  let t = $s2(e14), { clipRot: n3 } = bs2(Ts2(e14));
+function Qs(e14) {
+  let t = $s(e14), { clipRot: n3 } = bs(Ts(e14));
   if (n3) for (let e15 of t) e15.axCorSag !== x.RENDER && (e15.clipRot = n3);
   return t;
 }
-function $s2(e14) {
-  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = e14.sliceType, a2 = Ts2(e14), o3 = e14.isMultiplanarEqualSize ?? false, s3 = e14.sliceMosaicString ?? "", c2 = e14.heroImageFraction ?? 0;
-  if (e14.customLayout && e14.customLayout.length > 0) return qs2(e14);
-  if (s3.trim().length > 0) return Us2(e14);
+function $s(e14) {
+  let { canvasWH: t, extentsMin: n3, extentsMax: r4 } = e14, i3 = e14.sliceType, a2 = Ts(e14), o3 = e14.isMultiplanarEqualSize ?? false, s3 = e14.sliceMosaicString ?? "", c2 = e14.heroImageFraction ?? 0;
+  if (e14.customLayout && e14.customLayout.length > 0) return qs(e14);
+  if (s3.trim().length > 0) return Us(e14);
   if (i3 === x.RENDER) return [{
     leftTopWidthHeight: [
       0,
@@ -35157,14 +31023,14 @@ function $s2(e14) {
   }];
   let l3 = vec3_exports.create();
   vec3_exports.sub(l3, r4, n3);
-  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = o3 ? Ls2(n3, r4, a2, u3) : Is2(n3, r4, a2);
+  let u3 = Math.max(l3[0], l3[1], l3[2]), d3 = o3 ? Ls(n3, r4, a2, u3) : Is(n3, r4, a2);
   if (i3 !== x.MULTIPLANAR) {
     let n4 = i3, r5 = d3[n4].screen?.fovMM;
     if (!r5) throw Error("Missing fovMM for slice");
-    let a3 = xs2(r5, e14.rotation2D), o4 = Math.min(t[0] / a3[0], t[1] / a3[1]), s4 = Number.isFinite(o4) && o4 > 0, c3 = (e14.isSingleViewFillCanvas ?? true) && s4, l4 = s4 && !c3, u4 = l4 ? a3[0] * o4 : t[0], f3 = l4 ? a3[1] * o4 : t[1];
+    let a3 = xs(r5, e14.rotation2D), o4 = Math.min(t[0] / a3[0], t[1] / a3[1]), s4 = Number.isFinite(o4) && o4 > 0, c3 = (e14.isSingleViewFillCanvas ?? true) && s4, l4 = s4 && !c3, u4 = l4 ? a3[0] * o4 : t[0], f3 = l4 ? a3[1] * o4 : t[1];
     return [{
       ...d3[n4],
-      ...c3 && { screen: zs2(d3[n4].screen, xs2([u4 / o4, f3 / o4], e14.rotation2D)) },
+      ...c3 && { screen: zs(d3[n4].screen, xs([u4 / o4, f3 / o4], e14.rotation2D)) },
       leftTopWidthHeight: [
         (t[0] - u4) / 2,
         (t[1] - f3) / 2,
@@ -35173,7 +31039,7 @@ function $s2(e14) {
       ]
     }];
   }
-  return c2 > 0 && c2 < 1 ? Ws2(e14) : Gs2(e14);
+  return c2 > 0 && c2 < 1 ? Ws(e14) : Gs(e14);
 }
 function ec2(e14, t, n3, r4, i3) {
   let a2 = e14[i3.tileIndex];
@@ -35183,7 +31049,7 @@ function ec2(e14, t, n3, r4, i3) {
   let s3 = Math.max(0, Math.min(1, (n3 - o3[0]) / o3[2])), c2 = Math.max(0, Math.min(1, (r4 - o3[1]) / o3[3]));
   if (a2.mvpMatrix && a2.planeNormal && a2.planePoint) return Ci(s3, c2, a2.mvpMatrix, a2.planeNormal, a2.planePoint);
   if (!a2.screen) return null;
-  let [l3] = As2(t, a2, true), u3 = k(i3.sliceType), d3 = a2.sliceMM === void 0 ? t.getSliceTexFrac(u3) : t.getSliceTexFracAtMM(u3, a2.sliceMM);
+  let [l3] = As(t, a2, true), u3 = k(i3.sliceType), d3 = a2.sliceMM === void 0 ? t.getSliceTexFrac(u3) : t.getSliceTexFracAtMM(u3, a2.sliceMM);
   return wi(s3, c2, l3, t.tex2mm, i3.sliceType, d3);
 }
 function tc(e14, t) {
@@ -35201,7 +31067,7 @@ function tc(e14, t) {
     });
   }
   if (!n3) return null;
-  let [i3, a2] = _s2(t, n3.mvp, n3.ltwh);
+  let [i3, a2] = _s(t, n3.mvp, n3.ltwh);
   return {
     tileIndex: n3.tileIndex,
     x: i3,
@@ -35222,7 +31088,7 @@ function rc(e14, t = [
 ]) {
   let n3 = ic(e14, t);
   if (!n3 || !e14.frame) return n3;
-  let [r4, i3, a2] = Es2[e14.axCorSag], [o3, s3] = [n3[r4], n3[i3]], c2 = [
+  let [r4, i3, a2] = Es[e14.axCorSag], [o3, s3] = [n3[r4], n3[i3]], c2 = [
     null,
     null,
     null
@@ -35242,9 +31108,9 @@ function rc(e14, t = [
   return c2;
 }
 function ic(e14, t) {
-  let n3 = Es2[e14.axCorSag];
+  let n3 = Es[e14.axCorSag];
   if (!n3 || !e14.screen || e14.space === "global3d") return null;
-  let { mnMM: r4, mxMM: i3 } = e14.screen, a2 = ks2(e14, t), o3 = Number.isFinite(a2[2]) && a2[2] > 0 ? a2[2] : 1, s3 = [
+  let { mnMM: r4, mxMM: i3 } = e14.screen, a2 = ks(e14, t), o3 = Number.isFinite(a2[2]) && a2[2] > 0 ? a2[2] : 1, s3 = [
     null,
     null,
     null
@@ -35260,7 +31126,7 @@ function ic(e14, t) {
 }
 function ac(e14, t, n3) {
   let r4 = e14.filter((e15) => e15.frame);
-  if (r4.length === 0) return si2(t, n3, sc(e14, t));
+  if (r4.length === 0) return si(t, n3, sc(e14, t));
   let i3 = [
     t[0],
     t[1],
@@ -35269,7 +31135,7 @@ function ac(e14, t, n3) {
   for (let e15 of r4) {
     let { toAligned: r5, toWorld: a2, halfSpan: o3 } = e15.frame, s3 = ic(e15, [...i3, t[3]]);
     if (!s3) continue;
-    let c2 = vec3_exports.transformMat4(vec3_exports.create(), n3, r5), l3 = si2([
+    let c2 = vec3_exports.transformMat4(vec3_exports.create(), n3, r5), l3 = si([
       0,
       0,
       0,
@@ -35310,7 +31176,7 @@ function sc(e14, t = [
 }
 function cc(e14, t, n3, r4, i3, a2, o3, s3) {
   if (!e14.crossLines || e14.renderOrientation === void 0 || !e14.leftTopWidthHeight) return [];
-  let c2 = e14.renderOrientation, l3 = e14.leftTopWidthHeight, u3 = [], [d3, f3, p3] = Es2[c2], m3 = (n3[p3] + r4[p3]) / 2, h3 = (e15, n4, r5) => {
+  let c2 = e14.renderOrientation, l3 = e14.leftTopWidthHeight, u3 = [], [d3, f3, p3] = Es[c2], m3 = (n3[p3] + r4[p3]) / 2, h3 = (e15, n4, r5) => {
     let i4 = vec4_exports.create();
     return vec4_exports.transformMat4(i4, vec4_exports.fromValues(e15, n4, r5, 1), t), [l3[0] + (i4[0] + 1) * 0.5 * l3[2], l3[1] + (1 - i4[1]) * 0.5 * l3[3]];
   }, g3 = (e15, t2, n4) => {
@@ -35336,10 +31202,10 @@ function cc(e14, t, n3, r4, i3, a2, o3, s3) {
   ];
   for (let { mmValues: e15, dim: t2 } of _3) if (t2 !== p3 && e15.length !== 0) {
     for (let c3 of e15) if (t2 === f3) {
-      let [e16, t3] = h3(...g3(n3[d3], c3, m3)), [l4, f4] = h3(...g3(r4[d3], c3, m3)), p4 = ms2(d3, a2, s3);
+      let [e16, t3] = h3(...g3(n3[d3], c3, m3)), [l4, f4] = h3(...g3(r4[d3], c3, m3)), p4 = ms(d3, a2, s3);
       u3.push(o3(e16, t3, l4, f4, i3, p4));
     } else if (t2 === d3) {
-      let [e16, t3] = h3(...g3(c3, n3[f3], m3)), [l4, d4] = h3(...g3(c3, r4[f3], m3)), p4 = ms2(f3, a2, s3);
+      let [e16, t3] = h3(...g3(c3, n3[f3], m3)), [l4, d4] = h3(...g3(c3, r4[f3], m3)), p4 = ms(f3, a2, s3);
       u3.push(o3(e16, t3, l4, d4, i3, p4));
     }
   }
@@ -35404,7 +31270,7 @@ async function hc(e14) {
 function gc(e14) {
   return e14 === v.DT_COMPLEX64 || e14 === v.DT_COMPLEX128;
 }
-function _c2(e14, t, n3) {
+function _c(e14, t, n3) {
   let r4 = 1;
   for (let i3 = t; i3 <= n3; i3++) r4 *= e14[i3] > 1 ? e14[i3] : 1;
   return r4;
@@ -35412,7 +31278,7 @@ function _c2(e14, t, n3) {
 function vc(e14) {
   return {
     nPoints: e14[4] > 1 ? e14[4] : 1,
-    nTransients: _c2(e14, 5, 7)
+    nTransients: _c(e14, 5, 7)
   };
 }
 function yc(e14, t) {
@@ -35440,7 +31306,7 @@ function xc(e14) {
   }
   return {};
 }
-var Cc2 = {
+var Cc = {
   "1H": 4.65,
   "2H": 4.8,
   "13C": 0,
@@ -35453,7 +31319,7 @@ var wc = {
   "31P": [-20, 10]
 };
 function Tc(e14) {
-  return Cc2[e14] ?? 0;
+  return Cc[e14] ?? 0;
 }
 function Ec() {
   return {
@@ -35470,40 +31336,40 @@ function Ec() {
     isLegendVisible: true
   };
 }
-function Dc2(e14, t) {
+function Dc(e14, t) {
   e14[0] *= 0.5, t[0] *= 0.5;
 }
-function Oc2(e14, t, n3, r4) {
+function Oc(e14, t, n3, r4) {
   if (r4 > 0) for (let i3 = 0; i3 < e14.length; i3++) {
     let a2 = Math.exp(-i3 * n3 * r4);
     e14[i3] *= a2, t[i3] *= a2;
   }
 }
-function kc2(e14, t, n3, r4, i3) {
+function kc(e14, t, n3, r4, i3) {
   if (r4 !== 0 || i3 !== 0) for (let a2 = 0; a2 < e14.length; a2++) {
     let o3 = 2 * Math.PI * (r4 / 360 + n3[a2] * i3), s3 = Math.cos(o3), c2 = Math.sin(o3), l3 = e14[a2], u3 = t[a2];
     e14[a2] = l3 * s3 - u3 * c2, t[a2] = l3 * c2 + u3 * s3;
   }
 }
 function Ac(e14, t, n3, r4, i3, a2, o3) {
-  Oc2(e14, t, i3, o3.apodizeHz ?? 0), o3.halveFirstPoint && Dc2(e14, t), Fc2(e14, t);
+  Oc(e14, t, i3, o3.apodizeHz ?? 0), o3.halveFirstPoint && Dc(e14, t), Fc(e14, t);
   let s3 = e14.length, c2 = Math.ceil(s3 / 2);
   for (let i4 = 0; i4 < s3; i4++) {
     let a3 = (i4 + c2) % s3;
     n3[i4] = e14[a3], r4[i4] = t[a3];
   }
-  kc2(n3, r4, a2, o3.phase0 ?? 0, (o3.phase1Ms ?? 0) / 1e3);
+  kc(n3, r4, a2, o3.phase0 ?? 0, (o3.phase1Ms ?? 0) / 1e3);
 }
-function jc2(e14) {
+function jc(e14) {
   return e14 > 0 && !(e14 & e14 - 1);
 }
-function Mc2(e14) {
+function Mc(e14) {
   if (e14 < 1) return 1;
   let t = 1;
   for (; t < e14; ) t <<= 1;
   return t;
 }
-function Nc2(e14, t) {
+function Nc(e14, t) {
   let n3 = e14.length;
   for (let r4 = 1, i3 = 0; r4 < n3; r4++) {
     let a2 = n3 >> 1;
@@ -35528,7 +31394,7 @@ function Nc2(e14, t) {
     }
   }
 }
-function Pc2(e14, t) {
+function Pc(e14, t) {
   let n3 = e14.length, r4 = new Float64Array(n3), i3 = new Float64Array(n3);
   for (let a2 = 0; a2 < n3; a2++) {
     let o3 = 0, s3 = 0;
@@ -35540,8 +31406,8 @@ function Pc2(e14, t) {
   }
   e14.set(r4), t.set(i3);
 }
-function Fc2(e14, t) {
-  jc2(e14.length) ? Nc2(e14, t) : Pc2(e14, t);
+function Fc(e14, t) {
+  jc(e14.length) ? Nc(e14, t) : Pc(e14, t);
 }
 function Ic(e14, t, n3) {
   switch (n3) {
@@ -35556,7 +31422,7 @@ function Ic(e14, t, n3) {
   }
 }
 function Lc(e14, t) {
-  let { fid: n3, nPoints: r4, nTransients: i3, dwell: a2, spectrometerFreq: o3, nucleus: s3 } = e14, c2 = t.useHz || !o3, l3 = t.ppmRef ?? Tc(s3), u3 = Mc2(r4), d3 = [];
+  let { fid: n3, nPoints: r4, nTransients: i3, dwell: a2, spectrometerFreq: o3, nucleus: s3 } = e14, c2 = t.useHz || !o3, l3 = t.ppmRef ?? Tc(s3), u3 = Mc(r4), d3 = [];
   if (t.average && i3 > 1) {
     let e15 = new Float64Array(u3), t2 = new Float64Array(u3);
     for (let a3 = 0; a3 < i3; a3++) for (let i4 = 0; i4 < r4; i4++) {
@@ -35586,7 +31452,7 @@ function Lc(e14, t) {
     let t2 = a2 > 0 ? (e15 - f3) / (u3 * a2) : e15 - f3;
     m3[e15] = t2, p3[e15] = c2 ? t2 : -t2 / o3 + l3;
   }
-  let h3 = !c2, g3 = h3 ? Rc2(p3) : p3;
+  let h3 = !c2, g3 = h3 ? Rc(p3) : p3;
   return {
     series: d3.map(({ re: e15, im: n4, label: r5 }) => {
       let i4 = new Float64Array(u3), o4 = new Float64Array(u3);
@@ -35596,7 +31462,7 @@ function Lc(e14, t) {
       return {
         label: r5,
         x: g3,
-        y: h3 ? Rc2(s4) : s4
+        y: h3 ? Rc(s4) : s4
       };
     }),
     axis: {
@@ -35607,12 +31473,12 @@ function Lc(e14, t) {
     }
   };
 }
-function Rc2(e14) {
+function Rc(e14) {
   let t = e14.length, n3 = new Float32Array(t);
   for (let r4 = 0; r4 < t; r4++) n3[r4] = e14[t - 1 - r4];
   return n3;
 }
-function zc2(e14, t, n3, r4, i3, a2, o3, s3, c2 = {}) {
+function zc(e14, t, n3, r4, i3, a2, o3, s3, c2 = {}) {
   let l3 = (c2.mode ?? "magnitude") === "magnitude", u3 = new Float32Array(t);
   if (!a2) {
     for (let n4 = 0; n4 < t; n4++) {
@@ -35621,7 +31487,7 @@ function zc2(e14, t, n3, r4, i3, a2, o3, s3, c2 = {}) {
     }
     return u3;
   }
-  let d3 = Mc2(n3), f3 = Math.floor(d3 / 2), p3 = Cc2[o3] ?? 0, m3 = Math.min(s3[0], s3[1]), h3 = Math.max(s3[0], s3[1]), g3 = new Float64Array(d3), _3 = [];
+  let d3 = Mc(n3), f3 = Math.floor(d3 / 2), p3 = Cc[o3] ?? 0, m3 = Math.min(s3[0], s3[1]), h3 = Math.max(s3[0], s3[1]), g3 = new Float64Array(d3), _3 = [];
   for (let e15 = 0; e15 < d3; e15++) {
     let t2 = i3 > 0 ? (e15 - f3) / (d3 * i3) : e15 - f3;
     g3[e15] = t2;
@@ -35681,29 +31547,29 @@ function Bc(e14, t) {
     }
   };
 }
-function Vc2(e14, t) {
+function Vc(e14, t) {
   return e14.kind === "spectroscopy" ? Lc(e14, t) : Bc(e14, t);
 }
-function Hc2(e14) {
+function Hc(e14) {
   return xc(e14);
 }
-function Uc2(e14) {
+function Uc(e14) {
   if (!gc(e14.datatypeCode)) return false;
   let t = e14.dims;
-  return t[1] === 1 && t[2] === 1 && t[3] === 1 || t[4] <= 1 ? false : mc(Hc2(e14));
+  return t[1] === 1 && t[2] === 1 && t[3] === 1 || t[4] <= 1 ? false : mc(Hc(e14));
 }
-function Wc2(e14, t) {
-  let n3 = bc(t instanceof ArrayBuffer ? t : t.buffer.slice(t.byteOffset, t.byteOffset + t.byteLength), e14.datatypeCode), r4 = Hc2(e14), i3 = e14.dims, a2 = Math.max(i3[1], 1) * Math.max(i3[2], 1) * Math.max(i3[3], 1), { nPoints: o3, nTransients: s3 } = vc(i3), c2 = Math.floor(n3.length / 2);
+function Wc(e14, t) {
+  let n3 = bc(t instanceof ArrayBuffer ? t : t.buffer.slice(t.byteOffset, t.byteOffset + t.byteLength), e14.datatypeCode), r4 = Hc(e14), i3 = e14.dims, a2 = Math.max(i3[1], 1) * Math.max(i3[2], 1) * Math.max(i3[3], 1), { nPoints: o3, nTransients: s3 } = vc(i3), c2 = Math.floor(n3.length / 2);
   if (a2 * o3 * s3 > c2) {
     let e15 = a2 * o3;
     s3 = e15 > 0 ? Math.max(1, Math.floor(c2 / e15)) : 1;
   }
-  let { dwell: l3, spectrometerFreq: u3, nucleus: d3 } = yc(e14, r4), f3 = wc[d3] ?? wc["1H"], p3 = zc2(n3, a2, o3, s3, l3, u3, d3, f3, {
+  let { dwell: l3, spectrometerFreq: u3, nucleus: d3 } = yc(e14, r4), f3 = wc[d3] ?? wc["1H"], p3 = zc(n3, a2, o3, s3, l3, u3, d3, f3, {
     mode: "magnitude",
     halveFirstPoint: true
   });
   return {
-    hdr: Gc2(e14),
+    hdr: Gc(e14),
     img: p3,
     complexFID: n3,
     mrsMeta: {
@@ -35715,7 +31581,7 @@ function Wc2(e14, t) {
     }
   };
 }
-function Gc2(e14) {
+function Gc(e14) {
   let t = Li(e14, {
     datatypeCode: v.DT_FLOAT32,
     numBitsPerVoxel: 32,
@@ -35726,16 +31592,16 @@ function Gc2(e14) {
   for (let e15 = 4; e15 <= 7; e15++) t.dims[e15] = 1;
   return t;
 }
-function Kc2(e14, t, n3, r4) {
-  return r4(Gc2(e14.hdr), t, n3);
+function Kc(e14, t, n3, r4) {
+  return r4(Gc(e14.hdr), t, n3);
 }
-async function qc2(e14) {
+async function qc(e14) {
   let t = new CompressionStream("gzip"), n3 = t.writable.getWriter();
   n3.write(new Uint8Array(e14)).catch((e15) => a.error("NVGz compress write error", e15));
   let r4 = n3.close().catch((e15) => a.error("NVGz compress close error", e15)), i3 = new Response(t.readable), a2 = new Uint8Array(await i3.arrayBuffer());
   return await r4, a2;
 }
-function Jc2(e14, t) {
+function Jc(e14, t) {
   let n3 = 0;
   for (let t2 of e14) n3 += t2.byteLength;
   let r4 = t === void 0 ? n3 : Math.min(n3, t);
@@ -35748,15 +31614,15 @@ function Jc2(e14, t) {
   }
   return i3;
 }
-async function Yc2(e14, t = Infinity, n3) {
-  let r4 = await Zc2(e14, t, n3);
+async function Yc(e14, t = Infinity, n3) {
+  let r4 = await Zc(e14, t, n3);
   return r4.byteOffset === 0 && r4.byteLength === r4.buffer.byteLength ? r4.buffer : r4.buffer.slice(r4.byteOffset, r4.byteOffset + r4.byteLength);
 }
-async function Xc2(e14, t = Infinity) {
+async function Xc(e14, t = Infinity) {
   let n3 = e14 instanceof Uint8Array ? e14 : new Uint8Array(e14);
-  return n3.byteLength >= 2 && n3[0] === 31 && n3[1] === 139 ? Yc2(n3, t) : e14 instanceof Uint8Array ? e14.byteOffset === 0 && e14.byteLength === e14.buffer.byteLength ? e14.buffer : e14.buffer.slice(e14.byteOffset, e14.byteOffset + e14.byteLength) : e14;
+  return n3.byteLength >= 2 && n3[0] === 31 && n3[1] === 139 ? Yc(n3, t) : e14 instanceof Uint8Array ? e14.byteOffset === 0 && e14.byteLength === e14.buffer.byteLength ? e14.buffer : e14.buffer.slice(e14.byteOffset, e14.byteOffset + e14.byteLength) : e14;
 }
-async function Zc2(e14, t = Infinity, n3) {
+async function Zc(e14, t = Infinity, n3) {
   let r4 = n3 ?? (e14[0] === 31 && e14[1] === 139 && e14[2] === 8 ? "gzip" : e14[0] === 120 && (e14[1] === 1 || e14[1] === 94 || e14[1] === 156 || e14[1] === 218) ? "deflate" : "deflate-raw"), i3 = Number.isFinite(t) ? Math.min(65536, Math.max(1024, Math.floor(t / 1032))) : Math.max(1, e14.byteLength), a2 = 0, o3 = new ReadableStream({ pull(t2) {
     if (a2 >= e14.byteLength) return t2.close();
     t2.enqueue(e14.slice(a2, a2 + i3)), a2 += i3;
@@ -35767,9 +31633,9 @@ async function Zc2(e14, t = Infinity, n3) {
     if (c2 += n4.byteLength, c2 > t) throw await o3.cancel(), RangeError(`NVGz: inflated data exceeds ${t} bytes`);
     s3.push(n4);
   }
-  return Jc2(s3);
+  return Jc(s3);
 }
-async function Qc2(e14, t) {
+async function Qc(e14, t) {
   let n3 = e14.getReader(), r4 = [], i3 = 0;
   try {
     for (; i3 < t; ) {
@@ -35781,9 +31647,9 @@ async function Qc2(e14, t) {
     await n3.cancel().catch(() => {
     });
   }
-  return Jc2(r4, t);
+  return Jc(r4, t);
 }
-async function $c2(e14, t, n3) {
+async function $c(e14, t, n3) {
   let r4 = e14.getReader(), i3 = new Uint8Array(n3), a2 = t + n3, o3 = 0, s3 = 0;
   try {
     for (; s3 < n3; ) {
@@ -36030,7 +31896,7 @@ async function ml(e14, t, n3 = null) {
   if (!n3) throw Error("pairedImgData not set");
   let _3 = new Uint8Array(n3);
   if (_3[0] === 31 && _3[1] === 139 && _3[2] === 8 || _3.length < g3) try {
-    let e15 = await Yc2(_3);
+    let e15 = await Yc(_3);
     return ra(r4, e15), {
       hdr: r4,
       img: e15
@@ -36285,7 +32151,7 @@ function El(e14, t, n3 = null) {
 }
 async function Dl(e14, t = false) {
   if (e14.byteLength < 40) throw Error(`File too small to be MAT v4: bytes = ${e14.byteLength}`);
-  let n3 = await Xc2(e14), r4 = n3.byteLength, i3 = new DataView(n3), a2 = new TextDecoder("utf-8"), o3 = new Uint8Array(n3), s3 = 0, c2 = {}, l3 = (e15) => Math.floor(e15 / 10) % 10, u3 = (e15, t2, n4) => {
+  let n3 = await Xc(e14), r4 = n3.byteLength, i3 = new DataView(n3), a2 = new TextDecoder("utf-8"), o3 = new Uint8Array(n3), s3 = 0, c2 = {}, l3 = (e15) => Math.floor(e15 / 10) % 10, u3 = (e15, t2, n4) => {
     let r5 = new Uint8Array(o3.subarray(t2, n4));
     return e15 === 1 ? new Float32Array(r5.buffer) : e15 === 2 ? new Int32Array(r5.buffer) : e15 === 3 ? new Int16Array(r5.buffer) : e15 === 4 ? new Uint16Array(r5.buffer) : e15 === 5 ? new Uint8Array(r5.buffer) : new Float64Array(r5.buffer);
   }, d3 = () => {
@@ -36521,7 +32387,7 @@ var Vl = ["mgh", "mgz"];
 async function Hl(e14, t = "", n3 = null) {
   let r4;
   try {
-    r4 = new Uint8Array(await Xc2(e14));
+    r4 = new Uint8Array(await Xc(e14));
   } catch (e15) {
     throw a.error("Failed to decompress MGZ file.", e15), e15;
   }
@@ -36694,7 +32560,7 @@ async function Gl(e14, t, n3 = null) {
     ]
   ], i3[a2] === 13 && a2++, i3[a2] === 10 && a2++, l3.vox_offset = a2;
   let h3;
-  return h3 = d3 && n3 ? n3.slice(0) : e14.slice(l3.vox_offset), u3 && (h3 = await Yc2(new Uint8Array(h3))), ra(l3, h3), {
+  return h3 = d3 && n3 ? n3.slice(0) : e14.slice(l3.vox_offset), u3 && (h3 = await Yc(new Uint8Array(h3))), ra(l3, h3), {
     hdr: l3,
     img: h3
   };
@@ -36722,7 +32588,7 @@ async function Yl(e14, t, n3 = null) {
     1
   ]);
   if (e14.byteLength < 20) throw Error(`File too small to be MIF: bytes = ${e14.byteLength}`);
-  e14 = await Xc2(e14);
+  e14 = await Xc(e14);
   let i3 = e14.byteLength, a2 = new Uint8Array(e14), o3 = 0, s3 = () => {
     for (; o3 < i3 && a2[o3] === 10; ) o3++;
     let t2 = o3;
@@ -36836,7 +32702,7 @@ var eu = class {
   async extract(e14) {
     let t = e14.startsAt, n3 = new Uint8Array(this.#e.buffer.slice(t, t + e14.compressedSize));
     if (e14.compressionMethod === 0) return n3;
-    if (e14.compressionMethod === 8) return Zc2(n3, Infinity, "deflate-raw");
+    if (e14.compressionMethod === 8) return Zc(n3, Infinity, "deflate-raw");
     throw Error(`Unsupported compression method: ${e14.compressionMethod}`);
   }
   read() {
@@ -37255,7 +33121,7 @@ async function uu(e14, t, n3 = null) {
   if (l3 && !n3) throw Error("NRRD: detached header requires paired image data");
   if (!p3 || m3 >= p3.byteLength) throw Error(`NRRD: data offset (${m3}) out of range`);
   let h3 = p3.slice(m3);
-  s3 && (h3 = await Yc2(new Uint8Array(h3)));
+  s3 && (h3 = await Yc(new Uint8Array(h3)));
   let g3 = r4.numBitsPerVoxel / 8, _3 = r4.dims.slice(1, r4.dims[0] + 1).reduce((e15, t2) => e15 * Math.max(1, t2), 1) * g3;
   if (h3.byteLength < _3) throw Error(`NRRD: image data size mismatch (expected ${_3}, got ${h3.byteLength})`);
   return h3.byteLength > _3 && (h3 = h3.slice(0, _3)), ra(r4, h3), {
@@ -37745,7 +33611,7 @@ async function Ju(e14, t, n3) {
       return qu(e14, n3);
     case Fu.deflate:
     case Fu.deflateAdobe:
-      return Zc2(e14);
+      return Zc(e14);
     case 6:
     case 7:
       throw Error("TIFF: JPEG-compressed TIFF is not supported; re-export with LZW, Deflate or no compression");
@@ -37862,7 +33728,7 @@ function $u(e14) {
     y: n3 / i3
   };
 }
-function ed2(e14, t) {
+function ed(e14, t) {
   let [n3, r4, i3] = e14, [a2, o3, s3] = t;
   return [
     a2,
@@ -37883,7 +33749,7 @@ function ed2(e14, t) {
     1
   ];
 }
-function nd2(e14) {
+function nd(e14) {
   let t = Gu(e14);
   return {
     tiff: e14,
@@ -37892,18 +33758,18 @@ function nd2(e14) {
     lsm: ju(e14.ifds[0]?.tags.get(Mu)?.values)
   };
 }
-function rd2(e14) {
+function rd(e14) {
   return e14.ome ? Eu(e14.ome) : e14.lsm?.channels ?? e14.imagej?.channels ?? 1;
 }
 function id(e14) {
   return e14.ome ? e14.ome.sizeT : e14.lsm?.frames ?? e14.imagej?.frames ?? 1;
 }
-function od2(e14, t = {}) {
+function od(e14, t = {}) {
   let n3 = e14.tiff.ifds.length, r4 = t.channel ?? 0, i3 = t.timepoint ?? 0;
   for (let [t2, n4, a3] of [[
     "channel",
     r4,
-    rd2(e14)
+    rd(e14)
   ], [
     "timepoint",
     i3,
@@ -37939,7 +33805,7 @@ function od2(e14, t = {}) {
   }
   return Array.from({ length: n3 }, (e15, t2) => t2);
 }
-function sd2(e14) {
+function sd(e14) {
   let { bitsPerSample: t, sampleFormat: n3 } = e14;
   return n3 === Iu.float ? {
     code: t === 64 ? v.DT_FLOAT64 : v.DT_FLOAT32,
@@ -37964,7 +33830,7 @@ function sd2(e14) {
     bits: 32
   };
 }
-function cd2(e14, t) {
+function cd(e14, t) {
   let n3 = e14.ome?.spacingUm ?? e14.lsm?.spacingUm, r4 = n3?.[0] ?? 0, i3 = n3?.[1] ?? 0, a2 = n3?.[2] ?? 0;
   if (r4 === 0 || i3 === 0) {
     let t2 = $u(e14.tiff.ifds[0]);
@@ -37977,10 +33843,10 @@ function cd2(e14, t) {
   ];
 }
 async function ld(e14, t = {}) {
-  let n3 = od2(e14, t), r4 = await Qu(e14.tiff, n3[0]), { width: i3, height: a2, samplesPerPixel: o3 } = r4, s3 = e14.lsm ? t.channel ?? 0 : 0, c2 = !e14.lsm && o3 >= 3 && r4.bitsPerSample === 8, l3 = i3 * a2, u3 = n3.length, d3 = c2 ? {
+  let n3 = od(e14, t), r4 = await Qu(e14.tiff, n3[0]), { width: i3, height: a2, samplesPerPixel: o3 } = r4, s3 = e14.lsm ? t.channel ?? 0 : 0, c2 = !e14.lsm && o3 >= 3 && r4.bitsPerSample === 8, l3 = i3 * a2, u3 = n3.length, d3 = c2 ? {
     code: v.DT_RGBA32,
     bits: 32
-  } : sd2(r4), f3 = c2 ? 4 : 1, p3 = c2 ? new Uint8Array(l3 * u3 * 4) : new r4.data.constructor(l3 * u3);
+  } : sd(r4), f3 = c2 ? 4 : 1, p3 = c2 ? new Uint8Array(l3 * u3 * 4) : new r4.data.constructor(l3 * u3);
   for (let t2 = 0; t2 < u3; t2++) {
     let u4 = t2 === 0 ? r4 : await Qu(e14.tiff, n3[t2]);
     if (u4.width !== i3 || u4.height !== a2) throw Error(`TIFF: plane ${n3[t2]} is ${u4.width}x${u4.height}, expected ${i3}x${a2}`);
@@ -38001,14 +33867,14 @@ async function ld(e14, t = {}) {
       a2,
       u3
     ],
-    spacingUm: cd2(e14, u3),
+    spacingUm: cd(e14, u3),
     datatypeCode: d3.code,
     bitsPerVoxel: d3.bits,
     img: p3
   };
 }
-function ud2(e14) {
-  let [t, n3, r4] = e14.spacingUm, i3 = ed2(e14.dims, [
+function ud(e14) {
+  let [t, n3, r4] = e14.spacingUm, i3 = ed(e14.dims, [
     t,
     -n3,
     -r4
@@ -38020,7 +33886,7 @@ function ud2(e14) {
     i3.slice(12, 16)
   ];
 }
-var fd3 = /* @__PURE__ */ r({
+var fd2 = /* @__PURE__ */ r({
   extensions: () => pd,
   read: () => md,
   type: () => "nii"
@@ -38031,7 +33897,7 @@ var pd = [
   "lsm"
 ];
 async function md(e14, t, n3 = null) {
-  let r4 = nd2(Vu(await Xc2(e14))), i3 = rd2(r4), a2 = id(r4);
+  let r4 = nd(Vu(await Xc(e14))), i3 = rd(r4), a2 = id(r4);
   i3 > 1 && a.warn(`TIFF has ${i3} channels; loading channel 0 only. Use loadTiffVolumes to load them all.`), a2 > 1 && a.warn(`TIFF has ${a2} timepoints; loading timepoint 0 only. Use loadTiffVolumes with timepoint for others.`);
   let o3 = await ld(r4, {
     channel: 0,
@@ -38055,7 +33921,7 @@ async function md(e14, t, n3 = null) {
     0,
     0,
     0
-  ], s3.xyzt_units = Hi(s3.xyzt_units, 3), s3.affine = ud2(o3), s3.datatypeCode = o3.datatypeCode, s3.numBitsPerVoxel = o3.bitsPerVoxel, s3.description = o3.name.slice(0, 80), {
+  ], s3.xyzt_units = Hi(s3.xyzt_units, 3), s3.affine = ud(o3), s3.datatypeCode = o3.datatypeCode, s3.numBitsPerVoxel = o3.bitsPerVoxel, s3.description = o3.name.slice(0, 80), {
     hdr: s3,
     img: o3.img
   };
@@ -38159,7 +34025,7 @@ var xd = {
   "./npy.ts": tu,
   "./nrrd.ts": cu,
   "./src.ts": du,
-  "./tiff.ts": fd3,
+  "./tiff.ts": fd2,
   "./vmr.ts": hd
 };
 var Sd = /* @__PURE__ */ r({
@@ -38219,7 +34085,7 @@ async function Ad(e14, t, n3, r4) {
   let i3 = il(e14), a2 = Od.get(i3);
   if (!a2) throw Error(`No volume writer available for extension: ${i3}`);
   let o3 = await a2.write(t, n3, r4);
-  return e14.toLowerCase().endsWith(".gz") ? (await qc2(new Uint8Array(o3))).buffer : o3;
+  return e14.toLowerCase().endsWith(".gz") ? (await qc(new Uint8Array(o3))).buffer : o3;
 }
 function jd() {
   return kd();
@@ -38283,11 +34149,11 @@ function Ud(e14, t) {
   return Hd({
     readHeader: async (t2) => {
       let n3 = await Vd(e14);
-      return n3 ? Qc2(n3, t2) : null;
+      return n3 ? Qc(n3, t2) : null;
     },
     readImage: async (t2, n3) => {
       let r4 = await Vd(e14);
-      return r4 ? $c2(r4, t2, n3) : null;
+      return r4 ? $c(r4, t2, n3) : null;
     }
   }, t);
 }
@@ -38378,8 +34244,8 @@ function Yd(e14, t, n3 = "", r4 = Infinity) {
     e14 = n4.hdr, t = n4.img;
   }
   let i3 = null;
-  if (Uc2(e14)) {
-    let n4 = Wc2(e14, t);
+  if (Uc(e14)) {
+    let n4 = Wc(e14, t);
     e14 = n4.hdr, t = n4.img, i3 = {
       complexFID: n4.complexFID,
       mrsMeta: n4.mrsMeta
@@ -38480,7 +34346,7 @@ var Xd = class {
       get imgRAS() {
         let n3 = e14._dataVersion ?? 0;
         if (t._cachedImgRASVol === e14 && t._cachedImgRASVersion === n3 && t._cachedImgRAS) return t._cachedImgRAS;
-        let r4 = Fa2(e14);
+        let r4 = Fa(e14);
         return t._cachedImgRAS = r4, t._cachedImgRASVol = e14, t._cachedImgRASVersion = n3, r4;
       }
     };
@@ -38538,7 +34404,7 @@ var Xd = class {
         dimZ: e14.dimsRAS?.[3] ?? 0
       },
       makeScalarOverlay(t, n3) {
-        return Kc2(e14, t, n3, Yd);
+        return Kc(e14, t, n3, Yd);
       },
       voxelCenterMm(t) {
         let n3 = e14.dimsRAS;
@@ -38692,7 +34558,7 @@ function of(t, n3, r4) {
   let l3 = Ee(n3) ?? n3.colormapLabel;
   return {
     paqdData: c2,
-    lut256: za2(l3.lut, l3.min ?? 0)
+    lut256: za(l3.lut, l3.min ?? 0)
   };
 }
 var sf = new Float32Array([
@@ -39492,7 +35358,7 @@ function Mp(e14, t, n3) {
   let r4 = new Uint8ClampedArray(t * 4);
   for (let e15 = 3; e15 < r4.length; e15 += 4) r4[e15] = 255;
   for (let { plane: i3, calMin: a2, calMax: o3, colormap: s3 } of n3.layers) {
-    let c2 = Ye2(s3, n3.invert), l3 = o3 - a2, u3 = i3 * t, d3 = o3 / 2 - a2 / 2, f3 = Math.abs(a2) < 1e305 && Number.isFinite(l3) ? (e15) => (e15 - a2) * 255 / l3 : (e15) => (e15 / 2 - a2 / 2) / d3 * 255, p3 = (t2) => {
+    let c2 = Ye(s3, n3.invert), l3 = o3 - a2, u3 = i3 * t, d3 = o3 / 2 - a2 / 2, f3 = Math.abs(a2) < 1e305 && Number.isFinite(l3) ? (e15) => (e15 - a2) * 255 / l3 : (e15) => (e15 / 2 - a2 / 2) / d3 * 255, p3 = (t2) => {
       let n4 = f3(e14[u3 + t2]);
       return (n4 > 0 ? n4 < 255 ? Math.round(n4) : 255 : 0) * 4;
     };
@@ -39576,7 +35442,7 @@ var Lp = class {
     if (n3 === void 0) {
       n3 = this._rows.size, this._rows.set(t, n3);
       let r4 = new Uint8Array((n3 + 1) * 1024);
-      r4.set(this.data), r4.set(Ye2(e14), n3 * 1024), this.data = r4, this.version++;
+      r4.set(this.data), r4.set(Ye(e14), n3 * 1024), this.data = r4, this.version++;
     }
     return n3;
   }
@@ -40026,9 +35892,9 @@ function Em(e14) {
 function Om(e14) {
   let { width: t, height: n3 } = e14;
   try {
-    let r4 = dt2(t, n3);
+    let r4 = dt(t, n3);
     if (!r4) throw Error("OffscreenCanvas 2D context unavailable");
-    let i3 = ft2(r4, e14, 0, 0, t, n3), a2 = new Uint8Array(t * n3);
+    let i3 = ft(r4, e14, 0, 0, t, n3), a2 = new Uint8Array(t * n3);
     for (let e15 = 0; e15 < a2.length; e15++) a2[e15] = i3[e15 * 4];
     return {
       samples: a2,
@@ -40125,7 +35991,7 @@ async function zm(e14, t, n3) {
     if (a2 += o3.byteLength, a2 > t) throw await r4.cancel(), Error(`Reply over ${t} bytes`);
     i3.push(o3);
   }
-  return i3.length === 1 ? i3[0] : Jc2(i3);
+  return i3.length === 1 ? i3[0] : Jc(i3);
 }
 var Bm = class {
   constructor(e14, t = {}) {
@@ -40199,7 +36065,7 @@ var Bm = class {
   }
   async fetchTileBytes(e14, t, n3, r4) {
     let i3 = t.fileUrl ? this.resolve(t.fileUrl) : this.tileSourceUrl(e14), a2 = this.tileFragments(t), o3 = await Promise.all(a2.map((e15) => this.fetchFragment(i3, e15, n3, r4)));
-    return o3.length === 1 ? o3[0] : Jc2(o3);
+    return o3.length === 1 ? o3[0] : Jc(o3);
   }
   async fetchIccProfile(e14) {
     let t = this.manifest.iccProfile;
@@ -40665,7 +36531,7 @@ var Rh = class e12 extends EventTarget {
       0.831,
       0.812,
       0.24
-    ], this.stats = Ih(), this._cache = new Kf(t.maxCacheBytes ?? vh, (e15) => e15.bytes, (e15) => e15.bitmap?.close(), true), this._maxConcurrentLoads = Ah(t.maxConcurrentLoads ?? Oh), this._colorManagement = t.colorManagement ?? true, this._channels = _h(st2(this.manifest)), this._setShown(this._channels), this._rgb = at(this.manifest), this._source = t.source ?? new Bm(e14), ct2(this.manifest, !!this._source.fetchTileSamples, !t.source), this._ownsSource = t.ownsSource ?? true, this._source.bind({
+    ], this.stats = Ih(), this._cache = new Kf(t.maxCacheBytes ?? vh, (e15) => e15.bytes, (e15) => e15.bitmap?.close(), true), this._maxConcurrentLoads = Ah(t.maxConcurrentLoads ?? Oh), this._colorManagement = t.colorManagement ?? true, this._channels = _h(st(this.manifest)), this._setShown(this._channels), this._rgb = at(this.manifest), this._source = t.source ?? new Bm(e14), ct(this.manifest, !!this._source.fetchTileSamples, !t.source), this._ownsSource = t.ownsSource ?? true, this._source.bind({
       resolveUrl: (e15) => this.resolveUrl(e15),
       addWireBytes: (e15) => {
         this.stats.wireBytes += e15;
@@ -40819,7 +36685,7 @@ var Rh = class e12 extends EventTarget {
       visible: r4.visible ?? n3.visible
     };
     if (i3.calMin ??= NaN, i3.calMax ??= NaN, Number.isFinite(i3.calMin) && Number.isFinite(i3.calMax) && i3.calMax <= i3.calMin) throw RangeError(`NVSlide channel ${e14} needs calMin < calMax, got ${i3.calMin}, ${i3.calMax}`);
-    if (!G2(i3.colormap)) throw RangeError(`Unknown colormap "${i3.colormap}"`);
+    if (!G(i3.colormap)) throw RangeError(`Unknown colormap "${i3.colormap}"`);
     let a2 = [...this._channels];
     a2[e14] = i3, this._channels = _h(a2), ("calMin" in t || "calMax" in t) && (Number.isFinite(i3.calMin) || Number.isFinite(i3.calMax) ? this._userWindows.add(e14) : this._userWindows.delete(e14)), this._setShown(a2), this._rerender();
   }
@@ -41348,10 +37214,10 @@ var Rh = class e12 extends EventTarget {
   }
   _residentSamples(e14, t, n3) {
     let { samples: r4, channels: i3 } = e14, a2 = e14.level.index;
-    r4 || (this._pixelReader ??= dt2(1, 1));
+    r4 || (this._pixelReader ??= dt(1, 1));
     let o3 = r4 ? null : this._pixelReader, { bitmap: c2 } = e14;
     if (!r4 && !(o3 && c2)) return this._missingSamples("uncached");
-    let l3 = o3 && c2 && ft2(o3, c2, t, n3, 1, 1), u3 = r4 ? n3 * r4.width + t : 0, d3 = r4 ? r4.planes ?? 1 : 4, f3 = this.manifest.channelInfo;
+    let l3 = o3 && c2 && ft(o3, c2, t, n3, 1, 1), u3 = r4 ? n3 * r4.width + t : 0, d3 = r4 ? r4.planes ?? 1 : 4, f3 = this.manifest.channelInfo;
     return this._channels.map(({ name: e15 }, t2) => {
       let n4 = i3 ? i3.indexOf(t2) : t2;
       if (!this._channels[t2]?.visible) return this._missingSample(t2, "hidden", a2);
@@ -41359,7 +37225,7 @@ var Rh = class e12 extends EventTarget {
       let o4 = r4 ? r4.samples[n4 * r4.width * r4.height + u3] : l3?.[n4], s3 = f3?.[t2]?.kind === "label" ? void 0 : f3?.[t2]?.storedToValue, c3 = !!s3 && s3.quantized !== false, p3 = {
         channel: t2,
         name: e15,
-        value: lt2(o4, s3),
+        value: lt(o4, s3),
         stored: o4,
         level: a2,
         exact: a2 === 0 && !c3
@@ -42348,7 +38214,7 @@ function t_(e14, t, n3, r4, i3, a2, o3, s3, c2, l3) {
     o3[1] ?? 1,
     o3[2] ?? 1,
     o3[3] ?? 1
-  ], _3 = f3.map((e15, t2) => G3(a2, e15, {
+  ], _3 = f3.map((e15, t2) => G2(a2, e15, {
     x: m3,
     y: h3 + u3 + t2 * d3,
     sizePx: u3,
@@ -42400,7 +38266,7 @@ function a_(e14, t, n3, r4, i3, a2 = 6, o3 = 12, s3 = 2 * a2) {
   let c2 = n3 - e14, l3 = r4 - t, u3 = Math.hypot(c2, l3);
   if (u3 === 0 || i3 <= 0) return [];
   let [d3, f3] = r_(c2, l3, u3), p3 = a2 * 3;
-  return K4(u3, i3, a2, o3, s3).map(({ value: n4, t: r5 }) => ({
+  return K3(u3, i3, a2, o3, s3).map(({ value: n4, t: r5 }) => ({
     str: `${n4}`,
     x: e14 + r5 * c2 + d3 * p3,
     y: t + r5 * l3 + f3 * p3
@@ -42495,7 +38361,7 @@ function d_(e14) {
 function f_(e14, t, n3, r4, i3, a2 = "mm") {
   let o3 = t.rulerFontSize * i3, s3 = o3 > 0 ? o3 : n3.fontPx * 0.8, c2 = (o3 > 0 ? o3 : n3.fontPx) * 0.5, l3 = t.measureLineColor, u3 = t.rulerWidth, d3 = t.rulerTickWidth || u3, f3 = t.rulerTickLength, p3 = Math.max(t.rulerTickGap, d3 + 2 * i3), m3 = t.measureTextColor, h3 = d_(m3), g3 = [], _3 = [];
   for (let { sx: i4, sy: o4, ex: v3, ey: y3, distance: b3, label: x3 } of e14) {
-    G4([i4, o4], [v3, y3], b3, f3, p3).forEach(([e16, t2, n4, i5], a3) => {
+    G3([i4, o4], [v3, y3], b3, f3, p3).forEach(([e16, t2, n4, i5], a3) => {
       g3.push(r4(e16, t2, n4, i5, a3 < 3 ? u3 : d3, l3));
     });
     let e15 = x3 ?? o_(b3, t.isMeasureUnitsVisible, a2);
@@ -42567,7 +38433,7 @@ function g_(e14, t, n3, r4) {
   ] : a2.style.strokeColor, p3 = a2.style.strokeWidth;
   for (let i4 of t) {
     if (i4.axCorSag !== c2) continue;
-    let t2 = vs2(i4);
+    let t2 = vs(i4);
     if (!t2) continue;
     let { mvp: a3, ltwh: m3, pn: h3, pp: g3 } = t2;
     if (!po(s3, h3, g3, m_(e14, h3))) continue;
@@ -42580,7 +38446,7 @@ function g_(e14, t, n3, r4) {
       ];
       c2 === x.AXIAL ? (l4[0] += n4, l4[1] += r5) : c2 === x.CORONAL ? (l4[0] += n4, l4[2] += r5) : (l4[1] += n4, l4[2] += r5);
       let u4 = i4.frame ? fo(co(l4, c2), c2, h3, g3) : l4;
-      _3.push(_s2(u4, a3, m3));
+      _3.push(_s(u4, a3, m3));
     }
     for (let e15 = 0; e15 < h_; e15++) {
       let t3 = _3[e15], i5 = _3[(e15 + 1) % h_];
@@ -42602,11 +38468,11 @@ function __(e14, t, n3, r4, i3, a2, o3, s3) {
   if (!f3) return o3;
   for (let [o4, s4] of t.entries()) {
     if (s4.axCorSag !== l3.sliceType) continue;
-    let t2 = vs2(s4);
+    let t2 = vs(s4);
     if (!t2) continue;
     let { mvp: p3, ltwh: m3, pn: h3, pp: g3 } = t2;
     if (!po(f3, h3, g3, m_(e14, h3)) || l3.shape?.type === "text" && !e14._persistedAnnotationScreenShapes.some((e15) => e15.id === l3.id && e15.tileIndex === o4)) continue;
-    let _3 = (l3.shape ? c2.controlPoints : Vo(l3.polygons)).map((e15) => _s2(fo(e15, l3.sliceType, h3, g3), p3, m3));
+    let _3 = (l3.shape ? c2.controlPoints : Vo(l3.polygons)).map((e15) => _s(fo(e15, l3.sliceType, h3, g3), p3, m3));
     for (let [e15, t3] of _3) {
       let o5 = u3;
       r4.push(e15 - o5, t3 - o5, 1, 1, 1, 0.9), r4.push(e15 + o5, t3 - o5, 1, 1, 1, 0.9), r4.push(e15 + o5, t3 + o5, 1, 1, 1, 0.9), r4.push(e15 - o5, t3 + o5, 1, 1, 1, 0.9), i3.push(d3, d3 + 1, d3 + 2), i3.push(d3, d3 + 2, d3 + 3), d3 += 4, a2.push(n3(e15 - o5, t3 - o5, e15 + o5, t3 - o5, 1, [
@@ -42872,10 +38738,10 @@ function N_(e14, t, n3, r4 = 1) {
   if (a2.length === 0) return i3;
   let o3 = Ki(e14).label, s3 = e14.annotationCalibration, c2 = a2.map(mo);
   for (let [l3, u3] of t.entries()) {
-    let t2 = vs2(u3);
+    let t2 = vs(u3);
     if (!t2) continue;
     let { mvp: d3, ltwh: f3, pn: p3, pp: m3 } = t2, h3 = m_(e14, p3), g3 = (e15, t3) => {
-      let [n4, r5] = _s2(fo(e15, t3, p3, m3), d3, f3);
+      let [n4, r5] = _s(fo(e15, t3, p3, m3), d3, f3);
       return {
         x: n4,
         y: r5
@@ -42932,19 +38798,19 @@ function N_(e14, t, n3, r4 = 1) {
               id: d4.id,
               ...b3.end,
               text: u4
-            }, p4 = fe3(f4, c3, t4), m4 = Math.min(1, o4 / p4.width, s4 / p4.height);
+            }, p4 = fe2(f4, c3, t4), m4 = Math.min(1, o4 / p4.width, s4 / p4.height);
             m4 < 1 && (c3 = {
               ...c3,
               sizePx: c3.sizePx * m4,
               outlineWidthPx: c3.outlineWidthPx * m4
-            }, p4 = fe3(f4, c3, t4));
+            }, p4 = fe2(f4, c3, t4));
             let h4 = l_(p4.x, p4.y, p4.width, p4.height, [0, 0], [
               i4,
               a3,
               i4 + o4,
               a3 + s4
             ]);
-            (h4.x !== p4.x || h4.y !== p4.y) && (p4 = fe3({
+            (h4.x !== p4.x || h4.y !== p4.y) && (p4 = fe2({
               ...f4,
               x: f4.x + h4.x - p4.x,
               y: f4.y + h4.y - p4.y
@@ -43281,7 +39147,7 @@ function X_(e14) {
   if (Math.min(o3, s3) < L_(e14)) return;
   let [c2, l3, u3, d3] = r4, f3 = iv(e14, i3 + o3 / 2, a2 + s3 / 2), p3 = iv(e14, c2 + u3 / 2, l3 + d3 / 2);
   if (!f3 || !p3) return;
-  let m3 = e14.model.scene, h3 = m3.pan2Dxyzmm[3], g3 = h3 * Math.min(u3 / o3, d3 / s3), _3 = Y_(e14, n3.tileIndex) ?? 10, v3 = Math.max(h3, Math.min(g3, _3)), y3 = oi2(m3.pan2Dxyzmm, v3, f3, ...js2(e14.model, e14.view?.screenSlices));
+  let m3 = e14.model.scene, h3 = m3.pan2Dxyzmm[3], g3 = h3 * Math.min(u3 / o3, d3 / s3), _3 = Y_(e14, n3.tileIndex) ?? 10, v3 = Math.max(h3, Math.min(g3, _3)), y3 = oi(m3.pan2Dxyzmm, v3, f3, ...js(e14.model, e14.view?.screenSlices));
   e14.setCrosshairPos(f3);
   let b3 = h3 / v3;
   for (let e15 = 0; e15 < 3; e15++) m3.pan2Dxyzmm[e15] = y3[e15] + (p3[e15] - f3[e15]) * b3;
@@ -43305,7 +39171,7 @@ function $_(e14) {
 function ev(e14) {
   let t = e14._pan2DxyzmmAtDragStart;
   if (!t) return;
-  let n3 = e14.dragEndXY[1] - e14.dragStartXY[1], r4 = ni2(t[3] + n3 * 0.01, t[3]), i3 = e14.model.scene.pan2Dxyzmm[3] - r4;
+  let n3 = e14.dragEndXY[1] - e14.dragStartXY[1], r4 = ni(t[3] + n3 * 0.01, t[3]), i3 = e14.model.scene.pan2Dxyzmm[3] - r4;
   e14.model.scene.pan2Dxyzmm[3] = r4, nv(e14, r4);
   let a2 = e14.model.scene2mm(e14.model.scene.crosshairPos);
   e14.model.scene.pan2Dxyzmm[0] += i3 * a2[0], e14.model.scene.pan2Dxyzmm[1] += i3 * a2[1], e14.model.scene.pan2Dxyzmm[2] += i3 * a2[2], fg(e14);
@@ -43347,7 +39213,7 @@ function ov(e14, t, n3) {
 }
 function sv(e14, t, n3, r4) {
   let i3 = e14.model.annotation;
-  return ss2(t, n3, i3.style, i3.activeLabel, i3.activeGroup, r4);
+  return ss(t, n3, i3.style, i3.activeLabel, i3.activeGroup, r4);
 }
 function cv(e14, t) {
   (t || e14.model._annotationPreview === e14._dragPreview) && (e14.model._annotationPreview = t), e14._dragPreview = t;
@@ -43355,10 +39221,10 @@ function cv(e14, t) {
 function lv(e14) {
   let t = e14._angleArm;
   if (!t) return null;
-  let n3 = e14.view?.screenSlices[t.hit.tileIndex], r4 = n3 && vs2(n3);
+  let n3 = e14.view?.screenSlices[t.hit.tileIndex], r4 = n3 && vs(n3);
   if (!r4 || n3.axCorSag !== t.hit.sliceType || !po(t.mm[1], r4.pn, r4.pp, m_(e14.model, r4.pn))) return e14._cancelAngle(), null;
   let { mvp: i3, ltwh: a2 } = r4;
-  return [..._s2(t.mm[0], i3, a2), ..._s2(t.mm[1], i3, a2)];
+  return [..._s(t.mm[0], i3, a2), ..._s(t.mm[1], i3, a2)];
 }
 function uv(e14, t, n3) {
   let r4 = e14._angleArm, i3 = lv(e14);
@@ -43507,15 +39373,15 @@ function Uv(e14, t, n3, r4, i3, a2, o3) {
 function Wv(e14, t, n3, r4, i3, a2 = 1, o3, s3 = "auto") {
   let c2 = zv(e14), l3, u3, d3;
   if (c2?.screen && c2.leftTopWidthHeight) {
-    l3 = c2.leftTopWidthHeight, u3 = ci2(c2.screen.mnMM, c2.screen.mxMM, l3, ks2(c2, i3), c2.clipRot) * a2;
+    l3 = c2.leftTopWidthHeight, u3 = ci(c2.screen.mnMM, c2.screen.mxMM, l3, ks(c2, i3), c2.clipRot) * a2;
     let e15 = c2.screen.fovMM[(c2.clipRot ?? 0) % 180 ? 1 : 0];
     d3 = Math.min(l3[2] * u3, Math.abs(e15) * a2);
   } else {
     let t2 = null;
     for (let n5 of e14) n5.axCorSag === x.RENDER && n5.space !== "global3d" && n5.renderOrientation !== void 0 && n5.screen && n5.leftTopWidthHeight && n5.leftTopWidthHeight[2] > (t2?.leftTopWidthHeight?.[2] ?? 0) && (t2 = n5);
     let n4 = o3 && e14.find((e15) => e15.axCorSag === x.RENDER && e15.space !== "global3d" && e15.renderOrientation === void 0 && e15.leftTopWidthHeight);
-    if (t2?.screen && t2.leftTopWidthHeight) l3 = t2.leftTopWidthHeight, u3 = ci2(t2.screen.mnMM, t2.screen.mxMM, l3) * a2;
-    else if (n4?.leftTopWidthHeight && o3) l3 = n4.leftTopWidthHeight, u3 = li2(l3, o3.furthestFromPivot, o3.scaleMultiplier) * a2;
+    if (t2?.screen && t2.leftTopWidthHeight) l3 = t2.leftTopWidthHeight, u3 = ci(t2.screen.mnMM, t2.screen.mxMM, l3) * a2;
+    else if (n4?.leftTopWidthHeight && o3) l3 = n4.leftTopWidthHeight, u3 = li(l3, o3.furthestFromPivot, o3.scaleMultiplier) * a2;
     else return null;
     d3 = l3[2] * u3;
   }
@@ -43791,7 +39657,7 @@ function ib(e14, t, n3, r4) {
 }
 function ob(e14, t) {
   let n3 = ze(t);
-  return e14._drawLut && e14._drawLutKey === n3 || (e14._drawLut = xe2(He(t)), e14._drawLutKey = n3), e14._drawLut;
+  return e14._drawLut && e14._drawLutKey === n3 || (e14._drawLut = xe(He(t)), e14._drawLutKey = n3), e14._drawLut;
 }
 function* sb(e14, t, n3, r4, i3) {
   let a2 = [
@@ -44614,7 +40480,7 @@ function _x(e14) {
 }
 var vx = (e14, t, n3) => Math.max(t, Math.min(n3, e14));
 var yx = (e14, t) => vx(e14, Math.min(0.5, t), Math.max(2, t));
-var bx = (e14, t, n3) => ni2(e14 * n3 / t, e14);
+var bx = (e14, t, n3) => ni(e14 * n3 / t, e14);
 function xx(e14, t, n3, r4, i3) {
   let a2 = t / e14.distance;
   if (!e14.anchorMM) {
@@ -44624,7 +40490,7 @@ function xx(e14, t, n3, r4, i3) {
       scaleMultiplier: t2
     } : { scaleMultiplier: t2 };
   }
-  let o3 = ni2(e14.pan[3] * a2, e14.pan[3]), s3 = oi2(e14.pan, o3, e14.anchorMM, n3, r4);
+  let o3 = ni(e14.pan[3] * a2, e14.pan[3]), s3 = oi(e14.pan, o3, e14.anchorMM, n3, r4);
   return i3 ? {
     pan2Dxyzmm: [...s3, o3],
     scaleMultiplier: o3
@@ -46836,7 +42702,7 @@ function oC(e14, t) {
     indices: /* @__PURE__ */ new Uint32Array(),
     colors: /* @__PURE__ */ new Uint32Array()
   };
-  let i3 = Ye2(t.nodeColormap), a2 = t.nodeColormapNegative ? Ye2(t.nodeColormapNegative) : null, o3 = Ye2(t.edgeColormap), s3 = t.edgeColormapNegative ? Ye2(t.edgeColormapNegative) : null, c2 = [], l3 = [], u3 = [], d3 = 0;
+  let i3 = Ye(t.nodeColormap), a2 = t.nodeColormapNegative ? Ye(t.nodeColormapNegative) : null, o3 = Ye(t.edgeColormap), s3 = t.edgeColormapNegative ? Ye(t.edgeColormapNegative) : null, c2 = [], l3 = [], u3 = [], d3 = 0;
   for (let e15 of n3) {
     let n4 = Math.abs(e15.sizeValue) * t.nodeScale;
     if (n4 <= 0) continue;
@@ -47031,7 +42897,7 @@ function OC(e14, t) {
   }
   for (let t2 of e14) {
     if (t2.isLegendVisible === false || !pC(t2) || t2.kind !== "connectome" || !t2.jcon || !t2.connectomeOptions) continue;
-    let e15 = t2.connectomeOptions, r4 = Ye2(e15.nodeColormap), i3 = e15.nodeColormapNegative ? Ye2(e15.nodeColormapNegative) : null;
+    let e15 = t2.connectomeOptions, r4 = Ye(e15.nodeColormap), i3 = e15.nodeColormapNegative ? Ye(e15.nodeColormapNegative) : null;
     for (let a2 of t2.jcon.nodes) {
       if (!a2.name || Math.abs(a2.sizeValue) * e15.nodeScale <= 0) continue;
       let t3 = sC(a2.colorValue, e15.nodeMinColor, e15.nodeMaxColor, r4, i3);
@@ -47289,14 +43155,14 @@ var nw = 10;
 function rw(e14, t, n3) {
   let { mvpMatrix: r4, planeNormal: i3, planePoint: a2, leftTopWidthHeight: o3 } = (e14.activeTileHit ? e14.view?.screenSlices[e14.activeTileHit.tileIndex] : void 0) ?? {};
   if (!r4 || !i3 || !a2 || !o3) return false;
-  let [s3, c2] = _s2(fo(n3, e14._annotationPolySliceType, i3, a2), r4, o3), l3 = $5(e14, t.clientX, t.clientY);
+  let [s3, c2] = _s(fo(n3, e14._annotationPolySliceType, i3, a2), r4, o3), l3 = $4(e14, t.clientX, t.clientY);
   return l3 ? Math.hypot(l3[0] - s3, l3[1] - c2) <= nw * e14.effectiveDevicePixelRatio : false;
 }
 function iw(e14, t) {
   e14.isDragging = true, e14.activeButton = t.button, e14.lastPointerX = t.clientX, e14.lastPointerY = t.clientY, e14.canvas?.setPointerCapture(t.pointerId);
 }
 function aw(e14, t, n3, r4, i3) {
-  let a2 = e14.view?.screenSlices[e14.activeTileHit?.tileIndex ?? -1], o3 = $5(e14, t.clientX, t.clientY);
+  let a2 = e14.view?.screenSlices[e14.activeTileHit?.tileIndex ?? -1], o3 = $4(e14, t.clientX, t.clientY);
   i3 ??= (o3 && cw(e14, o3[0], o3[1])) ?? void 0, e14._editDrag = {
     ann: n3,
     original: {
@@ -47343,7 +43209,7 @@ function uw(e14, t, n3) {
   t.lastXY = [n3.clientX, n3.clientY];
   let { from: r4 } = t;
   if (!r4 || !e14.activeTileHit || e14.activeTileHit.isRender) return;
-  let i3 = $5(e14, n3.clientX, n3.clientY), a2 = e14.view?.screenSlices[e14.activeTileHit.tileIndex], o3 = a2?.leftTopWidthHeight, s3 = i3 && (r4.plane && a2?.mvpMatrix && o3 ? Ci(lw((i3[0] - o3[0]) / o3[2]), lw((i3[1] - o3[1]) / o3[3]), a2.mvpMatrix, ...r4.plane) : cw(e14, i3[0], i3[1]));
+  let i3 = $4(e14, n3.clientX, n3.clientY), a2 = e14.view?.screenSlices[e14.activeTileHit.tileIndex], o3 = a2?.leftTopWidthHeight, s3 = i3 && (r4.plane && a2?.mvpMatrix && o3 ? Ci(lw((i3[0] - o3[0]) / o3[2]), lw((i3[1] - o3[1]) / o3[3]), a2.mvpMatrix, ...r4.plane) : cw(e14, i3[0], i3[1]));
   if (!s3) return;
   let c2 = [
     0,
@@ -47368,7 +43234,7 @@ function uw(e14, t, n3) {
 }
 function dw(e14, t, n3) {
   if (t.lastXY = [n3.clientX, n3.clientY], !e14.activeTileHit || e14.activeTileHit.isRender) return;
-  let r4 = $5(e14, n3.clientX, n3.clientY), i3 = r4 && cw(e14, r4[0], r4[1]), { ann: a2, original: o3, cpIdx: s3 } = t, c2 = e14.model._annotationSelection;
+  let r4 = $4(e14, n3.clientX, n3.clientY), i3 = r4 && cw(e14, r4[0], r4[1]), { ann: a2, original: o3, cpIdx: s3 } = t, c2 = e14.model._annotationSelection;
   if (!i3 || !o3.shape || !a2.shape || !c2) return;
   t.toMM = i3;
   let l3 = co(i3, e14._annotationSliceType);
@@ -47391,7 +43257,7 @@ function mw(e14, t) {
 }
 var hw = 6;
 function gw(e14, t, n3) {
-  let r4 = e14.view?.screenSlices[n3], { mvpMatrix: i3, planeNormal: a2, planePoint: o3, leftTopWidthHeight: s3 } = r4 ?? {}, c2 = $5(e14, t.clientX, t.clientY);
+  let r4 = e14.view?.screenSlices[n3], { mvpMatrix: i3, planeNormal: a2, planePoint: o3, leftTopWidthHeight: s3 } = r4 ?? {}, c2 = $4(e14, t.clientX, t.clientY);
   if (!r4 || !i3 || !a2 || !o3 || !s3 || !c2) return null;
   let l3 = m_(e14.model, a2), u3 = hw * e14.effectiveDevicePixelRatio, d3 = o3[k(r4.axCorSag)], f3 = e14.model._annotationSelection?.annotationId, p3 = e14.model.annotations.find((e15) => e15.id === f3);
   for (let t2 of p3 ? [p3, ...e14.model.annotations] : e14.model.annotations) {
@@ -47400,7 +43266,7 @@ function gw(e14, t, n3) {
     if (!f4 && !pw(t2, r4, d3, l3)) continue;
     let p4 = Ho(t2.shape);
     for (let r5 = 0; r5 < p4.length; r5++) {
-      let [l4, d4] = _s2(fo(p4[r5], t2.sliceType, a2, o3), i3, s3);
+      let [l4, d4] = _s(fo(p4[r5], t2.sliceType, a2, o3), i3, s3);
       if (Math.hypot(c2[0] - l4, c2[1] - d4) <= u3 && (!f4 || Kw(e14, t2.id, n3))) return {
         ann: t2,
         cpIdx: r5
@@ -47419,7 +43285,7 @@ function _w(e14, t, n3, r4, i3, a2) {
     }
   }
   let l3 = e14.model._annotationSelection?.annotationId, u3 = e14.model.annotations, d3 = [...u3.filter((e15) => e15.id === l3), ...u3.filter((e15) => e15.id !== l3).reverse()];
-  for (let l4 of d3) if ((l4.shape || !a2) && l4.sliceType === r4 && !(a2 && Ww(a2) && l4.shape?.type !== a2) && mw(e14, l4) && pw(l4, s3, i3, c2) && (l4.shape?.type === "text" ? Gw(e14, l4.id, o3, t) : cs2(n3, l4) !== -1)) return e14.model._annotationSelection = zo(l4), e14.drawScene(), true;
+  for (let l4 of d3) if ((l4.shape || !a2) && l4.sliceType === r4 && !(a2 && Ww(a2) && l4.shape?.type !== a2) && mw(e14, l4) && pw(l4, s3, i3, c2) && (l4.shape?.type === "text" ? Gw(e14, l4.id, o3, t) : cs(n3, l4) !== -1)) return e14.model._annotationSelection = zo(l4), e14.drawScene(), true;
   return false;
 }
 function vw(e14, t, n3) {
@@ -47454,7 +43320,7 @@ function Cw(e14, t) {
   if (t.length < 2) return null;
   let n3 = e14.model.annotation, [r4, i3, a2, o3] = t, s3 = n3.tool === "measureAngle" ? a2 && [i3, a2] : a2 && o3 && [a2, o3], c2 = n3.style.strokeWidth, l3 = [...ro("measureLine", r4, i3, c2), ...s3 ? ro("measureLine", s3[0], s3[1], c2) : []];
   if (l3.length === 0) return null;
-  let u3 = os2(n3.activeLabel, n3.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, l3, n3.style, e14._annotationPolyAnchorMM);
+  let u3 = os(n3.activeLabel, n3.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, l3, n3.style, e14._annotationPolyAnchorMM);
   return u3.shape = {
     type: n3.tool,
     start: r4,
@@ -47523,7 +43389,7 @@ function Ow(e14, t) {
   let n3 = Aw(e14), r4 = e14._livewireField;
   if (!n3 || !r4) return [];
   let i3 = Po(n3, t);
-  return Lr2(r4, n3.width, i3.x, i3.y).map((e15) => Fo(n3, e15.x, e15.y));
+  return Lr(r4, n3.width, i3.x, i3.y).map((e15) => Fo(n3, e15.x, e15.y));
 }
 function kw(e14, t) {
   let n3 = e14._annotationPolySliceType, r4 = e14.model;
@@ -47540,13 +43406,13 @@ function Aw(e14, t = false) {
   let i3 = r4 ? r4.depthVox : kw(e14, n3), a2 = i3 === null ? null : No(n3, e14._annotationPolySliceType, i3);
   e14._livewireSlice = a2;
   let o3 = e14._livewireSeed;
-  return a2 && o3 && (e14._livewireField = Br2(a2.scissors, a2.width, a2.height, o3.x, o3.y)), a2;
+  return a2 && o3 && (e14._livewireField = Br(a2.scissors, a2.width, a2.height, o3.x, o3.y)), a2;
 }
 function jw(e14, t) {
   let n3 = Aw(e14, true);
   if (!n3) return false;
   let r4 = Po(n3, t);
-  return e14._livewireField = Br2(n3.scissors, n3.width, n3.height, r4.x, r4.y), e14._livewireSeed = r4, true;
+  return e14._livewireField = Br(n3.scissors, n3.width, n3.height, r4.x, r4.y), e14._livewireSeed = r4, true;
 }
 function Mw(e14) {
   e14._livewireSlice = null, e14._livewireField = null, e14._livewireSeed = null, e14._livewireClicks = 0;
@@ -47570,7 +43436,7 @@ function Pw(e14, t) {
     e14.model._annotationPreview = null;
     return;
   }
-  let o3 = os2(r4.activeLabel, r4.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, a2, r4.style, e14._annotationPolyAnchorMM);
+  let o3 = os(r4.activeLabel, r4.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, a2, r4.style, e14._annotationPolyAnchorMM);
   o3.shape = {
     type: r4.tool,
     start: i3[0],
@@ -47579,13 +43445,13 @@ function Pw(e14, t) {
 }
 function Fw(e14, t, n3, r4, i3, a2, o3) {
   let s3 = e14.model.annotation;
-  [t, n3] = Za2(s3.tool, t, n3, s3.isDrawnFromCenter, o3);
+  [t, n3] = Za(s3.tool, t, n3, s3.isDrawnFromCenter, o3);
   let c2 = ro(s3.tool, t, n3, s3.style.strokeWidth);
   if (c2.length === 0) {
     e14.model._annotationPreview = null;
     return;
   }
-  let l3 = os2(s3.activeLabel, s3.activeGroup, r4, i3, c2, s3.style, a2);
+  let l3 = os(s3.activeLabel, s3.activeGroup, r4, i3, c2, s3.style, a2);
   l3.shape = {
     type: s3.tool,
     start: t,
@@ -47604,7 +43470,7 @@ function Iw(e14) {
   if (!t || t.length < 3) return false;
   let n3 = e14.model.annotation, r4 = Nw(e14, t);
   if (r4.length === 0) return false;
-  let i3 = os2(n3.activeLabel, n3.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, r4, n3.style, e14._annotationPolyAnchorMM), a2 = e14.model.getVolumes()[0], o3 = e14._livewireSlice;
+  let i3 = os(n3.activeLabel, n3.activeGroup, e14._annotationPolySliceType, e14._annotationPolySlicePosition, r4, n3.style, e14._annotationPolyAnchorMM), a2 = e14.model.getVolumes()[0], o3 = e14._livewireSlice;
   bw(n3.tool) && a2 && o3 && (i3.anchorMM = Do(a2, e14._annotationPolySliceType, e14._annotationPolyAnchorMM, o3.depthVox));
   let s3 = Bo(t);
   return i3.shape = {
@@ -47629,7 +43495,7 @@ function Rw(e14, t, n3, r4) {
 function zw(e14, t, n3, r4 = Dw(e14)) {
   let i3 = e14.model.annotation, a2 = i3.style.strokeWidth, o3 = [...ro("measureLine", t.start, t.end, a2), ...n3 ? ro("measureLine", n3.start, n3.end, a2) : []];
   if (o3.length === 0) return null;
-  let s3 = os2(i3.activeLabel, i3.activeGroup, r4.sliceType, r4.slicePosition, o3, i3.style, r4.anchorMM);
+  let s3 = os(i3.activeLabel, i3.activeGroup, r4.sliceType, r4.slicePosition, o3, i3.style, r4.anchorMM);
   return s3.shape = {
     type: i3.tool,
     start: t.start,
@@ -47661,7 +43527,7 @@ var Vw = {
   zoom: l.slicer3D
 };
 function Hw(e14, t) {
-  let n3 = e14.model.annotations, r4 = us2(n3, t, {
+  let n3 = e14.model.annotations, r4 = us(n3, t, {
     mergedGroups: e14.model.annotation.mergedGroups,
     isEditable: (t2) => mw(e14, t2),
     isCut: e14.annotationIsCut ?? void 0,
@@ -47690,7 +43556,7 @@ function Ww(e14) {
   return e14 === "measurePoint" || e14 === "text";
 }
 function Gw(e14, t, n3, r4) {
-  let i3 = $5(e14, r4.clientX, r4.clientY);
+  let i3 = $4(e14, r4.clientX, r4.clientY);
   return !!i3 && e14.model._persistedAnnotationScreenShapes.some((e15) => e15.id === t && e15.tileIndex === n3 && e15.polygons.some((e16) => Lo(...i3, e16) === 0));
 }
 function Kw(e14, t, n3) {
@@ -47702,7 +43568,7 @@ function qw(e14, t, n3) {
   let i3 = e14.effectiveDevicePixelRatio;
   return [(t - r4.left) * i3, (n3 - r4.top) * i3];
 }
-function $5(e14, t, n3) {
+function $4(e14, t, n3) {
   let [r4, i3] = qw(e14, t, n3), a2 = e14.opts.bounds;
   if (!a2 || a2[0][0] === 0 && a2[0][1] === 0 && a2[1][0] === 1 && a2[1][1] === 1) return [r4, i3];
   let o3 = e14.canvas;
@@ -47735,7 +43601,7 @@ function Yw(e14, t) {
     "SELECT"
   ].includes(n3.tagName))) return;
   let r4 = e14._pointerClient;
-  if (!r4 || !$5(e14, r4[0], r4[1])) return;
+  if (!r4 || !$4(e14, r4[0], r4[1])) return;
   qC("keydown");
   let i3 = t.key.toUpperCase();
   if (i3 === "ESCAPE") {
@@ -47818,7 +43684,7 @@ function Xw(e14, t, n3, r4, i3, a2, o3) {
 function Zw(e14, t) {
   let n3 = e14._draw3DSampleCache, r4 = t.frame4D ?? 0;
   if (n3 && n3.vol === t && n3.frame === r4) return n3.data;
-  let i3 = Fa2(Pa(t));
+  let i3 = Fa(Pa(t));
   return e14._draw3DSampleCache = i3 ? {
     vol: t,
     frame: r4,
@@ -47832,7 +43698,7 @@ function Qw(e14, t, n3) {
 function $w(e14, t, n3) {
   let r4 = e14.view?.screenSlices[t.tileIndex]?.leftTopWidthHeight;
   if (!r4) return null;
-  let i3 = e14.model, a2 = hi2(r4, i3.scene.azimuth, i3.scene.elevation, i3._renderPivotMM ?? i3.pivot3D, i3.furthestFromPivot, i3.scene.scaleMultiplier, n3, i3.scene.renderPan)[0], o3 = _i(t.normalizedX, t.normalizedY, 0, a2), s3 = _i(t.normalizedX, t.normalizedY, 1, a2), c2 = s3[0] - o3[0], l3 = s3[1] - o3[1], u3 = s3[2] - o3[2], d3 = Math.hypot(c2, l3, u3) || 1;
+  let i3 = e14.model, a2 = hi(r4, i3.scene.azimuth, i3.scene.elevation, i3._renderPivotMM ?? i3.pivot3D, i3.furthestFromPivot, i3.scene.scaleMultiplier, n3, i3.scene.renderPan)[0], o3 = _i(t.normalizedX, t.normalizedY, 0, a2), s3 = _i(t.normalizedX, t.normalizedY, 1, a2), c2 = s3[0] - o3[0], l3 = s3[1] - o3[1], u3 = s3[2] - o3[2], d3 = Math.hypot(c2, l3, u3) || 1;
   return c2 /= d3, l3 /= d3, u3 /= d3, {
     origin: [
       o3[0],
@@ -47849,7 +43715,7 @@ function $w(e14, t, n3) {
 function eT(e14, t, n3) {
   let r4 = t.chunkPlan, i3 = Qw(e14, t, n3);
   if (!r4 || !i3) return null;
-  let a2 = i3.origin, [o3, s3, c2] = i3.dir, l3 = r4.chunks.map((e15, t2) => t2), u3 = e14.model.clipPlanes, d3 = e14.model.scene.isClipPlaneCutaway, f3 = new Set(wt2(r4, l3, u3, d3)), p3 = Zw(e14, t), m3 = t.dimsRAS[1], h3 = m3 * t.dimsRAS[2], g3 = t.hdr?.scl_slope || 1, _3 = t.hdr?.scl_inter || 0, v3 = (t.calMin - _3) / g3, y3 = v3 + 0.15 * ((t.calMax - _3) / g3 - v3), b3, x3 = t.pickSampler;
+  let a2 = i3.origin, [o3, s3, c2] = i3.dir, l3 = r4.chunks.map((e15, t2) => t2), u3 = e14.model.clipPlanes, d3 = e14.model.scene.isClipPlaneCutaway, f3 = new Set(wt(r4, l3, u3, d3)), p3 = Zw(e14, t), m3 = t.dimsRAS[1], h3 = m3 * t.dimsRAS[2], g3 = t.hdr?.scl_slope || 1, _3 = t.hdr?.scl_inter || 0, v3 = (t.calMin - _3) / g3, y3 = v3 + 0.15 * ((t.calMax - _3) / g3 - v3), b3, x3 = t.pickSampler;
   if (p3) b3 = (e15, t2, n4) => p3[e15 + t2 * m3 + n4 * h3];
   else if (x3) {
     let e15 = t.matRAS;
@@ -47974,7 +43840,7 @@ function cT(e14, t) {
   if (!n3 || !r4) return null;
   let i3 = lT(e14);
   if (i3.length > 0) {
-    let a3 = new Set(wt2(n3, n3.chunks.map((e15, t2) => t2), e14.model.clipPlanes, e14.model.scene.isClipPlaneCutaway)), o3 = Kt2(n3, t.matRAS, t.chunkExplode, r4.origin, r4.dir, i3, { allowed: a3 });
+    let a3 = new Set(wt(n3, n3.chunks.map((e15, t2) => t2), e14.model.clipPlanes, e14.model.scene.isClipPlaneCutaway)), o3 = Kt(n3, t.matRAS, t.chunkExplode, r4.origin, r4.dir, i3, { allowed: a3 });
     if (o3) return o3;
   }
   let a2 = eT(e14, t);
@@ -48028,7 +43894,7 @@ function vT(e14, t, n3) {
   if (r4.set(t.pointerId, [t.clientX, t.clientY]), r4.size !== 2) return gT.has(e14);
   let i3 = e14.model.scene;
   if (n3 === "down") {
-    let [t2, n4] = [...r4.values()], a3 = $5(e14, (t2[0] + n4[0]) / 2, (t2[1] + n4[1]) / 2), o4 = a3 && e14.view?.hitTest(a3[0], a3[1]);
+    let [t2, n4] = [...r4.values()], a3 = $4(e14, (t2[0] + n4[0]) / 2, (t2[1] + n4[1]) / 2), o4 = a3 && e14.view?.hitTest(a3[0], a3[1]);
     return !a3 || !o4 ? false : (e14._cancelAngle(), e14._activeDragMode !== l.none && q_(e14), xT(e14), gT.set(e14, {
       distance: _T(r4),
       pan: [...i3.pan2Dxyzmm],
@@ -48038,7 +43904,7 @@ function vT(e14, t, n3) {
   }
   let a2 = gT.get(e14);
   if (!a2) return false;
-  let o3 = xx(a2, _T(r4), ...js2(e14.model, e14.view?.screenSlices), e14.model.interaction.isYoked3DTo2DZoom);
+  let o3 = xx(a2, _T(r4), ...js(e14.model, e14.view?.screenSlices), e14.model.interaction.isYoked3DTo2DZoom);
   if (o3.pan2Dxyzmm) {
     for (let e15 = 0; e15 < 4; e15++) i3.pan2Dxyzmm[e15] = o3.pan2Dxyzmm[e15];
     fg(e14);
@@ -48161,7 +44027,7 @@ function ST(e14) {
   ];
   u3[a2] = s3;
   let d3 = e14.model.annotation;
-  Hw(e14, os2(d3.activeLabel, d3.activeGroup, o3, s3, [{
+  Hw(e14, os(d3.activeLabel, d3.activeGroup, o3, s3, [{
     outer: c2,
     holes: []
   }], d3.style, u3)), e14.drawScene();
@@ -48182,11 +44048,11 @@ function CT(e14) {
       return;
     }
     let r4 = e14.model.annotation;
-    if (n4.shiftKey && (n4.button !== 0 || !r4.isEnabled || r4.isErasing || fT(e14) || !Wa2(r4.tool))) {
+    if (n4.shiftKey && (n4.button !== 0 || !r4.isEnabled || r4.isErasing || fT(e14) || !Wa(r4.tool))) {
       e14.isDragging = false, e14.activeTileHit = null;
       return;
     }
-    let i3 = $5(e14, n4.clientX, n4.clientY);
+    let i3 = $4(e14, n4.clientX, n4.clientY);
     if (!i3) return;
     let [a2, o3] = i3;
     mT(e14);
@@ -48331,7 +44197,7 @@ function CT(e14) {
             if (!s4.isErasing && c3 !== "freehand") {
               let l4 = e14._annotationClickStart;
               e14._annotationClickStart = null;
-              let u3 = !!(e14.view?.screenSlices ?? [])[e14.activeTileHit.tileIndex]?.frame && Wa2(c3);
+              let u3 = !!(e14.view?.screenSlices ?? [])[e14.activeTileHit.tileIndex]?.frame && Wa(c3);
               if (e14._annotationClickResumed = !!l4 && !u3 && l4.sliceType === r5 && $C(e14, l4.anchorMM, t3, i4), l4 && e14._annotationClickResumed) {
                 e14._annotationShapeStart = l4.start, e14._annotationSlicePosition = l4.slicePosition, e14._annotationAnchorMM = l4.anchorMM, iw(e14, n4);
                 return;
@@ -48397,7 +44263,7 @@ function CT(e14) {
         ], e14._drawPenAxCorSag = -1, e14._drawPenFillPts = [], e14._emitDrawingChanged("stroke", true);
       }
       if (ow(e14, i3), e14.model.annotation.isEnabled && e14._annotationShapeStart) {
-        let t2 = $5(e14, i3.clientX, i3.clientY);
+        let t2 = $4(e14, i3.clientX, i3.clientY);
         if (t2 && e14.activeTileHit && !e14.activeTileHit.isRender) {
           let n4 = cw(e14, t2[0], t2[1]);
           if (n4) {
@@ -48407,7 +44273,7 @@ function CT(e14) {
               sliceType: e14._annotationSliceType,
               slicePosition: e14._annotationSlicePosition,
               anchorMM: e14._annotationAnchorMM
-            } : [a3, t3] = Za2(r5.tool, a3, t3, r5.isDrawnFromCenter, i3.shiftKey), !e14._annotationClickStart) {
+            } : [a3, t3] = Za(r5.tool, a3, t3, r5.isDrawnFromCenter, i3.shiftKey), !e14._annotationClickStart) {
               if (Lw(r5.tool)) {
                 let n5 = {
                   start: a3,
@@ -48417,7 +44283,7 @@ function CT(e14) {
               } else {
                 let i4 = ro(r5.tool, a3, t3, r5.style.strokeWidth);
                 if (i4.length > 0) {
-                  let o4 = os2(r5.activeLabel, r5.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, i4, r5.style, e14._annotationAnchorMM), s4 = {
+                  let o4 = os(r5.activeLabel, r5.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, i4, r5.style, e14._annotationAnchorMM), s4 = {
                     type: r5.tool,
                     start: a3,
                     end: t3
@@ -48459,13 +44325,13 @@ function CT(e14) {
               holes: []
             }]);
           } else r5 = Mr(e14._annotationBrushPath, t2.brushRadius);
-          r5.length > 0 && Hw(e14, os2(t2.activeLabel, t2.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, r5, t2.style, e14._annotationAnchorMM));
+          r5.length > 0 && Hw(e14, os(t2.activeLabel, t2.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, r5, t2.style, e14._annotationAnchorMM));
         }
         e14.drawScene();
       }
       if (e14._activeDragMode !== l.none) {
         if (e14._activeDragMode === l.crosshairPan) {
-          let t2 = $5(e14, i3.clientX, i3.clientY);
+          let t2 = $4(e14, i3.clientX, i3.clientY);
           t2 && (e14.dragEndXY = [t2[0], t2[1]]);
         }
         q_(e14);
@@ -48500,7 +44366,7 @@ function CT(e14) {
     if (vT(e14, i3, "move")) return;
     if (e14._pointerClient = [i3.clientX, i3.clientY], qC(e14.isDragging ? "drag" : "pointermove"), e14.model.annotation.isEnabled && !e14.isDragging) {
       n3();
-      let t2 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = $4(e14, i3.clientX, i3.clientY);
       if (t2) {
         let n4 = e14.view?.hitTest(t2[0], t2[1]) ?? null;
         if (n4 && !n4.isRender) {
@@ -48533,7 +44399,7 @@ function CT(e14) {
     }
     if (!e14.isDragging) {
       if (e14._angleState === "drawing_second_line") {
-        let t2 = $5(e14, i3.clientX, i3.clientY), n4 = t2 && e14.view?.hitTest(t2[0], t2[1]);
+        let t2 = $4(e14, i3.clientX, i3.clientY), n4 = t2 && e14.view?.hitTest(t2[0], t2[1]);
         t2 && n4?.tileIndex === e14._angleArm?.hit.tileIndex && (e14.dragEndXY = [t2[0], t2[1]], K_(e14), e14.drawScene());
       }
       let r5 = Zd(e14, i3);
@@ -48543,7 +44409,7 @@ function CT(e14) {
     let a2 = i3.clientX - e14.lastPointerX, o3 = i3.clientY - e14.lastPointerY;
     if (a2 === 0 && o3 === 0) return;
     if (e14.lastPointerX = i3.clientX, e14.lastPointerY = i3.clientY, e14._annotation3DActive && e14.model.annotation.isEnabled) {
-      let t2 = e14.model.getVolumes()[0], n4 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = e14.model.getVolumes()[0], n4 = $4(e14, i3.clientX, i3.clientY);
       if (n4 && t2) {
         let r5 = e14.view?.hitTest(n4[0], n4[1]) ?? null;
         if (r5?.isRender) {
@@ -48559,7 +44425,7 @@ function CT(e14) {
       return;
     }
     if (e14._draw3DActive && e14.model.draw.isEnabled) {
-      let t2 = e14.model.getVolumes()[0], n4 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = e14.model.getVolumes()[0], n4 = $4(e14, i3.clientX, i3.clientY);
       if (n4 && t2) {
         let r5 = e14.view?.hitTest(n4[0], n4[1]) ?? null;
         if (r5?.isRender) {
@@ -48571,7 +44437,7 @@ function CT(e14) {
       return;
     }
     if (e14.model.draw.isEnabled && e14._drawPenAxCorSag >= 0 && e14.activeTileHit && !e14.activeTileHit.isRender && e14.model.drawingVolume) {
-      let t2 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = $4(e14, i3.clientX, i3.clientY);
       if (!t2) return;
       let [n4, r5] = t2, a3 = cw(e14, n4, r5);
       if (a3) {
@@ -48597,7 +44463,7 @@ function CT(e14) {
       return;
     }
     if (e14.model.annotation.isEnabled && e14._annotationShapeStart && e14.activeTileHit && !e14.activeTileHit.isRender) {
-      let t2 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = $4(e14, i3.clientX, i3.clientY);
       if (!t2) return;
       let n4 = cw(e14, t2[0], t2[1]);
       if (n4) {
@@ -48611,7 +44477,7 @@ function CT(e14) {
       return;
     }
     if (e14.model.annotation.isEnabled && e14._annotationBrushPath.length > 0 && e14.activeTileHit && !e14.activeTileHit.isRender) {
-      let t2 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = $4(e14, i3.clientX, i3.clientY);
       if (!t2) return;
       let [n4, r5] = t2, a3 = cw(e14, n4, r5);
       if (a3) {
@@ -48644,8 +44510,8 @@ function CT(e14) {
             e14.model._annotationErasePreview = n7;
           } else if (n6) {
             if (!e14._frozenLoopPoints && e14._annotationBrushPath.length >= 4) {
-              let t5 = rs2(e14._annotationBrushPath);
-              t5 && (e14._frozenLoopPoints = as2(e14._annotationBrushPath, t5));
+              let t5 = rs(e14._annotationBrushPath);
+              t5 && (e14._frozenLoopPoints = as(e14._annotationBrushPath, t5));
             }
             let n7 = e14._frozenLoopPoints ?? e14._annotationBrushPath;
             if (n7.length >= 3) {
@@ -48653,11 +44519,11 @@ function CT(e14) {
                 outer: n7,
                 holes: []
               };
-              e14.model._annotationPreview = os2(t4.activeLabel, t4.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, [r7], t4.style, e14._annotationAnchorMM);
+              e14.model._annotationPreview = os(t4.activeLabel, t4.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, [r7], t4.style, e14._annotationAnchorMM);
             }
           } else {
             let n7 = Mr(e14._annotationBrushPath, t4.brushRadius);
-            n7.length > 0 && (e14.model._annotationPreview = os2(t4.activeLabel, t4.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, n7, t4.style, e14._annotationAnchorMM));
+            n7.length > 0 && (e14.model._annotationPreview = os(t4.activeLabel, t4.activeGroup, e14._annotationSliceType, e14._annotationSlicePosition, n7, t4.style, e14._annotationAnchorMM));
           }
           e14.drawScene();
         }
@@ -48666,7 +44532,7 @@ function CT(e14) {
     }
     if (e14.activeTileHit && !e14.activeTileHit.isRender) {
       if (e14._activeDragMode === l.none) return;
-      let t2 = $5(e14, i3.clientX, i3.clientY);
+      let t2 = $4(e14, i3.clientX, i3.clientY);
       if (!t2) return;
       let [n4, r5] = t2;
       switch (e14.dragEndXY = [n4, r5], e14._activeDragMode) {
@@ -48719,7 +44585,7 @@ function CT(e14) {
     let u3 = 0.5;
     e14.model.scene.azimuth = ((e14.model.scene.azimuth + a2 * u3) % 360 + 360) % 360, e14.model.scene.elevation = Math.max(-90, Math.min(90, e14.model.scene.elevation + o3 * u3)), ug(e14), e14.drawScene();
   }, e14._eventListeners.wheel = (t2) => {
-    let n4 = t2, r4 = $5(e14, n4.clientX, n4.clientY);
+    let n4 = t2, r4 = $4(e14, n4.clientX, n4.clientY);
     if (!r4) return;
     qC("wheel"), n4.preventDefault();
     let [i3, a2] = r4, o3 = e14.view?.legendLayout ?? null;
@@ -48738,9 +44604,9 @@ function CT(e14) {
     if (!c2.isRender) {
       let t3 = (e15) => e15 === l.pan || e15 === l.roiSelection;
       if (t3(e14.model.interaction.primaryDragMode) || t3(e14.model.interaction.secondaryDragMode)) {
-        let t4 = n4.deltaY < 0 ? 1 : -1, r5 = ti2(e14.model.scene.pan2Dxyzmm[3], t4);
+        let t4 = n4.deltaY < 0 ? 1 : -1, r5 = ti(e14.model.scene.pan2Dxyzmm[3], t4);
         e14.model.interaction.isYoked3DTo2DZoom && (e14.model.scene.scaleMultiplier = r5, dg(e14));
-        let o4 = Sx(e14, i3, a2, c2), s4 = oi2(e14.model.scene.pan2Dxyzmm, r5, o4, ...js2(e14.model, e14.view?.screenSlices));
+        let o4 = Sx(e14, i3, a2, c2), s4 = oi(e14.model.scene.pan2Dxyzmm, r5, o4, ...js(e14.model, e14.view?.screenSlices));
         e14.model.scene.pan2Dxyzmm[3] = r5, e14.model.scene.pan2Dxyzmm[0] = s4[0], e14.model.scene.pan2Dxyzmm[1] = s4[1], e14.model.scene.pan2Dxyzmm[2] = s4[2], fg(e14), e14.drawScene();
         return;
       }
@@ -48749,13 +44615,13 @@ function CT(e14) {
     }
     let l3 = e14.getClipPlaneDepthAziElev(e14.activeClipPlaneIndex);
     if (l3[0] > -1 && l3[0] < 1) {
-      l3[0] = ai2(l3[0], n4.deltaY), e14.setClipPlaneDepthAziElev(l3[0], l3[1], l3[2], e14.activeClipPlaneIndex), e14.drawScene();
+      l3[0] = ai(l3[0], n4.deltaY), e14.setClipPlaneDepthAziElev(l3[0], l3[1], l3[2], e14.activeClipPlaneIndex), e14.drawScene();
       return;
     }
     let u3 = e14.model.scene.scaleMultiplier;
     e14.model.scene.scaleMultiplier = yx(u3 + n4.deltaY * 1e-3, u3), dg(e14), e14.model.interaction.isYoked3DTo2DZoom && (e14.model.scene.pan2Dxyzmm[3] = bx(e14.model.scene.pan2Dxyzmm[3], u3, e14.model.scene.scaleMultiplier), fg(e14)), e14.drawScene();
   }, e14._eventListeners.keydown = (t2) => Yw(e14, t2), e14._eventListeners.dblclick = async (t2) => {
-    let n4 = t2, r4 = $5(e14, n4.clientX, n4.clientY);
+    let n4 = t2, r4 = $4(e14, n4.clientX, n4.clientY);
     if (!r4) return;
     qC("dblclick");
     let [i3, a2] = r4, o3 = e14.view?.legendLayout ?? null;
@@ -48842,7 +44708,7 @@ function DT(e14) {
   }
 }
 function OT(e14, t, n3) {
-  let r4 = $5(e14, t, n3);
+  let r4 = $4(e14, t, n3);
   if (!r4) return null;
   let i3 = e14.view?.hitTest(r4[0], r4[1]) ?? null;
   if (!i3?.isRender) return null;
@@ -49097,7 +44963,7 @@ function aE(e14, t, n3 = iE) {
   return Math.min(n3, Math.round(r4 * 1.5));
 }
 function oE(e14, t) {
-  if (X(t)) return (n3) => Mt2(e14, n3, t);
+  if (X(t)) return (n3) => Mt(e14, n3, t);
 }
 function sE(e14, t) {
   e14.manager.setBudgetBytes(Math.max(t, e14.minBudgetBytes ?? 0)), e14.decoded.resize(aE(t, e14.sourceBytesPerVoxel));
@@ -49219,7 +45085,7 @@ var hE = class extends Cb {
       }
       return;
     }
-    let o3 = yt(e14.plan, t, this.clipSpaceZeroToOne, n3), s3 = wt2(e14.plan, o3, r4, i3), c2 = St2(e14.plan, s3, t, n3), l3 = Pb(e14.plan, c2, [e14.manager, ...a2], this._needsGradient(e14.volume), e14.requestedThisFrame);
+    let o3 = yt(e14.plan, t, this.clipSpaceZeroToOne, n3), s3 = wt(e14.plan, o3, r4, i3), c2 = St(e14.plan, s3, t, n3), l3 = Pb(e14.plan, c2, [e14.manager, ...a2], this._needsGradient(e14.volume), e14.requestedThisFrame);
     for (let t2 of l3) {
       e14.manager.requestUpload(t2);
       for (let e15 of a2) e15.requestUpload(t2);
@@ -49241,7 +45107,7 @@ var hE = class extends Cb {
       }
       return;
     }
-    let a2 = new Set(yt(e14.plan, n3, this.clipSpaceZeroToOne, r4)), o3 = t.filter((e15) => a2.has(e15)), s3 = St2(e14.plan, o3, n3, r4), c2 = Pb(e14.plan, s3, [e14.manager, ...i3], this._needsGradient(e14.volume), e14.requestedThisFrame);
+    let a2 = new Set(yt(e14.plan, n3, this.clipSpaceZeroToOne, r4)), o3 = t.filter((e15) => a2.has(e15)), s3 = St(e14.plan, o3, n3, r4), c2 = Pb(e14.plan, s3, [e14.manager, ...i3], this._needsGradient(e14.volume), e14.requestedThisFrame);
     for (let t2 of c2) {
       e14.manager.requestUpload(t2);
       for (let e15 of i3) e15.requestUpload(t2);
@@ -49669,7 +45535,7 @@ var BE = class {
     if (this.subscribedToCrosshair = false, this.subscribedToView = false, this.wasBase = false, this.staleTiles = null, this.staleRetries = 0, this.planRadius = 0, this.planLit = false, this.focusBounds = [], this.disposed = false, this.refocusHandle = null, this.pendingRefocus = null, this.swapChain = Promise.resolve(), this.inFlightSwaps = 0, this.disposedDeferred = WE(), this.floorVolume = null, this.floorDisplayKey = null, this.builtFloors = /* @__PURE__ */ new WeakSet(), this.floorBuilt = false, this.planSwitches = 0, this.floorSwitch = null, this.frameLoad = null, this.swappedKey = "", this.floorPending = null, this.floorSet = null, this.windowResolved = false, this.observedLabelRange = null, this.labelGrowHandle = null, this.servedBricks = /* @__PURE__ */ new Map(), this.staged = null, this.probe = null, this.lastSlicesCrosshair = null, t.levels.length < 1) throw Error("ChunkedVolumeSource has no levels");
     if (this.host = e14, this.source = t, Oe(n3.colormap) && VE.has(t.datatypeCode)) throw Error(`label channel datatype ${t.datatypeCode} can hold IDs above 2^24, which do not read back exactly`);
     let { readoutBytes: r4 } = xE;
-    this.readout = new HE(t, () => this.shownFrame, () => r4 / Math.max(1, e14._chunkedVolumeCount)), this.wantsAutoWindow = !Number.isFinite(n3.calMin) || !Number.isFinite(n3.calMax), n3 = Ge2(n3), this.loadOptions = n3, this.o = HT(n3, this.planContext()), this.floorLevel = this.pickFloorLevel(this.o), this.followCrosshair = this.o.focus === "crosshair", this.focusFrac = Array.isArray(this.o.focus) ? [
+    this.readout = new HE(t, () => this.shownFrame, () => r4 / Math.max(1, e14._chunkedVolumeCount)), this.wantsAutoWindow = !Number.isFinite(n3.calMin) || !Number.isFinite(n3.calMax), n3 = Ge(n3), this.loadOptions = n3, this.o = HT(n3, this.planContext()), this.floorLevel = this.pickFloorLevel(this.o), this.followCrosshair = this.o.focus === "crosshair", this.focusFrac = Array.isArray(this.o.focus) ? [
       this.o.focus[0],
       this.o.focus[1],
       this.o.focus[2]
@@ -50375,7 +46241,7 @@ var BE = class {
     let { calMin: c2, calMax: l3 } = this.loadOptions, u3 = yE(c2, n3), d3 = yE(l3, r4), f3 = o3 && (o3.calMin !== yE(c2, 0) || o3.calMax !== yE(l3, 1)), p3 = f3 ? yE(o3.calMin, u3) : u3, m3 = f3 ? yE(o3.calMax, d3) : d3;
     for (let e15 of s3) {
       e15.calMin = p3, e15.calMax = m3, e15.hdr.cal_min = p3, e15.hdr.cal_max = m3, e15.robustMin = n3, e15.robustMax = r4, e15.globalMin = i3, e15.globalMax = a2;
-      let t2 = Fe2(e15.colormap, e15.colormapLabel, [i3, a2]);
+      let t2 = Fe(e15.colormap, e15.colormapLabel, [i3, a2]);
       t2 && (e15.colormapLabel = t2);
     }
     this.windowResolved = true, a.debug(`NVChunkedVolume: auto window ${n3}..${r4} (global ${i3}..${a2})`);
@@ -50403,7 +46269,7 @@ var BE = class {
     t && n3.add(t);
     let r4 = false;
     for (let t2 of n3) {
-      let n4 = Fe2(t2.colormap, t2.colormapLabel, e14);
+      let n4 = Fe(t2.colormap, t2.colormapLabel, e14);
       n4 && (t2.colormapLabel = n4, r4 = true);
     }
     return r4;
@@ -50763,7 +46629,7 @@ async function CD(e14, t = 0) {
   let n3 = e14.byteLength;
   if (n3 < 20) throw Error(`File too small to be GII: bytes = ${n3}`);
   let r4 = new TextDecoder("ascii").decode(e14);
-  r4[0].charCodeAt(0) === 31 && (e14 = xD(await Zc2(new Uint8Array(e14))), r4 = new TextDecoder("ascii").decode(e14));
+  r4[0].charCodeAt(0) === 31 && (e14 = xD(await Zc(new Uint8Array(e14))), r4 = new TextDecoder("ascii").decode(e14));
   let i3 = 0;
   function a2() {
     let t2 = true, a3 = i3;
@@ -50835,7 +46701,7 @@ async function CD(e14, t = 0) {
         n4 = new Float32Array(e15);
         for (let r5 = 0; r5 < e15; r5++) n4[r5] = parseFloat(t2[r5]);
       }
-    } else n4 = v3 ? await Zc2(pD(S3)) : pD(S3);
+    } else n4 = v3 ? await Zc(pD(S3)) : pD(S3);
     if (f3) _3 !== 16 && a.warn("expect positions as FLOAT32"), s3 = new Float32Array(xD(n4)), m3 && SD(s3);
     else if (d3) _3 !== 8 && a.warn("expect indices as INT32"), c2 = new Uint32Array(xD(n4)), m3 && SD(c2);
     else {
@@ -50871,7 +46737,7 @@ async function CD(e14, t = 0) {
     ], v3 = S3.includes('Encoding="GZipBase64Binary"'), y3 = S3.includes('Encoding="ASCII"'), d3 = S3.includes('Intent="NIFTI_INTENT_TRIANGLE"'), f3 = S3.includes('Intent="NIFTI_INTENT_POINTSET"'), p3 = S3.includes('Intent="NIFTI_INTENT_VECTOR"'), m3 = S3.includes('ArrayIndexingOrder="ColumnMajorOrder"'), S3.includes('DataType="NIFTI_TYPE_UINT8"') && (_3 = 2), S3.includes('DataType="NIFTI_TYPE_INT32"') && (_3 = 8), S3.includes('DataType="NIFTI_TYPE_FLOAT32"') && (_3 = 16), S3.includes('DataType="NIFTI_TYPE_FLOAT64"') && (_3 = 32), h3[0] = C3("Dim0="), h3[1] = C3("Dim1="), h3[2] = C3("Dim2="));
   }
   let E3;
-  if (T3.I.length > 1 && (T3.A.some((e15) => e15 > 0) || T3.A.fill(255), E3 = xe2(T3)), t > 0) {
+  if (T3.I.length > 1 && (T3.A.some((e15) => e15 > 0) || T3.A.fill(255), E3 = xe(T3)), t > 0) {
     let e15 = {
       scalars: l3,
       colormapLabel: E3
@@ -50980,7 +46846,7 @@ var jD = /* @__PURE__ */ r({
 var MD = ["MZ3"];
 async function ND(e14, t = 0) {
   if (e14.byteLength < 20) throw Error(`File too small to be mz3: bytes = ${e14.byteLength}`);
-  let n3 = await Xc2(e14), r4 = new DataView(n3), i3 = r4.getUint16(0, true), a2 = r4.getUint16(2, true), o3 = r4.getUint32(4, true), s3 = r4.getUint32(8, true), c2 = r4.getUint32(12, true);
+  let n3 = await Xc(e14), r4 = new DataView(n3), i3 = r4.getUint16(0, true), a2 = r4.getUint16(2, true), o3 = r4.getUint32(4, true), s3 = r4.getUint32(8, true), c2 = r4.getUint32(12, true);
   if (i3 !== 23117) throw Error("Invalid MZ3 file");
   let l3 = !!(a2 & 1), u3 = !!(a2 & 2), d3 = !!(a2 & 4), f3 = !!(a2 & 8), p3 = !!(a2 & 16), m3 = !!(a2 & 64);
   if (a2 > 127) throw Error("Unsupported future version of MZ3 file");
@@ -51025,7 +46891,7 @@ async function ND(e14, t = 0) {
   let C3;
   if (m3 && f3) {
     let e15 = new TextDecoder("utf-8"), t2 = new Uint8Array(n3, 16, c2), r5 = e15.decode(t2), i4 = JSON.parse(r5);
-    C3 = xe2(i4);
+    C3 = xe(i4);
   } else if (d3 && f3 && x3) {
     let e15 = S3[0];
     for (let t3 = 0; t3 < s3; t3++) e15 = Math.max(e15, S3[t3]);
@@ -51042,7 +46908,7 @@ async function ND(e14, t = 0) {
       t2.I.push(n4), t2.R.push(x3[r5] * 255), t2.G.push(x3[r5 + 1] * 255), t2.B.push(x3[r5 + 2] * 255), t2.A.push(255), t2.labels?.push(`${n4}`);
       break;
     }
-    C3 = xe2(t2);
+    C3 = xe(t2);
   }
   return t > 0 && C3 ? {
     scalars: S3,
@@ -51076,7 +46942,7 @@ function ID(e14, t) {
   };
 }
 async function LD(e14) {
-  a.warn("NV mesh format may have inconsistent triangle winding."), e14 = await Xc2(e14);
+  a.warn("NV mesh format may have inconsistent triangle winding."), e14 = await Xc(e14);
   let t = new TextDecoder("utf-8").decode(e14).split(/\r?\n/), n3 = 0;
   function r4(e15 = 1) {
     let r5 = ID(t, n3);
@@ -51164,7 +47030,7 @@ function VD(e14) {
   };
 }
 async function HD(e14) {
-  e14 = await Xc2(e14);
+  e14 = await Xc(e14);
   let t = new TextDecoder("utf-8").decode(e14);
   return t[0] === "P" ? BD(e14) : VD(t);
 }
@@ -51303,7 +47169,7 @@ var YD = /* @__PURE__ */ r({
 var XD = ["SRF"];
 async function ZD(e14) {
   if (YE(e14)) return XE(e14);
-  e14 = await Xc2(e14);
+  e14 = await Xc(e14);
   let t = new DataView(e14), n3 = t.getFloat32(0, true), r4 = t.getUint32(8, true), i3 = t.getUint32(12, true), a2 = t.getFloat32(16, true), o3 = t.getFloat32(20, true), s3 = t.getFloat32(24, true), c2 = new Float32Array(r4 * 3), l3 = 28, u3 = 1;
   for (let e15 = 0; e15 < r4; e15++) c2[u3] = -t.getFloat32(l3, true) + a2, u3 += 3, l3 += 4;
   u3 = 2;
@@ -51506,7 +47372,7 @@ function pO(e14) {
   };
 }
 async function mO(e14) {
-  if (e14 = await Xc2(e14), e14.byteLength < 20) throw Error(`File too small to be VTK: bytes = ${e14.byteLength}`);
+  if (e14 = await Xc(e14), e14.byteLength < 20) throw Error(`File too small to be VTK: bytes = ${e14.byteLength}`);
   let t = new cl(e14), n3 = () => t.readLine(), r4 = n3();
   if (!r4.startsWith("# vtk DataFile")) throw Error("Invalid VTK mesh");
   if (r4 = aO(n3), r4.startsWith("ASCII")) return pO(e14);
@@ -51899,7 +47765,7 @@ function jO(e14, t) {
   return m3 > 0 && a.warn(`ANNOT: ${m3} of ${r4} vertex colours match no structure`), {
     values: p3,
     nFrame4D: 1,
-    colormapLabel: xe2(d3)
+    colormapLabel: xe(d3)
   };
 }
 var MO = /* @__PURE__ */ r({
@@ -51949,7 +47815,7 @@ var LO = ["SMP"];
 async function RO(e14, t) {
   let n3 = new DataView(e14), r4 = n3.getUint16(0, true);
   if (r4 > 5) {
-    let t2 = await Zc2(new Uint8Array(e14));
+    let t2 = await Zc(new Uint8Array(e14));
     n3 = new DataView(t2.buffer), r4 = n3.getUint16(0, true), e14 = t2.buffer;
   }
   if (r4 > 5) throw Error(`Unsupported BrainVoyager SMP version ${r4}`);
@@ -52111,7 +47977,7 @@ function tk(t, n3, r4, i3) {
   for (let t2 of r4) {
     if (t2.opacity <= 0) continue;
     let n4 = t2.calMin, r5 = t2.calMax, o3 = t2.colormapType ?? c.ZERO_TO_MAX_TRANSPARENT_BELOW_MIN, s3 = o3 !== c.MIN_TO_MAX, c2, l3 = null, u3 = t2.colormapLabel !== null;
-    u3 ? c2 = Ee(t2)?.lut ?? /* @__PURE__ */ new Uint8ClampedArray() : (c2 = Ye2(t2.colormap), t2.colormapNegative && (l3 = Ye2(t2.colormapNegative)));
+    u3 ? c2 = Ee(t2)?.lut ?? /* @__PURE__ */ new Uint8ClampedArray() : (c2 = Ye(t2.colormap), t2.colormapNegative && (l3 = Ye(t2.colormapNegative)));
     let d3 = s3 ? 0 : n4, f3 = r5 - d3, [p3, m3] = kx(n4, r5, t2.calMinNeg, t2.calMaxNeg), h3 = s3 ? 0 : p3, g3 = m3 - h3, _3 = t2.frame4D * a2, v3 = t2.opacity, y3 = o3 === c.ZERO_TO_MAX_TRANSLUCENT_BELOW_MIN || o3 === c.MIN_TO_MAX && !t2.isTransparentBelowCalMin;
     for (let e14 = 0; e14 < a2; e14++) {
       let r6 = t2.values[_3 + e14];
@@ -52257,7 +48123,7 @@ var uk = /* @__PURE__ */ r({
 });
 var dk = ["TRK"];
 async function fk(e14) {
-  e14 = await Xc2(e14);
+  e14 = await Xc(e14);
   let t = new DataView(e14), n3 = t.getUint32(0, true);
   if (n3 !== 1128354388) throw Error(`Not a valid TRK file, expected signature 'TRAC' 1128354388 not ${n3}`);
   let r4 = t.getUint32(992, true), i3 = t.getUint32(996, true);
@@ -52527,7 +48393,7 @@ function wk(e14, t) {
 var Tk = null;
 function Ek(e14, t) {
   if (Tk && Tk.colorBy === t.colorBy && Tk.colormap === t.colormap && Tk.colormapNegative === t.colormapNegative) return Tk;
-  let n3 = Ye2(t.colormap), r4 = t.colormapNegative ? Ye2(t.colormapNegative) : null, i3 = null, a2 = false;
+  let n3 = Ye(t.colormap), r4 = t.colormapNegative ? Ye(t.colormapNegative) : null, i3 = null, a2 = false;
   if (t.colorBy.startsWith("dpv:")) {
     let n4 = t.colorBy.slice(4);
     i3 = e14.dpv[n4] ?? null, a2 = true;
@@ -52649,7 +48515,7 @@ async function Rk(e14, t, n3) {
   let l3 = 16;
   for (let e15 = 0; e15 < i3 * 3; e15++) c2.setUint32(l3, t[e15], true), l3 += 4;
   for (let t2 = 0; t2 < r4 * 3; t2++) c2.setFloat32(l3, e14[t2], true), l3 += 4;
-  return n3?.compress ? (await qc2(new Uint8Array(s3))).buffer : s3;
+  return n3?.compress ? (await qc(new Uint8Array(s3))).buffer : s3;
 }
 var zk = /* @__PURE__ */ r({
   extensions: () => Bk,
@@ -52753,7 +48619,7 @@ async function $k(e14) {
   if (iC(t)) return rA(e14, t);
   let n3 = null;
   if (t === "VTK") {
-    let t2 = await Xc2(await ll(e14.url));
+    let t2 = await Xc(await ll(e14.url));
     if (hO(t2) === "tract") return tA(e14, _O(t2));
     n3 = t2;
   }
@@ -53598,7 +49464,7 @@ var yj = class {
     ];
     if (_j(t, this._rawLabelKey)) return this._rawLabels;
     if (this._rawLabelKey = t, this._rawLabels = null, this._rawLabelProblem = "", !e14) return null;
-    let n3 = Fa2(Pa(e14));
+    let n3 = Fa(Pa(e14));
     if (!n3) return null;
     let r4 = XA(n3, e14.hdr?.scl_slope ?? 1, e14.hdr?.scl_inter ?? 0), i3 = new Uint8Array(r4.length);
     for (let e15 = 0; e15 < r4.length; e15++) {
@@ -53610,7 +49476,7 @@ var yj = class {
   }
   update(e14, t, n3, r4 = null) {
     if (!e14.dimsRAS || !e14.frac2mm) return null;
-    let i3 = t?.colormap ? G2(t.colormap) : null, a2 = {
+    let i3 = t?.colormap ? G(t.colormap) : null, a2 = {
       intensity: null,
       geometry: null,
       tf: null,
@@ -53629,7 +49495,7 @@ var yj = class {
     ];
     if (_j(o3, this._intensityKey)) this._geometry && e14.frac2mm !== this._geometryFrac2mm && (this._geometry = $A(e14.frac2mm, this._geometry.dims), this._geometryFrac2mm = e14.frac2mm, a2.geometry = this._geometry);
     else {
-      let n4 = Fa2(Pa(e14));
+      let n4 = Fa(Pa(e14));
       if (!n4) return null;
       this._intensityKey = o3;
       let r5 = [
@@ -53648,13 +49514,13 @@ var yj = class {
         geometry: this._geometry
       }, this._tfKey = [], this._labelKey = [];
     }
-    let s3 = n3.colormap ? G2(n3.colormap) : null, c2 = s3 ?? G2(e14.colormap ?? "gray") ?? G2("gray"), l3 = this._calibration, [u3, d3] = (l3 || s3) && c2?.min !== void 0 && c2.max !== void 0 ? [c2.min, c2.max] : l3 ? [l3(e14.calMin), l3(e14.calMax)] : [e14.calMin, e14.calMax], f3 = [
+    let s3 = n3.colormap ? G(n3.colormap) : null, c2 = s3 ?? G(e14.colormap ?? "gray") ?? G("gray"), l3 = this._calibration, [u3, d3] = (l3 || s3) && c2?.min !== void 0 && c2.max !== void 0 ? [c2.min, c2.max] : l3 ? [l3(e14.calMin), l3(e14.calMax)] : [e14.calMin, e14.calMax], f3 = [
       ze(s3 ? n3.colormap : e14.colormap),
       u3,
       d3
     ];
     c2 && !_j(f3, this._tfKey) && (this._tfKey = f3, a2.tf = GA(c2, u3, d3, this._scale), a2.tf.labelBlend !== this._labelBlend && (this._labelKey = []), this._labelBlend = a2.tf.labelBlend);
-    let p3 = t ? null : r4, m3 = t ?? p3?.vol ?? null, h3 = p3 ? p3.colormap : t?.colormap, g3 = p3 ? He(p3.colormap) : h3 ? G2(h3) : null, _3 = n3.labelMode !== "none" && !!m3 && !!g3, v3 = _3 ? [
+    let p3 = t ? null : r4, m3 = t ?? p3?.vol ?? null, h3 = p3 ? p3.colormap : t?.colormap, g3 = p3 ? He(p3.colormap) : h3 ? G(h3) : null, _3 = n3.labelMode !== "none" && !!m3 && !!g3, v3 = _3 ? [
       true,
       n3.labelMode,
       m3,
@@ -53854,7 +49720,7 @@ var Hj = class {
       0,
       1,
       2
-    ].map((e15) => jS(ms2(e15, s3.crosshairColor, s3.crosshairColorPerAxis))), d3 = this._keys[Math.min(Math.max(0, n3), this._keys.length - 1)], f3 = 0, p3 = false, m3 = (e15) => {
+    ].map((e15) => jS(ms(e15, s3.crosshairColor, s3.crosshairColorPerAxis))), d3 = this._keys[Math.min(Math.max(0, n3), this._keys.length - 1)], f3 = 0, p3 = false, m3 = (e15) => {
       d3[f3] !== e15 && (p3 = true), d3[f3++] = e15;
     };
     m3(t), m3(u3[0]), m3(u3[1]), m3(u3[2]);
@@ -54001,7 +49867,7 @@ function iM(e14, t, n3, r4, i3 = 0.5) {
       if (c2.isSliceVisible === false) continue;
       let e15 = c2.width ?? 2, l3 = c2.color ?? r4;
       for (let [r5, u3] of aM(c2.cornersMM, o3, i3)) {
-        let i4 = oM(_s2(r5, t2, s3), _s2(u3, t2, s3), s3);
+        let i4 = oM(_s(r5, t2, s3), _s(u3, t2, s3), s3);
         i4 && a2.push(n3(...i4, e15, l3));
       }
     }
@@ -54112,7 +49978,7 @@ function dM(e14, t, n3, r4, i3, a2, o3, s3) {
   u3 && (u3.y += i3);
   let d3 = u3?.width ?? 0, f3 = e14.collectGraphData(), p3 = f3 ? dS(f3, a2, o3) : 0, m3 = p3, h3 = s3;
   if (!h3) {
-    let t2 = Xs2(e14, [a2 - d3 - p3, o3 - c2], p3, [r4, i3]);
+    let t2 = Xs(e14, [a2 - d3 - p3, o3 - c2], p3, [r4, i3]);
     m3 = t2.graphWidth, h3 = t2.screenSlices;
   }
   return {
@@ -54220,9 +50086,9 @@ function bM(e14, t, n3, r4) {
   let i3 = e14.leftTopWidthHeight;
   if (t && e14.renderOrientation !== void 0 && e14.screen) {
     let t2 = e14.screen;
-    return ui2(i3, t2.mnMM, t2.mxMM, e14.azimuth, e14.elevation, Cs2(e14.axCorSag, n3.layout), n3.volumes[0]?.obliqueRAS, n3.pivot3D, void 0, r4);
+    return ui(i3, t2.mnMM, t2.mxMM, e14.azimuth, e14.elevation, Cs(e14.axCorSag, n3.layout), n3.volumes[0]?.obliqueRAS, n3.pivot3D, void 0, r4);
   }
-  return t ? hi2(i3, n3.scene.azimuth, n3.scene.elevation, n3._renderPivotMM ?? n3.pivot3D, n3.furthestFromPivot, n3.scene.scaleMultiplier, n3.volumes[0]?.obliqueRAS, n3.scene.renderPan) : As2(n3, e14, r4);
+  return t ? hi(i3, n3.scene.azimuth, n3.scene.elevation, n3._renderPivotMM ?? n3.pivot3D, n3.furthestFromPivot, n3.scene.scaleMultiplier, n3.volumes[0]?.obliqueRAS, n3.scene.renderPan) : As(n3, e14, r4);
 }
 function xM(e14, t, n3, r4, i3, a2, o3) {
   let s3 = e14.volumes[0], c2 = i3 ? KT(e14.volumes) : s3?.pickSampler ?? (s3 && Ma(s3)) ?? void 0;
@@ -54268,7 +50134,7 @@ function xM(e14, t, n3, r4, i3, a2, o3) {
       a3[2]
     ];
   }
-  return (c2 ? bi2(l3, u3, s3.extentsMin, s3.extentsMax, c2, e14.clipPlanes, e14.scene.isClipPlaneCutaway) : null) ?? yi(l3, u3, s3.extentsMin, s3.extentsMax, e14.clipPlanes, e14.scene.isClipPlaneCutaway) ?? void 0;
+  return (c2 ? bi(l3, u3, s3.extentsMin, s3.extentsMax, c2, e14.clipPlanes, e14.scene.isClipPlaneCutaway) : null) ?? yi(l3, u3, s3.extentsMin, s3.extentsMax, e14.clipPlanes, e14.scene.isClipPlaneCutaway) ?? void 0;
 }
 var SM = 1.35;
 var CM = 0.035;
@@ -54528,7 +50394,7 @@ function VM(e14, t, n3, r4) {
   return o3.flatMap((t2) => {
     let { leftTopWidthHeight: n4, mvpMatrix: i4, planeNormal: a3, screen: o4 } = t2, s4 = i4 && mat4_exports.invert(mat4_exports.create(), i4);
     if (!n4 || !s4 || !a3 || !o4) return [];
-    let u3 = ci2(o4.mnMM, o4.mxMM, n4, ks2(t2, e14.scene.pan2Dxyzmm), t2.clipRot), d3 = c2 / 2 / SM * u3, f3 = 0.3 / Math.hypot(i4[2], i4[6], i4[10]), p3 = /* @__PURE__ */ new Float32Array(24);
+    let u3 = ci(o4.mnMM, o4.mxMM, n4, ks(t2, e14.scene.pan2Dxyzmm), t2.clipRot), d3 = c2 / 2 / SM * u3, f3 = 0.3 / Math.hypot(i4[2], i4[6], i4[10]), p3 = /* @__PURE__ */ new Float32Array(24);
     for (let e15 = 0; e15 < 3; e15++) p3[4 * e15] = i4[4 * e15] * d3, p3[4 * e15 + 1] = i4[4 * e15 + 1] * d3, p3[4 * e15 + 2] = i4[4 * e15 + 2] * f3;
     p3[12] = 1 - 2 * l3 / n4[2], p3[13] = 1 - 2 * l3 / n4[3], p3[14] = r4 ? 0.5 : 0, p3[15] = 1;
     let m3 = vec3_exports.fromValues(-s4[8], -s4[9], -s4[10]);
@@ -54586,7 +50452,7 @@ function WM(e14) {
   ][n3][+(e14[n3] < 0)];
 }
 function GM(e14, t, n3) {
-  let r4 = n3 ? Os2(e14, n3).map(WM) : [
+  let r4 = n3 ? Os(e14, n3).map(WM) : [
     [
       "L",
       "R",
@@ -54607,12 +50473,12 @@ function GM(e14, t, n3) {
     ]
   ][e14];
   if (!r4) return null;
-  let [i3, a2, o3, s3] = r4, c2 = Cs2(e14, t), l3 = [
+  let [i3, a2, o3, s3] = r4, c2 = Cs(e14, t), l3 = [
     o3,
     c2 ? i3 : a2,
     s3,
     c2 ? a2 : i3
-  ], u3 = bs2(t).clipRot / 90, d3 = (e15) => l3[(e15 - u3 + 4) % 4];
+  ], u3 = bs(t).clipRot / 90, d3 = (e15) => l3[(e15 - u3 + 4) % 4];
   return {
     top: d3(0),
     right: d3(1),
@@ -54845,7 +50711,7 @@ var ZM = class {
     let i3 = this._prepareFrameTarget();
     if (!i3) return false;
     if (n3.ui.isThumbnailVisible && this.thumbnailRenderer.hasTexture()) return this._renderThumbnail(i3, n3), XC(), ZC(), true;
-    let a2 = [], o3 = n3.ui.fontColor, s3 = this._boundsWidth, c2 = this._boundsHeight, [l3, u3, d3, f3] = Zs2(s3, c2, n3.layout.inset, this._dpr);
+    let a2 = [], o3 = n3.ui.fontColor, s3 = this._boundsWidth, c2 = this._boundsHeight, [l3, u3, d3, f3] = Zs(s3, c2, n3.layout.inset, this._dpr);
     this._setColorbarContentRect(t, d3 === s3 && f3 === c2 ? null : [
       l3,
       u3,
@@ -54872,20 +50738,20 @@ var ZM = class {
     for (let e15 = 0; e15 < T3.length; e15++) {
       let t2 = T3[e15];
       if (!t2) continue;
-      let r5 = t2.leftTopWidthHeight, i4 = m3.find((e16) => e16.name === t2.volumeId || e16.url === t2.volumeId) ?? m3[0], [s4, c3, l4, u4] = hi2(r5, n3.scene.azimuth, n3.scene.elevation, n3._renderPivotMM ?? n3.pivot3D, n3.furthestFromPivot, n3.scene.scaleMultiplier, n3.volumes[0]?.obliqueRAS, n3.scene.renderPan);
+      let r5 = t2.leftTopWidthHeight, i4 = m3.find((e16) => e16.name === t2.volumeId || e16.url === t2.volumeId) ?? m3[0], [s4, c3, l4, u4] = hi(r5, n3.scene.azimuth, n3.scene.elevation, n3._renderPivotMM ?? n3.pivot3D, n3.furthestFromPivot, n3.scene.scaleMultiplier, n3.volumes[0]?.obliqueRAS, n3.scene.renderPan);
       if (t2.space === "global3d" && i4 && ([s4, , l4, u4] = gi(r5, t2.globalCamera, t2.position ?? [
         0,
         0,
         0
       ], t2.scale ?? 1, t2.orientation, i4.extentsMin, i4.extentsMax, i4.obliqueRAS, this._isWebGPU), t2.mvpMatrix = mat4_exports.clone(s4)), t2.axCorSag === void 0) continue;
       if (t2.space !== "global3d" && t2.axCorSag !== x.RENDER) {
-        if ([s4, , l4, u4] = As2(n3, t2, this._isWebGPU), t2.mvpMatrix = mat4_exports.clone(s4), n3.tex2mm) {
+        if ([s4, , l4, u4] = As(n3, t2, this._isWebGPU), t2.mvpMatrix = mat4_exports.clone(s4), n3.tex2mm) {
           let e16 = k(t2.axCorSag), r6 = t2.sliceMM === void 0 ? n3.getSliceTexFrac(e16) : n3.getSliceTexFracAtMM(e16, t2.sliceMM), i5 = Si(n3.tex2mm, t2.axCorSag, r6);
           i5 && (t2.planeNormal = i5.normal, t2.planePoint = i5.point);
         }
       } else if (t2.screen) {
         let e16 = t2.screen;
-        [s4, c3, l4, u4] = ui2(r5, e16.mnMM, e16.mxMM, t2.azimuth, t2.elevation, Cs2(t2.axCorSag, n3.layout), n3.volumes[0]?.obliqueRAS, n3.pivot3D, void 0, this._isWebGPU), t2.crossLines && D3.push(...cc(t2, s4, n3.extentsMin, n3.extentsMax, Math.max(1, n3.ui.crosshairWidth), n3.ui.crosshairColor, i2, n3.ui.crosshairColorPerAxis));
+        [s4, c3, l4, u4] = ui(r5, e16.mnMM, e16.mxMM, t2.azimuth, t2.elevation, Cs(t2.axCorSag, n3.layout), n3.volumes[0]?.obliqueRAS, n3.pivot3D, void 0, this._isWebGPU), t2.crossLines && D3.push(...cc(t2, s4, n3.extentsMin, n3.extentsMax, Math.max(1, n3.ui.crosshairWidth), n3.ui.crosshairColor, i2, n3.ui.crosshairColorPerAxis));
       }
       t2.axCorSag === x.RENDER && t2.space !== "global3d" && (t2.mvpMatrix = mat4_exports.clone(s4));
       let d4 = this._tileRect(r5);
@@ -54950,7 +50816,7 @@ var ZM = class {
           t3?.matRAS && t3.volScale && (this.volumeRenderer.requestOverlayChunksInFrustum(s4, t3.matRAS, n3.clipPlanes, n3.scene.isClipPlaneCutaway), this._drawOverlayChunked3D(p3, e15, s4, l4, t3.matRAS, t3.volScale, u4, Math.min(m3.length, 2)));
         }
       }
-      let f4 = t2.renderOrientation !== void 0 || t2.sliceMM !== void 0, h4 = t2.space !== "global3d" && n3.ui.is3DCrosshairVisible && !f4 && this.crosshairRenderer.isReady ? Fs2(n3, t2) : 0, x4 = Lj(s4, t2.axCorSag, h4), w4 = h4 > 0 ? Bj(n3.mesh.xRay, t2.axCorSag, n3.volumes[0]?.oblique_angle ?? 0) : 0, A5 = h4 > 0 ? this._drawTileCrosshair(p3, e15, T3.length, t2.axCorSag, h4, x4, l4, w4) : -1, j5 = t2.space === "global3d" ? [] : n3.getMeshes().filter(pC), ee4 = xj(n3, t2.axCorSag), te3 = Sj(n3, t2, n3.mesh.crosscutWidth), M4 = Ps2(n3, t2, s4, this._isWebGPU), ne3 = M4 ?? s4;
+      let f4 = t2.renderOrientation !== void 0 || t2.sliceMM !== void 0, h4 = t2.space !== "global3d" && n3.ui.is3DCrosshairVisible && !f4 && this.crosshairRenderer.isReady ? Fs(n3, t2) : 0, x4 = Lj(s4, t2.axCorSag, h4), w4 = h4 > 0 ? Bj(n3.mesh.xRay, t2.axCorSag, n3.volumes[0]?.oblique_angle ?? 0) : 0, A5 = h4 > 0 ? this._drawTileCrosshair(p3, e15, T3.length, t2.axCorSag, h4, x4, l4, w4) : -1, j5 = t2.space === "global3d" ? [] : n3.getMeshes().filter(pC), ee4 = xj(n3, t2.axCorSag), te3 = Sj(n3, t2, n3.mesh.crosscutWidth), M4 = Ps(n3, t2, s4, this._isWebGPU), ne3 = M4 ?? s4;
       if (this._drawTileMeshes(p3, e15, T3.length, t2.axCorSag, r5, j5, s4, ne3, l4, M4 !== null, t2.axCorSag !== x.RENDER, ee4, te3, n3.mesh.xRay, x4, A5), t2.space !== "global3d" && t2.axCorSag === x.RENDER && E3 && this.polygon3DRenderer.isReady && this._drawAnnotations3D(p3, E3, s4), t2.space !== "global3d" && t2.axCorSag === x.RENDER && this.slidePlane && this.slidePlaneRenderer.isReady) {
         let { drawn: e16 } = wm(this.slidePlane, s4, r5[2], r5[3]);
         this.slidePlaneRenderer.isNearestInterpolation = this.slidePlane.isNearestInterpolation ?? false, this._drawSlidePlane(p3, s4, e16, this.slidePlane), this.slidePlane.pickFrames?.push({
@@ -56344,8 +52210,8 @@ var ZN = class extends hE {
     this.drawingStore.destroy(t), this._invalidateBindGroupCache();
   }
   _prepareChunkDraw(e14, t, n3, r4, i3 = false) {
-    let a2 = e14.manager.chunkCount, o3 = e14.volume.chunkExplode, s3 = e14.volume.chunkBrickOpacity, c2 = oE(e14.plan, o3), l3 = !t && this._usesRenderFloor(e14), u3 = (t2) => e14.manager.isCoveredByRetiring(t2), d3 = l3 ? [] : Et2(e14.plan, e14.manager.retiringChunks, u3, n3, c2, r4);
-    i3 && d3.length > 1024 && (d3 = Et2(e14.plan, [], u3, n3, c2, r4));
+    let a2 = e14.manager.chunkCount, o3 = e14.volume.chunkExplode, s3 = e14.volume.chunkBrickOpacity, c2 = oE(e14.plan, o3), l3 = !t && this._usesRenderFloor(e14), u3 = (t2) => e14.manager.isCoveredByRetiring(t2), d3 = l3 ? [] : Et(e14.plan, e14.manager.retiringChunks, u3, n3, c2, r4);
+    i3 && d3.length > 1024 && (d3 = Et(e14.plan, [], u3, n3, c2, r4));
     let f3 = !t && this.drawingChunks && this.drawingChunks.length === a2 ? this.drawingChunks : null, p3 = !t && this.overlayChunks && this.overlayChunks.length === a2 ? this.overlayChunks : null, m3 = !t && this.paqdChunks && this.paqdChunks.length === a2 ? this.paqdChunks : null, h3 = !t && e14 === this._activeChunked ? this._stackFuse : null, g3 = h3 ? nE(e14.plan) : [], _3 = h3 ? this._stackGen() : "", v3 = !t && e14 === this._activeChunked && this._combinedOverlayEntries.length === 1 ? this._combinedOverlayEntries[0] : null;
     return {
       floorOnly: l3,
@@ -57698,7 +53564,7 @@ async function JF(e14, t, n3) {
       ...yc(r4, e15)
     };
   }
-  let l3 = o3[4] > 1 ? o3[4] : 1, u3 = _c2(o3, 5, 7), d3 = oa(a2, r4.datatypeCode), f3 = Number.isFinite(r4.scl_slope) && r4.scl_slope !== 0 ? r4.scl_slope : 1, p3 = Number.isFinite(r4.scl_inter) ? r4.scl_inter : 0, m3 = [];
+  let l3 = o3[4] > 1 ? o3[4] : 1, u3 = _c(o3, 5, 7), d3 = oa(a2, r4.datatypeCode), f3 = Number.isFinite(r4.scl_slope) && r4.scl_slope !== 0 ? r4.scl_slope : 1, p3 = Number.isFinite(r4.scl_inter) ? r4.scl_inter : 0, m3 = [];
   for (let e15 = 0; e15 < u3; e15++) {
     let t2 = new Float32Array(l3);
     for (let n4 = 0; n4 < l3; n4++) {
@@ -57762,7 +53628,7 @@ function eI(e14, t) {
   };
 }
 async function tI(e14, t, n3) {
-  let r4 = await Xc2(e14);
+  let r4 = await Xc(e14);
   return eI(new TextDecoder().decode(r4), n3);
 }
 var nI = {
@@ -58053,7 +53919,7 @@ function bI(e14, t, r4, i3) {
     annotationConfig: QP("annotation", e14.annotation, ve, a2),
     slidePlane: t,
     customData: e14.customData
-  }, p3 = Ie2();
+  }, p3 = Ie();
   return e14.volumes.filter((e15) => !LF(e15)).forEach((e15, t2) => {
     let n3 = e15.colormapLabel;
     if (!n3 || !e15.colormap || Me(e15.colormap)) return;
@@ -58063,7 +53929,7 @@ function bI(e14, t, r4, i3) {
       max: e16.max ?? 0,
       labels: e16.labels
     }), i4 = Ne(e15.colormap);
-    l3[t2].colormap = MF(e15.colormap, r5(n3), i4 && r5(i4), p3, (e16) => G2(e16) !== null);
+    l3[t2].colormap = MF(e15.colormap, r5(n3), i4 && r5(i4), p3, (e16) => G(e16) !== null);
   }), Object.keys(p3).length > 0 && (f3.colormaps = p3), r4?.format === "json" ? new TextEncoder().encode(gD(f3)) : encode(f3);
 }
 var xI = 2 ** 31;
@@ -58078,7 +53944,7 @@ function SI(e14) {
     e15.drawBitmapRLE && (n3.drawingBitmapRLE = e15.drawBitmapRLE, n3.drawingBitmapLength = e15.drawBitmapLength, delete e15.drawBitmapRLE, delete e15.drawBitmapLength);
   }
   return NF(n3, (e15, t2) => {
-    let n4 = G2(e15);
+    let n4 = G(e15);
     return !!n4 && JSON.stringify(n4) !== JSON.stringify(t2);
   }), PF(n3), n3;
 }
@@ -58407,8 +54273,8 @@ var JI = class e13 {
       graph: s3("graph", M.graph)
     }, this.volume = {
       ...s3("volume", N),
-      cinematic: ie2(e14.volumeCinematic ?? {})
-    }, this.mesh = s3("mesh", I, { crosscutWidth: (e15) => de(e15) }), this.draw = s3("draw", L), this.interaction = s3("interaction", _e), this.annotation = s3("annotation", ve), ge2(this), this.drawingVolume = null, this.annotations = [], this.customData = void 0, this.meshes = [], this.volumes = [], this.signals = [], this.signalCursorX = null, this.signalViewWindow = null, this.clipPlanes = [
+      cinematic: ie(e14.volumeCinematic ?? {})
+    }, this.mesh = s3("mesh", I, { crosscutWidth: (e15) => de(e15) }), this.draw = s3("draw", L), this.interaction = s3("interaction", _e), this.annotation = s3("annotation", ve), ge(this), this.drawingVolume = null, this.annotations = [], this.customData = void 0, this.meshes = [], this.volumes = [], this.signals = [], this.signalCursorX = null, this.signalViewWindow = null, this.clipPlanes = [
       ,
       ,
       ,
@@ -58597,7 +54463,7 @@ var JI = class e13 {
   derivePlotCached(e14) {
     let t = JSON.stringify(e14.display), n3 = this._signalPlotCache.get(e14);
     if (n3 && n3.key === t) return n3.plot;
-    let r4 = Vc2(e14.raw, e14.display);
+    let r4 = Vc(e14.raw, e14.display);
     return this._signalPlotCache.set(e14, {
       key: t,
       plot: r4
@@ -58610,7 +54476,7 @@ var JI = class e13 {
     let n3 = X4(t, this.scene2mm(this.scene.crosshairPos)), r4 = Oa(t, n3[0], n3[1], n3[2]);
     if (!r4) return null;
     let i3 = t.mrsMeta;
-    return Vc2({
+    return Vc({
       kind: "spectroscopy",
       fid: r4,
       nPoints: i3.nPoints,
@@ -58904,7 +54770,7 @@ var JI = class e13 {
     if (!Me(e14.colormap)) return;
     let n3 = t ?? (e14.img ? Pe(e14.img, e14.hdr.scl_slope, e14.hdr.scl_inter) : null);
     if (!n3) return;
-    let r4 = Fe2(e14.colormap, e14.colormapLabel, n3);
+    let r4 = Fe(e14.colormap, e14.colormapLabel, n3);
     r4 && (e14.colormapLabel = r4);
   }
   static async prepareVolume(t) {
@@ -58917,9 +54783,9 @@ var JI = class e13 {
           img: t.img?.slice()
         } : {}
       };
-      return qe2(n4), e13.applyColormap(n4, t.colormap);
+      return qe(n4), e13.applyColormap(n4, t.colormap);
     }
-    let { url: n3, urlImageData: r4, limitFrames4D: i3, ...a2 } = Ge2(t);
+    let { url: n3, urlImageData: r4, limitFrames4D: i3, ...a2 } = Ge(t);
     if (!n3) throw Error("prepareVolume requires a url or an NVImage object");
     let o3 = i3 == null || !Number.isFinite(i3) ? Infinity : Math.max(1, Math.floor(i3)), s3 = typeof n3 == "string" ? n3 : n3.name, c2 = a2.name ?? s3, l3 = await KI(n3, r4), u3 = {
       ...await HI(n3, l3, o3, c2),
@@ -58930,7 +54796,7 @@ var JI = class e13 {
       ...l3 == null ? {} : { _urlImageData: l3 },
       ...qI(a2.frameSource)
     };
-    return qe2(u3), e13.applyColormap(u3, a2.colormap);
+    return qe(u3), e13.applyColormap(u3, a2.colormap);
   }
   async addVolume(t) {
     let n3 = await e13.prepareVolume(t);
@@ -59015,7 +54881,7 @@ function $I(e14, t, n3) {
 function eL(e14, t, n3 = {}) {
   let r4 = n3.volumeIndex ?? 0;
   if (!QI(e14.length, r4, "Volume")) return null;
-  let i3 = e14[r4], a2 = Fa2(i3);
+  let i3 = e14[r4], a2 = Fa(i3);
   if (!a2 || !i3.dimsRAS || !i3.pixDimsRAS) return a.warn("getDescriptives: volume has no resolvable RAS data"), null;
   let o3 = a2.length, s3 = i3.hdr?.scl_slope || 1, c2 = i3.hdr?.scl_inter || 0, l3 = a2;
   if (s3 !== 1 || c2 !== 0) {
@@ -59027,7 +54893,7 @@ function eL(e14, t, n3 = {}) {
     let n4 = typeof t2 == "number" ? t2 : t2.index, r5 = typeof t2 == "number" ? null : t2.values;
     if (!QI(e14.length, n4, "Mask volume")) return null;
     if (r5 && r5.length === 0) return a.warn(`getDescriptives: mask volume ${n4} has an empty label list`), null;
-    let a3 = e14[n4], s4 = Fa2(a3), c3 = s4 && $I(s4, a3, i3);
+    let a3 = e14[n4], s4 = Fa(a3), c3 = s4 && $I(s4, a3, i3);
     if (!c3 || c3.length !== o3) return a.warn(`getDescriptives: mask volume ${n4} cannot be mapped to the target grid (no affine, or data that does not fit its dims)`), null;
     let l4 = d3();
     if (r5) {
@@ -59161,7 +55027,7 @@ function xL(e14, t) {
 function SL(e14) {
   if (!e14) return;
   if (!Array.isArray(e14)) throw Error("customLayout: not an array");
-  let t = Ks2(e14);
+  let t = Ks(e14);
   if (!t.valid) throw Error(t.error);
 }
 function CL(e14) {
@@ -59370,7 +55236,7 @@ var wL = class extends EventTarget {
     return this.renderPan = [n3[0] - t[0], n3[1] - t[1]], true;
   }
   clientToCanvas(e14, t) {
-    return this.canvas ? $5(this, e14, t) : null;
+    return this.canvas ? $4(this, e14, t) : null;
   }
   hitTest(e14, t) {
     return this.view?.hitTest(e14, t) ?? null;
@@ -59388,7 +55254,7 @@ var wL = class extends EventTarget {
     return tc(this.view?.screenSlices ?? [], e14);
   }
   getScreenTiles() {
-    return (this.view?.screenSlices ?? []).map(ys2);
+    return (this.view?.screenSlices ?? []).map(ys);
   }
   _set(e14, t, n3, r4 = "draw") {
     this.model[e14][t] = n3;
@@ -59779,25 +55645,25 @@ var wL = class extends EventTarget {
     return this.model.ui.rulerWidth;
   }
   set rulerWidth(e14) {
-    this._set("ui", "rulerWidth", oe2("rulerWidth", e14));
+    this._set("ui", "rulerWidth", oe("rulerWidth", e14));
   }
   get rulerTickWidth() {
     return this.model.ui.rulerTickWidth;
   }
   set rulerTickWidth(e14) {
-    this._set("ui", "rulerTickWidth", oe2("rulerTickWidth", e14));
+    this._set("ui", "rulerTickWidth", oe("rulerTickWidth", e14));
   }
   get rulerTickLength() {
     return this.model.ui.rulerTickLength;
   }
   set rulerTickLength(e14) {
-    this._set("ui", "rulerTickLength", oe2("rulerTickLength", e14));
+    this._set("ui", "rulerTickLength", oe("rulerTickLength", e14));
   }
   get rulerTickGap() {
     return this.model.ui.rulerTickGap;
   }
   set rulerTickGap(e14) {
-    this._set("ui", "rulerTickGap", oe2("rulerTickGap", e14));
+    this._set("ui", "rulerTickGap", oe("rulerTickGap", e14));
   }
   get rulerLabelStyle() {
     return this.model.ui.rulerLabelStyle;
@@ -59809,13 +55675,13 @@ var wL = class extends EventTarget {
     return this.model.ui.rulerFontSize;
   }
   set rulerFontSize(e14) {
-    this._set("ui", "rulerFontSize", oe2("rulerFontSize", e14));
+    this._set("ui", "rulerFontSize", oe("rulerFontSize", e14));
   }
   get rulerUnits() {
     return this.model.ui.rulerUnits;
   }
   set rulerUnits(e14) {
-    me2.includes(e14) ? this._set("ui", "rulerUnits", e14) : a.warn(`rulerUnits: unknown unit '${e14}'`);
+    me.includes(e14) ? this._set("ui", "rulerUnits", e14) : a.warn(`rulerUnits: unknown unit '${e14}'`);
   }
   get graphNormalizeValues() {
     return this.model.ui.graph.normalizeValues;
@@ -59929,7 +55795,7 @@ var wL = class extends EventTarget {
     return this.model.volume.cinematic;
   }
   set volumeCinematic(e14) {
-    this._set("volume", "cinematic", ie2({
+    this._set("volume", "cinematic", ie({
       ...this.model.volume.cinematic,
       ...e14
     }));
@@ -60028,7 +55894,7 @@ var wL = class extends EventTarget {
     return this.model.mesh.thicknessOn2D;
   }
   set meshThicknessOn2D(e14) {
-    this._set("mesh", "thicknessOn2D", fe2(e14));
+    this._set("mesh", "thicknessOn2D", fe(e14));
   }
   get meshCrosscutWidth() {
     return this.model.mesh.crosscutWidth;
@@ -61117,11 +56983,11 @@ var wL = class extends EventTarget {
       await Promise.all([this._setSourceFrame(r4, n4), Object.keys(i4).length > 0 && this.setVolume(e14, i4)]);
       return;
     }
-    if (t.colormap !== n3[e14].colormap && (t = Ge2(t)), t.frame4D !== void 0) {
+    if (t.colormap !== n3[e14].colormap && (t = Ge(t)), t.frame4D !== void 0) {
       let r5 = (n3[e14].nFrame4D ?? 1) - 1;
       t.frame4D = Math.max(0, Math.min(t.frame4D, r5));
     }
-    if (Object.assign(n3[e14], t), qe2(n3[e14]), t.colormap !== void 0) {
+    if (Object.assign(n3[e14], t), qe(n3[e14]), t.colormap !== void 0) {
       JI.applyColormap(n3[e14], t.colormap);
       for (let e15 of this._chunkedVolumes) e15.growLabelsToObserved();
     }
@@ -61201,7 +57067,7 @@ var wL = class extends EventTarget {
   }
   chunkBrickCornersAt(e14) {
     let t = this.volumes[0], n3 = this.chunkBrickIndexAt(e14);
-    return n3 < 0 || !t?.chunkPlan || !t.matRAS ? null : Qt2(t.chunkPlan, t.matRAS, kt(t), n3);
+    return n3 < 0 || !t?.chunkPlan || !t.matRAS ? null : Qt(t.chunkPlan, t.matRAS, kt(t), n3);
   }
   setVolumeBrickOpacity(e14, t) {
     let n3 = this._getVolumeOrThrow(e14);
@@ -61775,7 +57641,7 @@ var wL = class extends EventTarget {
   }
   updateTilesFromInstances() {
     if (!this.view || !this.opts.instances || !this.canvas) return;
-    let e14 = this.canvas, t = Zs2(e14.width, e14.height, this.model.layout.inset, this.effectiveDevicePixelRatio), n3 = this.opts.instances.map((n4) => {
+    let e14 = this.canvas, t = Zs(e14.width, e14.height, this.model.layout.inset, this.effectiveDevicePixelRatio), n3 = this.opts.instances.map((n4) => {
       if (n4.space === "global3d" || n4.position) return {
         leftTopWidthHeight: [...t],
         axCorSag: 4,
@@ -62070,7 +57936,7 @@ var wL = class extends EventTarget {
   hasColormap(e14) {
     if (!e14) return false;
     let t = e14.charAt(0).toUpperCase() + e14.slice(1);
-    return G2(t) !== null;
+    return G(t) !== null;
   }
   colormapWindow(e14) {
     return Ke(e14);
@@ -62245,7 +58111,7 @@ var wL = class extends EventTarget {
     }
   }
   get drawingColormaps() {
-    return We2();
+    return We();
   }
   _installDrawing(e14, t, n3) {
     if (this.model.drawingVolume = e14, n3?.clearUndo) {
@@ -62355,7 +58221,7 @@ var wL = class extends EventTarget {
     if (!e14) return;
     let t = ob(this, this.model.draw.colormap), n3 = ib(Ex(this.model.drawingVolume), t.lut, t.min ?? 0, this.model.draw.opacity), r4 = this.model.volumes[0]?.chunkPlan, i3 = `${this._drawLutKey}@${this.model.draw.opacity}`, a2 = i3 === this._drawUploadedKey;
     this._drawUploadedKey = i3;
-    let o3 = r4 && this._drawDirtyBox && a2 ? Tt2(r4, this._drawDirtyBox.min, this._drawDirtyBox.max) : void 0;
+    let o3 = r4 && this._drawDirtyBox && a2 ? Tt(r4, this._drawDirtyBox.min, this._drawDirtyBox.max) : void 0;
     this._drawDirtyBox = null, this._drawStrokeMarked = false, this.view.refreshDrawing(n3, [
       e14[1],
       e14[2],
@@ -62440,12 +58306,12 @@ var wL = class extends EventTarget {
     }
   }
   addColormap(e14, t) {
-    let n3 = Oe(e14), r4 = Le2(e14, t), i3 = G2(r4);
-    for (let e15 of this.model.getVolumes()) e15.colormap && G2(e15.colormap) === i3 && JI.applyColormap(e15, e15.colormap);
+    let n3 = Oe(e14), r4 = Le(e14, t), i3 = G(r4);
+    for (let e15 of this.model.getVolumes()) e15.colormap && G(e15.colormap) === i3 && JI.applyColormap(e15, e15.colormap);
     if (n3 || Oe(r4)) {
       let e15 = false;
       for (let t2 of this.model.getMeshes()) {
-        let n4 = (t2.layers ?? []).filter((e16) => e16.colormap && G2(e16.colormap) === i3);
+        let n4 = (t2.layers ?? []).filter((e16) => e16.colormap && G(e16.colormap) === i3);
         if (n4.length !== 0) {
           for (let e16 of n4) JO(e16);
           tk(t2.perVertexColors, t2.color, t2.layers, t2.colors), gL(t2), e15 = true;
@@ -62453,7 +58319,7 @@ var wL = class extends EventTarget {
       }
       e15 && this._updateGLMeshes().catch((e16) => a.error("addColormap mesh update failed", e16));
     }
-    return G2(this.model.draw.colormap) === i3 && this._recolorDrawing(), this.emit("colormapAdded", { name: r4 }), r4;
+    return G(this.model.draw.colormap) === i3 && this._recolorDrawing(), this.emit("colormapAdded", { name: r4 }), r4;
   }
   async addColormapFromUrl(e14, t) {
     let { cmap: n3, defaultName: r4 } = await this._fetchColormapJson(e14), i3 = t ?? r4;
@@ -62497,7 +58363,7 @@ var wL = class extends EventTarget {
     if (!e14) return;
     let t = this._slideDrawing, { slide: n3 } = e14;
     return {
-      channels: JSON.stringify(n3.channels) === JSON.stringify(st2(n3.manifest)) ? void 0 : n3.channels.map((e15) => ({ ...e15 })),
+      channels: JSON.stringify(n3.channels) === JSON.stringify(st(n3.manifest)) ? void 0 : n3.channels.map((e15) => ({ ...e15 })),
       channelBlend: n3.channelBlend === "max" || at(n3.manifest) ? void 0 : n3.channelBlend,
       colorManagement: n3.colorManagement ? void 0 : false,
       manifest: e14.slide.manifest,
@@ -62589,7 +58455,7 @@ var wL = class extends EventTarget {
       ...t,
       format: n3
     });
-    n3 === "json" ? kI(r4, e14, "json") : kI(await qc2(r4), e14, "gzip");
+    n3 === "json" ? kI(r4, e14, "json") : kI(await qc(r4), e14, "gzip");
   }
   emitSettingsChanges(e14) {
     let t = lF(e14, sF(this.model));
@@ -62610,7 +58476,7 @@ var wL = class extends EventTarget {
       groups: /* @__PURE__ */ new Map()
     }, a2 = await ll(e14);
     if (r4.signal.aborted) return;
-    let s3 = new Uint8Array(await Xc2(a2, xI));
+    let s3 = new Uint8Array(await Xc(a2, xI));
     if (r4.signal.aborted) return;
     let c2 = SI(s3);
     for (let e15 of ["volumes", "meshes"]) {
@@ -62720,14 +58586,14 @@ var wL = class extends EventTarget {
 };
 
 // node_modules/@niivue/niivue/dist/slideViewWebGL2-C9sZovoe.js
-var _t3 = "#version 300 es\nvoid main() {\n  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n}";
+var _t2 = "#version 300 es\nvoid main() {\n  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n}";
 function A3(e14, t, n3, r4 = n3) {
   e14.texParameteri(t, e14.TEXTURE_MIN_FILTER, n3), e14.texParameteri(t, e14.TEXTURE_MAG_FILTER, r4), e14.texParameteri(t, e14.TEXTURE_WRAP_S, e14.CLAMP_TO_EDGE), e14.texParameteri(t, e14.TEXTURE_WRAP_T, e14.CLAMP_TO_EDGE), t === e14.TEXTURE_3D && e14.texParameteri(t, e14.TEXTURE_WRAP_R, e14.CLAMP_TO_EDGE);
 }
 function j3(e14) {
   e14.blendFuncSeparate(e14.SRC_ALPHA, e14.ONE_MINUS_SRC_ALPHA, e14.ONE, e14.ONE_MINUS_SRC_ALPHA);
 }
-function vt3(e14) {
+function vt2(e14) {
   let t = e14.createVertexArray();
   if (!t) throw Error("Failed to create unit quad VAO");
   let n3 = e14.createBuffer();
@@ -62809,7 +58675,7 @@ var xt2 = class {
     this._cache.clear((t) => e14?.deleteTexture(t));
   }
 };
-var St3 = class extends yA {
+var St2 = class extends yA {
   constructor(...e14) {
     super(...e14), this._panels = new M2(), this._glyphs = new Y2(), this._atlas = null;
   }
@@ -62831,7 +58697,7 @@ var St3 = class extends yA {
     this._panels.destroy(), this._glyphs.destroy(), this._atlas = null, this.resetFontState();
   }
 };
-var Ct3 = (e14, t, n3) => {
+var Ct2 = (e14, t, n3) => {
   let r4 = e14.createShader(e14.VERTEX_SHADER);
   if (!r4) throw Error("Vertex shader creation failed");
   e14.shaderSource(r4, t), e14.compileShader(r4);
@@ -62846,20 +58712,20 @@ var Ct3 = (e14, t, n3) => {
     fs: i3
   };
 };
-var wt3 = (e14, { program: t, vs: n3, fs: r4 }) => {
+var wt2 = (e14, { program: t, vs: n3, fs: r4 }) => {
   if (!e14.getProgramParameter(t, e14.LINK_STATUS)) throw a.error("Shader link error:", e14.getProgramInfoLog(t)), e14.getShaderParameter(n3, e14.COMPILE_STATUS) || a.error("Vertex shader compilation error:", e14.getShaderInfoLog(n3)), e14.getShaderParameter(r4, e14.COMPILE_STATUS) || a.error("Fragment shader compilation error:", e14.getShaderInfoLog(r4)), e14.deleteProgram(t), e14.deleteShader(n3), e14.deleteShader(r4), Error("Shader failed to link, see console for log");
   return e14.deleteShader(n3), e14.deleteShader(r4), t;
 };
 function I3(e14, t, n3) {
-  return wt3(e14, Ct3(e14, t, n3));
+  return wt2(e14, Ct2(e14, t, n3));
 }
-function Tt3(e14, t, n3) {
-  let r4 = e14.getExtension("KHR_parallel_shader_compile"), i3 = Ct3(e14, t, n3);
+function Tt2(e14, t, n3) {
+  let r4 = e14.getExtension("KHR_parallel_shader_compile"), i3 = Ct2(e14, t, n3);
   return {
     program: i3.program,
     poll: () => {
       if (!r4 || e14.getProgramParameter(i3.program, r4.COMPLETION_STATUS_KHR)) try {
-        return new L3(e14, t, n3, wt3(e14, i3));
+        return new L3(e14, t, n3, wt2(e14, i3));
       } catch {
         return null;
       }
@@ -62868,7 +58734,7 @@ function Tt3(e14, t, n3) {
 }
 var L3 = class {
   constructor(e14, t, n3, r4) {
-    this.program = r4 ?? wt3(e14, Ct3(e14, t, n3)), this.uniforms = {}, this.isMatcap = void 0, this.isCrosscut = void 0;
+    this.program = r4 ?? wt2(e14, Ct2(e14, t, n3)), this.uniforms = {}, this.isMatcap = void 0, this.isCrosscut = void 0;
     let i3 = /uniform[^;]+[ ](\w+);/g, a2 = /uniform[^;]+[ ](\w+);/, o3 = t.match(i3), s3 = n3.match(i3);
     o3 && o3.forEach((e15) => {
       let t2 = e15.match(a2)?.[1];
@@ -62911,7 +58777,7 @@ void main() {
   if (window.w > 0.5) g = 255.0 - g;
   color = vec4(texelFetch(lut, ivec2(int(g), int(window.z)), 0).rgb, 1.0);
 }`;
-var At4 = (e14) => `#version 300 es
+var At3 = (e14) => `#version 300 es
 precision highp float;
 precision highp int;
 uniform highp ${e14} raw;
@@ -62941,7 +58807,7 @@ var jt3 = {
   i16: "isampler2D",
   f32: "sampler2D"
 };
-var Mt4 = class extends EA {
+var Mt3 = class extends EA {
   constructor(...e14) {
     super(...e14), this.gl = null, this._shaders = /* @__PURE__ */ new Map(), this._fb = null, this._vao = null, this._maxTextureVal = 0;
   }
@@ -63015,7 +58881,7 @@ var Mt4 = class extends EA {
   }
   _shader(e14, t, n3 = false) {
     let r4 = jt3[t], i3 = n3 ? `label ${r4}` : r4, a2 = this._shaders.get(i3);
-    return a2 || (a2 = new L3(e14, Ot3, n3 ? At4(r4) : kt3(r4)), a2.use(e14), e14.uniform1i(a2.uniforms.raw ?? null, 0), e14.uniform1i(a2.uniforms.lut ?? null, 1), e14.uniform1i(a2.uniforms.table ?? null, 2), this._shaders.set(i3, a2)), a2;
+    return a2 || (a2 = new L3(e14, Ot3, n3 ? At3(r4) : kt3(r4)), a2.use(e14), e14.uniform1i(a2.uniforms.raw ?? null, 0), e14.uniform1i(a2.uniforms.lut ?? null, 1), e14.uniform1i(a2.uniforms.table ?? null, 2), this._shaders.set(i3, a2)), a2;
   }
   _table(e14, t) {
     let n3 = this._tables.get(t);
@@ -63061,7 +58927,7 @@ var Mt4 = class extends EA {
     this._shaders.clear(), e14?.deleteTexture(this._lutTexture), e14?.deleteFramebuffer(this._fb), e14?.deleteVertexArray(this._vao), this._lutTexture = null, this._lutVersion = -1, this._maxTextureVal = 0, this._fb = null, this._vao = null;
   }
 };
-var Nt4 = class extends up {
+var Nt3 = class extends up {
   constructor(...e14) {
     super(...e14), this.gl = null, this._fb = null, this._scratch = null, this._scratchSize = 0;
   }
@@ -63174,7 +59040,7 @@ var Ft3 = class {
 };
 var It3 = "#version 300 es\nprecision highp float;\nuniform mat4 mvp;\nuniform vec2 tileSize;\nin vec3 lineStart;\nin vec3 lineEnd;\nin float lineThickness;\nin vec4 lineColor;\nout vec4 vColor;\n\nvoid main() {\n  vColor = lineColor;\n  vec4 a = mvp * vec4(lineStart, 1.0);\n  vec4 b = mvp * vec4(lineEnd, 1.0);\n  // An edge with a corner at or behind the camera is dropped.\n  if (a.w <= 1e-6 || b.w <= 1e-6) {\n    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);\n    return;\n  }\n  // Thickness is in pixels: expand the quad in tile pixel space.\n  vec2 pa = (a.xy / a.w * 0.5 + 0.5) * tileSize;\n  vec2 delta = (b.xy / b.w * 0.5 + 0.5) * tileSize - pa;\n  vec2 perp = vec2(-delta.y, delta.x) / max(length(delta), 1e-6);\n  float side = (gl_VertexID % 2 == 0) ? 0.5 : -0.5;\n  vec2 pixelPos = pa + perp * (side * lineThickness) + (gl_VertexID >= 2 ? delta : vec2(0.0));\n  gl_Position = vec4(pixelPos / tileSize * 2.0 - 1.0, 0.0, 1.0);\n}\n";
 var Lt3 = "#version 300 es\nprecision highp float;\nin vec4 vColor;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vColor;\n}\n";
-var Rt4 = class extends Cb {
+var Rt3 = class extends Cb {
   constructor(...e14) {
     super(...e14), this._gl = null, this._shader = null, this._vao = null, this._buffer = null;
   }
@@ -63230,7 +59096,7 @@ var Rt4 = class extends Cb {
   }
 };
 var R3 = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler3D;\nprecision highp usampler3D;\n";
-var zt3 = _t3;
+var zt3 = _t2;
 var Bt3 = `${R3}
 uniform sampler2D matTable;
 
@@ -63315,7 +59181,7 @@ void main() {
   }
   outColor = vec4(sigma * 0.125, 0.0, 0.0, 0.0);
 }`;
-var Ut4 = `${R3}
+var Ut3 = `${R3}
 uniform sampler3D src;
 uniform int layer;
 out vec4 outColor;
@@ -63697,7 +59563,7 @@ void main() {
   outColor = vec4(pow(rgb, vec3(1.0 / 2.2)), c.a + D.bg.a * (1.0 - c.a));
   gl_FragDepth = texelFetch(depthIn, p, 0).r;
 }`;
-var Kt4 = 0;
+var Kt3 = 0;
 var qt3 = 1;
 var Jt3 = 2;
 var Yt3 = 4;
@@ -63717,7 +59583,7 @@ var Xt3 = class extends tN {
       return r4;
     };
     try {
-      this.marchShader = t(Wt3, [["Params", Kt4]]), this.extinctionShader = t(Ht3, [["ExtParams", qt3]]), this.downsampleShader = t(Ut4, []), this.gradientShader = t(Vt3, []), this.displayShader = t(Gt3, [["Display", Jt3]]);
+      this.marchShader = t(Wt3, [["Params", Kt3]]), this.extinctionShader = t(Ht3, [["ExtParams", qt3]]), this.downsampleShader = t(Ut3, []), this.gradientShader = t(Vt3, []), this.displayShader = t(Gt3, [["Display", Jt3]]);
     } catch (e15) {
       a.warn(`cinematic shaders failed: ${e15}`);
       return;
@@ -63891,7 +59757,7 @@ var Xt3 = class extends tN {
     let { tile: r4, width: i3, height: a2 } = this._acquireTile(e14, n3), o3 = this._saveState();
     if (r4.frame < r4.maxFrames) {
       let o4 = uj(e14, r4.frame, this.geometry, this.tf, n3, this.labelInfo, !!this.overlayTex);
-      t.bindBuffer(t.UNIFORM_BUFFER, this.marchParams), t.bufferSubData(t.UNIFORM_BUFFER, 0, o4), t.bindBufferBase(t.UNIFORM_BUFFER, Kt4, this.marchParams), this._offscreen(), this._bind(this.marchShader, [
+      t.bindBuffer(t.UNIFORM_BUFFER, this.marchParams), t.bufferSubData(t.UNIFORM_BUFFER, 0, o4), t.bindBufferBase(t.UNIFORM_BUFFER, Kt3, this.marchParams), this._offscreen(), this._bind(this.marchShader, [
         [
           "huTex",
           t.TEXTURE_3D,
@@ -64000,13 +59866,13 @@ var Xt3 = class extends tN {
   }
 };
 var Zt3 = "#version 300 es\nprecision highp float;\n\nuniform vec2 canvasSize;\nuniform float opacity;\nuniform vec4 rect;  // x, y, width, height in pixels\nuniform float radiusPx;\nuniform float borderPx;\nuniform vec4 borderColor;\n\nout vec2 vUv;\nout vec2 vLocalPos;\n\nvoid main() {\n    int vIdx = gl_VertexID;\n    \n    // Define quad vertices: 0, 1, 2, 3 -> (0,0), (1,0), (0,1), (1,1)\n    vec2 pos = vec2(0.0);\n    if (vIdx == 1) { pos.x = 1.0; }\n    else if (vIdx == 2) { pos.y = 1.0; }\n    else if (vIdx == 3) { pos.x = 1.0; pos.y = 1.0; }\n    \n    // Map to pixel position using rect\n    vec2 pixelPos = rect.xy + pos * rect.zw;\n    \n    // Convert to NDC\n    vec2 ndc = (pixelPos / canvasSize) * 2.0 - 1.0;\n    \n    // Flip Y for NDC\n    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);\n    \n    // Sample horizontally across colormap\n    vUv = vec2(pos.x, 0.5);\n    vLocalPos = pos;\n}\n";
-var Qt4 = "#version 300 es\nprecision highp float;\n\nuniform sampler2D colormapTex;\nuniform float opacity;\nuniform vec4 rect;  // x, y, width, height in pixels\nuniform float radiusPx;\nuniform float borderPx;\nuniform vec4 borderColor;\n\nin vec2 vUv;\nin vec2 vLocalPos;\nout vec4 fragColor;\n\nfloat roundedRectDistance(vec2 localPos, vec2 size, float radius) {\n    float r = max(radius, 0.0);\n    vec2 halfSize = size * 0.5;\n    vec2 q = abs(localPos - halfSize) - (halfSize - vec2(r));\n    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;\n}\n\nvoid main() {\n    vec2 size = rect.zw;\n    vec2 local = vLocalPos * size;\n    float dist = roundedRectDistance(local, size, radiusPx);\n    if (dist > 0.0) {\n        discard;\n    }\n    vec4 color = texture(colormapTex, vUv);\n    if (borderPx > 0.0) {\n        vec2 innerSize = size - vec2(2.0 * borderPx);\n        if (innerSize.x > 0.0 && innerSize.y > 0.0) {\n            vec2 innerLocal = local - vec2(borderPx);\n            float innerRadius = max(radiusPx - borderPx, 0.0);\n            float innerDist = roundedRectDistance(innerLocal, innerSize, innerRadius);\n            if (innerDist > 0.0) {\n                fragColor = vec4(borderColor.rgb, borderColor.a * opacity);\n                return;\n            }\n        } else {\n            fragColor = vec4(borderColor.rgb, borderColor.a * opacity);\n            return;\n        }\n    }\n    fragColor = vec4(color.rgb, opacity);\n}\n";
+var Qt3 = "#version 300 es\nprecision highp float;\n\nuniform sampler2D colormapTex;\nuniform float opacity;\nuniform vec4 rect;  // x, y, width, height in pixels\nuniform float radiusPx;\nuniform float borderPx;\nuniform vec4 borderColor;\n\nin vec2 vUv;\nin vec2 vLocalPos;\nout vec4 fragColor;\n\nfloat roundedRectDistance(vec2 localPos, vec2 size, float radius) {\n    float r = max(radius, 0.0);\n    vec2 halfSize = size * 0.5;\n    vec2 q = abs(localPos - halfSize) - (halfSize - vec2(r));\n    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;\n}\n\nvoid main() {\n    vec2 size = rect.zw;\n    vec2 local = vLocalPos * size;\n    float dist = roundedRectDistance(local, size, radiusPx);\n    if (dist > 0.0) {\n        discard;\n    }\n    vec4 color = texture(colormapTex, vUv);\n    if (borderPx > 0.0) {\n        vec2 innerSize = size - vec2(2.0 * borderPx);\n        if (innerSize.x > 0.0 && innerSize.y > 0.0) {\n            vec2 innerLocal = local - vec2(borderPx);\n            float innerRadius = max(radiusPx - borderPx, 0.0);\n            float innerDist = roundedRectDistance(innerLocal, innerSize, innerRadius);\n            if (innerDist > 0.0) {\n                fragColor = vec4(borderColor.rgb, borderColor.a * opacity);\n                return;\n            }\n        } else {\n            fragColor = vec4(borderColor.rgb, borderColor.a * opacity);\n            return;\n        }\n    }\n    fragColor = vec4(color.rgb, opacity);\n}\n";
 var $t2 = class extends iN {
   constructor(...e14) {
     super(...e14), this._gl = null, this._shader = null, this._colorbars = [];
   }
   init(e14) {
-    this.isReady ||= (this._gl = e14, this._shader = new L3(e14, Zt3, Qt4), true);
+    this.isReady ||= (this._gl = e14, this._shader = new L3(e14, Zt3, Qt3), true);
   }
   resize(e14, t, n3, r4 = 0) {
     this.setCanvasSize(t, n3, r4);
@@ -64023,7 +59889,7 @@ var $t2 = class extends iN {
       for (let t2 of this._colorbars) e14.deleteTexture(t2);
       this._colorbars = [], this._colorbarInfos = t;
       for (let n4 of t) {
-        let t2 = Ye2(n4.colormapName, n4.isInverted), r4 = e14.createTexture();
+        let t2 = Ye(n4.colormapName, n4.isInverted), r4 = e14.createTexture();
         r4 && (e14.bindTexture(e14.TEXTURE_2D, r4), A3(e14, e14.TEXTURE_2D, e14.LINEAR), e14.texImage2D(e14.TEXTURE_2D, 0, e14.RGBA, 256, 1, 0, e14.RGBA, e14.UNSIGNED_BYTE, t2), this._colorbars.push(r4));
       }
     }
@@ -64076,9 +59942,9 @@ void main() {
 }
 `;
 };
-var nn3 = tn2(false);
+var nn2 = tn2(false);
 var rn2 = tn2(true);
-var z4 = (e14, t = "", n3 = false) => {
+var z3 = (e14, t = "", n3 = false) => {
   let r4 = n3 ? "flat " : "";
   return `#version 300 es
 precision highp float;
@@ -64087,28 +59953,28 @@ ${r4}in vec3 vN;
 ${t}out vec4 fragColor;
 ${e14}`;
 };
-var an3 = "\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * 0.5;\n    float s = specular * pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n";
-var on3 = "uniform float ambient;\nuniform float specular;\nuniform float shininess;\n";
-var sn3 = z4(an3, on3, true);
-var cn3 = z4(an3, on3, false);
-var ln3 = z4("\nvoid main() {\n    float edge0 = 0.1;\n    float edge1 = 0.25;\n    vec3 viewDir = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    float cosTheta = abs(dot(n, viewDir));\n    float alpha = 1.0 - smoothstep(edge0, edge1, cosTheta);\n    if (alpha <= 0.0) {\n        discard;\n    }\n    fragColor = vec4(0.0, 0.0, 0.0, vClr.a * alpha);\n}\n");
-var un3 = z4("\nvoid main() {\n    float thresh = 0.4;\n    vec3 viewDir = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    float cosTheta = abs(dot(n, viewDir));\n    float edgeWidth = 0.05;\n    vec3 d = smoothstep(thresh - edgeWidth, thresh + edgeWidth, cosTheta) * vClr.rgb;\n    fragColor = vec4(d, vClr.a);\n}\n");
-var dn3 = z4("\nvoid main() {\n    vec3 n = normalize(vN);\n    vec3 dx = dFdx(n);\n    vec3 dy = dFdy(n);\n    vec3 xneg = n - dx;\n    vec3 xpos = n + dx;\n    vec3 yneg = n - dy;\n    vec3 ypos = n + dy;\n    float depth = length(gl_FragCoord.xyz);\n    float curv = (cross(xneg, xpos).y - cross(yneg, ypos).x) / depth;\n    curv = 1.0 - (curv + 0.5);\n    curv = clamp(curv, 0.0, 1.0);\n    curv = pow(curv, 0.5);\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.6;\n    float diffuse = 0.6;\n    float specular = 0.2;\n    float shininess = 10.0;\n    vec3 l = normalize(vec3(0.0, 10.0, 2.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient * curv;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    float s = specular * pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n", "in vec3 vPos;\n");
-var fn3 = z4("\nvoid main() {\n    float ambient = 0.35;\n    float diffuse = 0.6;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 7.0, 5.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    fragColor = vec4(a + d, vClr.a);\n}\n");
-var pn3 = z4("\nconst float C1 = 0.429043;\nconst float C2 = 0.511664;\nconst float C3 = 0.743125;\nconst float C4 = 0.886227;\nconst float C5 = 0.247708;\nconst vec3 L00 = vec3(0.871297, 0.875222, 0.864470);\nconst vec3 L1m1 = vec3(0.175058, 0.245335, 0.312891);\nconst vec3 L10 = vec3(0.034675, 0.036107, 0.037362);\nconst vec3 L11 = vec3(-0.004629, -0.029448, -0.048028);\nconst vec3 L2m2 = vec3(-0.120535, -0.121160, -0.117507);\nconst vec3 L2m1 = vec3(0.003242, 0.003624, 0.007511);\nconst vec3 L20 = vec3(-0.028667, -0.024926, -0.020998);\nconst vec3 L21 = vec3(-0.077539, -0.086325, -0.091591);\nconst vec3 L22 = vec3(-0.161784, -0.191783, -0.219152);\n\nvec3 irradiance(vec3 dir) {\n    vec3 n = vec3(dir.x, dir.z, -dir.y);\n    return C1 * L22 * (n.x * n.x - n.y * n.y) + C3 * L20 * n.z * n.z\n        + C4 * L00 - C5 * L20\n        + 2.0 * C1 * (L2m2 * n.x * n.y + L21 * n.x * n.z + L2m1 * n.y * n.z)\n        + 2.0 * C2 * (L11 * n.x + L1m1 * n.y + L10 * n.z);\n}\n\nvoid main() {\n    vec3 v = vec3(0.0, 0.0, 1.0);\n    vec3 l = vec3(0.0, 0.422618, 0.906308);\n    vec3 n = normalize(vN);\n    vec3 d = vClr.rgb * irradiance(-reflect(n, l));\n    float s = 0.25 * pow(max(dot(n, normalize(l + v)), 0.0), 400.0);\n    float edge = min(1.0, 1.0 + 0.05 * (max(dot(n, v), 0.0) - 0.5));\n    fragColor = vec4((d + s) * edge, vClr.a);\n}\n");
-var mn3 = "\nvec3 studioShade(vec3 rgb, vec3 n, vec3 l) {\n    float ambient = 0.6;\n    float diffuse = 0.4;\n    float wrapped = 0.5 + 0.5 * dot(normalize(n), l);\n    return rgb * (ambient + diffuse * wrapped);\n}\n";
-var hn3 = z4(`${mn3}
+var an2 = "\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * 0.5;\n    float s = specular * pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n";
+var on2 = "uniform float ambient;\nuniform float specular;\nuniform float shininess;\n";
+var sn2 = z3(an2, on2, true);
+var cn2 = z3(an2, on2, false);
+var ln2 = z3("\nvoid main() {\n    float edge0 = 0.1;\n    float edge1 = 0.25;\n    vec3 viewDir = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    float cosTheta = abs(dot(n, viewDir));\n    float alpha = 1.0 - smoothstep(edge0, edge1, cosTheta);\n    if (alpha <= 0.0) {\n        discard;\n    }\n    fragColor = vec4(0.0, 0.0, 0.0, vClr.a * alpha);\n}\n");
+var un2 = z3("\nvoid main() {\n    float thresh = 0.4;\n    vec3 viewDir = vec3(0.0, 0.0, 1.0);\n    vec3 n = normalize(vN);\n    float cosTheta = abs(dot(n, viewDir));\n    float edgeWidth = 0.05;\n    vec3 d = smoothstep(thresh - edgeWidth, thresh + edgeWidth, cosTheta) * vClr.rgb;\n    fragColor = vec4(d, vClr.a);\n}\n");
+var dn2 = z3("\nvoid main() {\n    vec3 n = normalize(vN);\n    vec3 dx = dFdx(n);\n    vec3 dy = dFdy(n);\n    vec3 xneg = n - dx;\n    vec3 xpos = n + dx;\n    vec3 yneg = n - dy;\n    vec3 ypos = n + dy;\n    float depth = length(gl_FragCoord.xyz);\n    float curv = (cross(xneg, xpos).y - cross(yneg, ypos).x) / depth;\n    curv = 1.0 - (curv + 0.5);\n    curv = clamp(curv, 0.0, 1.0);\n    curv = pow(curv, 0.5);\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.6;\n    float diffuse = 0.6;\n    float specular = 0.2;\n    float shininess = 10.0;\n    vec3 l = normalize(vec3(0.0, 10.0, 2.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient * curv;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    float s = specular * pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n", "in vec3 vPos;\n");
+var fn2 = z3("\nvoid main() {\n    float ambient = 0.35;\n    float diffuse = 0.6;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 7.0, 5.0));\n    float lightNormDot = dot(n, l);\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    fragColor = vec4(a + d, vClr.a);\n}\n");
+var pn2 = z3("\nconst float C1 = 0.429043;\nconst float C2 = 0.511664;\nconst float C3 = 0.743125;\nconst float C4 = 0.886227;\nconst float C5 = 0.247708;\nconst vec3 L00 = vec3(0.871297, 0.875222, 0.864470);\nconst vec3 L1m1 = vec3(0.175058, 0.245335, 0.312891);\nconst vec3 L10 = vec3(0.034675, 0.036107, 0.037362);\nconst vec3 L11 = vec3(-0.004629, -0.029448, -0.048028);\nconst vec3 L2m2 = vec3(-0.120535, -0.121160, -0.117507);\nconst vec3 L2m1 = vec3(0.003242, 0.003624, 0.007511);\nconst vec3 L20 = vec3(-0.028667, -0.024926, -0.020998);\nconst vec3 L21 = vec3(-0.077539, -0.086325, -0.091591);\nconst vec3 L22 = vec3(-0.161784, -0.191783, -0.219152);\n\nvec3 irradiance(vec3 dir) {\n    vec3 n = vec3(dir.x, dir.z, -dir.y);\n    return C1 * L22 * (n.x * n.x - n.y * n.y) + C3 * L20 * n.z * n.z\n        + C4 * L00 - C5 * L20\n        + 2.0 * C1 * (L2m2 * n.x * n.y + L21 * n.x * n.z + L2m1 * n.y * n.z)\n        + 2.0 * C2 * (L11 * n.x + L1m1 * n.y + L10 * n.z);\n}\n\nvoid main() {\n    vec3 v = vec3(0.0, 0.0, 1.0);\n    vec3 l = vec3(0.0, 0.422618, 0.906308);\n    vec3 n = normalize(vN);\n    vec3 d = vClr.rgb * irradiance(-reflect(n, l));\n    float s = 0.25 * pow(max(dot(n, normalize(l + v)), 0.0), 400.0);\n    float edge = min(1.0, 1.0 + 0.05 * (max(dot(n, v), 0.0) - 0.5));\n    fragColor = vec4((d + s) * edge, vClr.a);\n}\n");
+var mn2 = "\nvec3 studioShade(vec3 rgb, vec3 n, vec3 l) {\n    float ambient = 0.6;\n    float diffuse = 0.4;\n    float wrapped = 0.5 + 0.5 * dot(normalize(n), l);\n    return rgb * (ambient + diffuse * wrapped);\n}\n";
+var hn2 = z3(`${mn2}
 void main() {
     // 25 degrees above the viewer
     vec3 l = vec3(0.0, 0.422618, 0.906308);
     fragColor = vec4(studioShade(vClr.rgb, vN, l), vClr.a);
 }
 `);
-var gn3 = z4("\nfloat stepmix(float a, float b, float E, float x) {\n    return mix(a, b, smoothstep(a - E, a + E, x));\n}\n\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.3;\n    float diffuse = 0.6;\n    float specular = 0.5;\n    float shininess = 50.0;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float df = max(0.0, dot(n, l));\n    float sf = pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    const float A = 0.1;\n    const float B = 0.3;\n    const float C = 0.6;\n    const float D = 1.0;\n    float E_df = fwidth(df);\n    if (df > A - E_df && df < A + E_df) {\n        df = stepmix(A, B, E_df, df);\n    } else if (df > B - E_df && df < B + E_df) {\n        df = stepmix(B, C, E_df, df);\n    } else if (df > C - E_df && df < C + E_df) {\n        df = stepmix(C, D, E_df, df);\n    } else if (df < A) {\n        df = 0.0;\n    } else if (df < B) {\n        df = B;\n    } else if (df < C) {\n        df = C;\n    } else {\n        df = D;\n    }\n    float E_sf = fwidth(sf);\n    if (sf > 0.5 - E_sf && sf < 0.5 + E_sf) {\n        sf = smoothstep(0.5 - E_sf, 0.5 + E_sf, sf);\n    } else {\n        sf = step(0.5, sf);\n    }\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = df * vClr.rgb * diffuse;\n    fragColor = vec4(a + d + (specular * sf), vClr.a);\n}\n");
-var _n2 = z4("\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.3;\n    float diffuse = 0.6;\n    float specular = 0.25;\n    float shininess = 10.0;\n    float penWidth = 0.6;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float lightNormDot = dot(n, l);\n    float view = abs(dot(n, r));\n    if (penWidth < view) {\n        discard;\n    }\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    float s = specular * pow(max(dot(reflect(l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n");
-var vn3 = z4("\nvoid main() {\n    fragColor = vClr;\n}\n");
-var yn3 = z4("\nvoid main() {\n    float LINE_WIDTH_PX = ccPlanes[3].z;\n    if (LINE_WIDTH_PX <= 0.0) discard;\n    const float TILT_STRENGTH = 1.0;\n    vec3 d = vPos - crosscutMM.xyz;\n    vec3 ad = abs(d);\n    vec3 fd = fwidth(vPos);\n    float minDist = min(ad.x, min(ad.y, ad.z));\n    if (minDist > crosscutMM.w) discard;\n    float tiltX = length(fd.yz);\n    float tiltY = length(fd.xz);\n    float tiltZ = length(fd.xy);\n    float tfX = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltX), 0.0, 1.0);\n    float tfY = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltY), 0.0, 1.0);\n    float tfZ = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltZ), 0.0, 1.0);\n    vec3 halfWidth;\n    halfWidth.x = (LINE_WIDTH_PX * 0.5) * fd.x * tfX;\n    halfWidth.y = (LINE_WIDTH_PX * 0.5) * fd.y * tfY;\n    halfWidth.z = (LINE_WIDTH_PX * 0.5) * fd.z * tfZ;\n    vec3 edgeA = 1.0 - smoothstep(vec3(0.0), halfWidth, ad);\n    float edgeAlpha = max(edgeA.x, max(edgeA.y, edgeA.z));\n    if (edgeAlpha <= 1e-4) discard;\n    fragColor = vec4(vClr.rgb, vClr.a * edgeAlpha);\n}\n", "uniform vec4 crosscutMM;\nuniform mat4 ccPlanes;\nin vec3 vPos;\n");
-var bn3 = `#version 300 es
+var gn2 = z3("\nfloat stepmix(float a, float b, float E, float x) {\n    return mix(a, b, smoothstep(a - E, a + E, x));\n}\n\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.3;\n    float diffuse = 0.6;\n    float specular = 0.5;\n    float shininess = 50.0;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float df = max(0.0, dot(n, l));\n    float sf = pow(max(dot(reflect(-l, n), r), 0.0), shininess);\n    const float A = 0.1;\n    const float B = 0.3;\n    const float C = 0.6;\n    const float D = 1.0;\n    float E_df = fwidth(df);\n    if (df > A - E_df && df < A + E_df) {\n        df = stepmix(A, B, E_df, df);\n    } else if (df > B - E_df && df < B + E_df) {\n        df = stepmix(B, C, E_df, df);\n    } else if (df > C - E_df && df < C + E_df) {\n        df = stepmix(C, D, E_df, df);\n    } else if (df < A) {\n        df = 0.0;\n    } else if (df < B) {\n        df = B;\n    } else if (df < C) {\n        df = C;\n    } else {\n        df = D;\n    }\n    float E_sf = fwidth(sf);\n    if (sf > 0.5 - E_sf && sf < 0.5 + E_sf) {\n        sf = smoothstep(0.5 - E_sf, 0.5 + E_sf, sf);\n    } else {\n        sf = step(0.5, sf);\n    }\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = df * vClr.rgb * diffuse;\n    fragColor = vec4(a + d + (specular * sf), vClr.a);\n}\n");
+var _n2 = z3("\nvoid main() {\n    vec3 r = vec3(0.0, 0.0, 1.0);\n    float ambient = 0.3;\n    float diffuse = 0.6;\n    float specular = 0.25;\n    float shininess = 10.0;\n    float penWidth = 0.6;\n    vec3 n = normalize(vN);\n    vec3 l = normalize(vec3(0.0, 10.0, 5.0));\n    float lightNormDot = dot(n, l);\n    float view = abs(dot(n, r));\n    if (penWidth < view) {\n        discard;\n    }\n    vec3 a = vClr.rgb * ambient;\n    vec3 d = max(lightNormDot, 0.0) * vClr.rgb * diffuse;\n    float s = specular * pow(max(dot(reflect(l, n), r), 0.0), shininess);\n    fragColor = vec4(a + d + s, vClr.a);\n}\n");
+var vn2 = z3("\nvoid main() {\n    fragColor = vClr;\n}\n");
+var yn2 = z3("\nvoid main() {\n    float LINE_WIDTH_PX = ccPlanes[3].z;\n    if (LINE_WIDTH_PX <= 0.0) discard;\n    const float TILT_STRENGTH = 1.0;\n    vec3 d = vPos - crosscutMM.xyz;\n    vec3 ad = abs(d);\n    vec3 fd = fwidth(vPos);\n    float minDist = min(ad.x, min(ad.y, ad.z));\n    if (minDist > crosscutMM.w) discard;\n    float tiltX = length(fd.yz);\n    float tiltY = length(fd.xz);\n    float tiltZ = length(fd.xy);\n    float tfX = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltX), 0.0, 1.0);\n    float tfY = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltY), 0.0, 1.0);\n    float tfZ = clamp(1.0 / (1.0 + TILT_STRENGTH * tiltZ), 0.0, 1.0);\n    vec3 halfWidth;\n    halfWidth.x = (LINE_WIDTH_PX * 0.5) * fd.x * tfX;\n    halfWidth.y = (LINE_WIDTH_PX * 0.5) * fd.y * tfY;\n    halfWidth.z = (LINE_WIDTH_PX * 0.5) * fd.z * tfZ;\n    vec3 edgeA = 1.0 - smoothstep(vec3(0.0), halfWidth, ad);\n    float edgeAlpha = max(edgeA.x, max(edgeA.y, edgeA.z));\n    if (edgeAlpha <= 1e-4) discard;\n    fragColor = vec4(vClr.rgb, vClr.a * edgeAlpha);\n}\n", "uniform vec4 crosscutMM;\nuniform mat4 ccPlanes;\nin vec3 vPos;\n");
+var bn2 = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp usampler2D;
@@ -64190,19 +60056,19 @@ void main() {
 }
 `;
 var xn2 = {
-  phong: cn3,
-  crevice: dn3,
-  crosscut: yn3,
+  phong: cn2,
+  crevice: dn2,
+  crosscut: yn2,
   crosscut2: "#version 300 es\nprecision highp float;\nin vec4 vClr;\nin float vEdgePx;\nflat in float vHalfPx;\nout vec4 fragColor;\n\nvoid main() {\n    float alpha = clamp(vHalfPx + 0.5 - abs(vEdgePx), 0.0, 1.0);\n    if (alpha <= 0.0) discard;\n    fragColor = vec4(vClr.rgb, vClr.a * alpha);\n}\n",
-  flat: sn3,
-  harmonics: pn3,
-  matte: fn3,
+  flat: sn2,
+  harmonics: pn2,
+  matte: fn2,
   outline: _n2,
-  rim: un3,
-  silhouette: ln3,
-  studio: hn3,
-  toon: gn3,
-  vertexColor: vn3
+  rim: un2,
+  silhouette: ln2,
+  studio: hn2,
+  toon: gn2,
+  vertexColor: vn2
 };
 var Sn2 = "#version 300 es\nprecision highp float;\nuniform mat4 mvp;\nuniform vec4 slice;\nuniform int stage;\nlayout(location = 0) in vec3 position;\nlayout(location = 1) in vec3 normal;\nlayout(location = 2) in vec4 color;\nout vec3 vColor;\nout vec3 vNormal;\nout float vHeight;\n\nvoid main() {\n  vColor = color.rgb;\n  vNormal = normal;\n  vHeight = dot(slice.xyz, position);\n  gl_Position = mvp * vec4(position, 1.0);\n  // Reset: clear the scene's depth behind the compass\n  if (stage == 0) gl_Position.z = 1.0;\n}\n";
 var Cn2 = `#version 300 es
@@ -64215,16 +60081,16 @@ in vec3 vColor;
 in vec3 vNormal;
 in float vHeight;
 out vec4 fragColor;
-${mn3}
+${mn2}
 void main() {
   if (stage == 1 && vHeight < 0.0) discard;
   if (stage == 2 && vHeight >= 0.0) discard;
   fragColor = vec4(studioShade(vColor, vNormal, light.xyz), stage == 2 ? slice.w : 1.0);
 }
 `;
-var wn3 = "\n// PAQD easing: piecewise-linear alpha from the primary label's probability,\n// with volumePaqdUniforms as [t0, t1, y1, y2]. Shared across render, depth\n// pick, and 2D slice shaders. Mirrors paqdEaseAlpha in wgpu/volumeShaderLib.ts.\nfloat paqdEaseAlpha(float alpha, vec4 u) {\n    float t0 = u[0];\n    float t1 = 0.5 * (u[0] + u[1]);\n    float t2 = u[1];\n    float y0 = 0.0;\n    float y1 = abs(u[2]);\n    float y2 = abs(u[3]);\n    if (alpha <= t0) { return y0; }\n    if (alpha <= t1) { return mix(y0, y1, (alpha - t0) / (t1 - t0)); }\n    if (alpha <= t2) { return mix(y1, y2, (alpha - t1) / (t2 - t1)); }\n    return y2;\n}\n";
-var Tn3 = "\n// Display gamma on a classified colour. Alpha is untouched so occlusion and\n// thresholding stay invariant; e = 1 is an exact no-op.\nvec3 applyGamma(vec3 rgb, float e) {\n  if (e == 1.0) { return rgb; }\n  return pow(max(rgb, vec3(0.0)), vec3(e));\n}\n";
-var En3 = "#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPos;\n\nuniform mat4 mvpMtx;\nuniform mat4 matRAS;\n// Tiled-volume fields. Pass-through values for non-chunked volumes:\n//   volumeTexDimsFull = full RAS volume dims\n//   chunkSubOrigin    = (0,0,0)\n//   chunkSubSize      = (1,1,1)\n//   dataOriginTexFrac = (0,0,0)\n//   dataSizeTexFrac   = (1,1,1)\nuniform vec3 volumeTexDimsFull;\nuniform vec3 chunkSubOrigin;\nuniform vec3 chunkSubSize;\nuniform vec3 dataOriginTexFrac;\nuniform vec3 dataSizeTexFrac;\nout vec3 vColor;\n\nvoid main() {\n  // Place this draw's cube into the chunk texture footprint in the full\n  // volume's [0,1] cube. For non-chunked draws, drawOrigin=0 and drawSize=1.\n  vec3 safeDataSize = max(dataSizeTexFrac, vec3(1e-8));\n  vec3 drawOrigin = chunkSubOrigin - chunkSubSize * (dataOriginTexFrac / safeDataSize);\n  vec3 drawSize = chunkSubSize / safeDataSize;\n  vec3 subPos = drawOrigin + aPos * drawSize;\n  vec3 texVox = volumeTexDimsFull;\n  vec3 voxelSpacePos = (subPos * texVox) - 0.5;\n  vec3 vPos = (vec4(voxelSpacePos, 1.0) * matRAS).xyz;\n  gl_Position = mvpMtx * vec4(vPos, 1.0);\n  vColor = subPos;\n}\n";
+var wn2 = "\n// PAQD easing: piecewise-linear alpha from the primary label's probability,\n// with volumePaqdUniforms as [t0, t1, y1, y2]. Shared across render, depth\n// pick, and 2D slice shaders. Mirrors paqdEaseAlpha in wgpu/volumeShaderLib.ts.\nfloat paqdEaseAlpha(float alpha, vec4 u) {\n    float t0 = u[0];\n    float t1 = 0.5 * (u[0] + u[1]);\n    float t2 = u[1];\n    float y0 = 0.0;\n    float y1 = abs(u[2]);\n    float y2 = abs(u[3]);\n    if (alpha <= t0) { return y0; }\n    if (alpha <= t1) { return mix(y0, y1, (alpha - t0) / (t1 - t0)); }\n    if (alpha <= t2) { return mix(y1, y2, (alpha - t1) / (t2 - t1)); }\n    return y2;\n}\n";
+var Tn2 = "\n// Display gamma on a classified colour. Alpha is untouched so occlusion and\n// thresholding stay invariant; e = 1 is an exact no-op.\nvec3 applyGamma(vec3 rgb, float e) {\n  if (e == 1.0) { return rgb; }\n  return pow(max(rgb, vec3(0.0)), vec3(e));\n}\n";
+var En2 = "#version 300 es\nprecision highp float;\n\nlayout(location = 0) in vec3 aPos;\n\nuniform mat4 mvpMtx;\nuniform mat4 matRAS;\n// Tiled-volume fields. Pass-through values for non-chunked volumes:\n//   volumeTexDimsFull = full RAS volume dims\n//   chunkSubOrigin    = (0,0,0)\n//   chunkSubSize      = (1,1,1)\n//   dataOriginTexFrac = (0,0,0)\n//   dataSizeTexFrac   = (1,1,1)\nuniform vec3 volumeTexDimsFull;\nuniform vec3 chunkSubOrigin;\nuniform vec3 chunkSubSize;\nuniform vec3 dataOriginTexFrac;\nuniform vec3 dataSizeTexFrac;\nout vec3 vColor;\n\nvoid main() {\n  // Place this draw's cube into the chunk texture footprint in the full\n  // volume's [0,1] cube. For non-chunked draws, drawOrigin=0 and drawSize=1.\n  vec3 safeDataSize = max(dataSizeTexFrac, vec3(1e-8));\n  vec3 drawOrigin = chunkSubOrigin - chunkSubSize * (dataOriginTexFrac / safeDataSize);\n  vec3 drawSize = chunkSubSize / safeDataSize;\n  vec3 subPos = drawOrigin + aPos * drawSize;\n  vec3 texVox = volumeTexDimsFull;\n  vec3 voxelSpacePos = (subPos * texVox) - 0.5;\n  vec3 vPos = (vec4(voxelSpacePos, 1.0) * matRAS).xyz;\n  gl_Position = mvpMtx * vec4(vPos, 1.0);\n  vColor = subPos;\n}\n";
 var Dn2 = `#version 300 es
 precision highp float;
 precision highp int;
@@ -64280,7 +60146,7 @@ uniform float isAlphaClipDark;
 bool isRenderMode(float mode) {
   return abs(renderMode - mode) < 0.5;
 }
-${wn3}${Tn3}
+${wn2}${Tn2}
 vec3 chunkTexCoord(vec3 samplePos) {
   vec3 chunkLocal = (samplePos - chunkSubOrigin) / chunkSubSize;
   return dataOriginTexFrac + chunkLocal * dataSizeTexFrac;
@@ -64413,7 +60279,7 @@ void clipSampleRange(vec3 dir, vec4 rayStart, vec4 clipPlane, inout vec2 sampleS
   }
 }
 `;
-var On2 = En3;
+var On2 = En2;
 var kn2 = "\nvec4 packDepth(float d) {\n  d = clamp(d, 0.0, 1.0);\n  vec3 enc = fract(vec3(1.0, 255.0, 65025.0) * d);\n  enc -= enc.yzz * vec3(1.0 / 255.0, 1.0 / 255.0, 0.0);\n  return vec4(enc, 1.0);\n}\n";
 var An2 = `${Dn2}
 uniform float numVolumes;
@@ -64653,7 +60519,7 @@ var B3 = /* @__PURE__ */ new WeakMap();
 function Nn2(e14) {
   if (B3.has(e14)) return;
   let t = {};
-  for (let [n4, r4] of Object.entries(xn2)) t[n4] = new L3(e14, n4 === "flat" ? rn2 : n4 === "crosscut2" ? bn3 : nn3, r4);
+  for (let [n4, r4] of Object.entries(xn2)) t[n4] = new L3(e14, n4 === "flat" ? rn2 : n4 === "crosscut2" ? bn2 : nn2, r4);
   let n3 = new L3(e14, jn2, Mn2);
   B3.set(e14, {
     shaders: t,
@@ -64812,7 +60678,7 @@ function Xn2(e14) {
 var Zn2 = 0;
 var Qn2 = 1;
 var $n2 = 2;
-var er3 = class extends Cb {
+var er2 = class extends Cb {
   constructor(...e14) {
     super(...e14), this._gl = null, this._shader = null, this._vao = null, this._buffer = null, this._count = 0;
   }
@@ -64839,11 +60705,11 @@ var er3 = class extends Cb {
     this._gl &&= (M3(this._gl, this._shader, this._vao, this._buffer), this.isReady = false, this._shader = null, this._vao = null, this._buffer = null, null);
   }
 };
-var tr3 = {
+var tr2 = {
   opacity: 1,
   shaderType: "phong"
 };
-var nr3 = class extends Cb {
+var nr2 = class extends Cb {
   constructor(...e14) {
     super(...e14), this.gl = null, this.cylinders = [], this._cache = new Hj(1);
   }
@@ -64889,7 +60755,7 @@ var nr3 = class extends Cb {
     if (this.isReady) for (let o3 = 0; o3 < this.cylinders.length; o3++) {
       if (Rj(o3, r4)) continue;
       let s3 = this.cylinders[o3];
-      s3.vao && qn2(e14, tr3, s3, t, n3, i3, "phong", void 0, void 0, a2);
+      s3.vao && qn2(e14, tr2, s3, t, n3, i3, "phong", void 0, void 0, a2);
     }
   }
   destroy() {
@@ -64899,14 +60765,14 @@ var nr3 = class extends Cb {
     this.cylinders = [], this._cache.reset(), this.isReady = false;
   }
 };
-var rr3 = "#version 300 es\nprecision highp float;\n\nuniform vec2 canvasSize;\n\nlayout(location = 0) in vec2 position;\nlayout(location = 1) in vec4 color;\n\nout vec4 vColor;\n\nvoid main() {\n  vec2 ndc = (position / canvasSize) * 2.0 - 1.0;\n  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);\n  vColor = color;\n}\n";
-var ir3 = "#version 300 es\nprecision highp float;\n\nin vec4 vColor;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vColor;\n}\n";
-var ar3 = class extends Cb {
+var rr2 = "#version 300 es\nprecision highp float;\n\nuniform vec2 canvasSize;\n\nlayout(location = 0) in vec2 position;\nlayout(location = 1) in vec4 color;\n\nout vec4 vColor;\n\nvoid main() {\n  vec2 ndc = (position / canvasSize) * 2.0 - 1.0;\n  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);\n  vColor = color;\n}\n";
+var ir2 = "#version 300 es\nprecision highp float;\n\nin vec4 vColor;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vColor;\n}\n";
+var ar2 = class extends Cb {
   constructor(...e14) {
     super(...e14), this._gl = null, this._shader = null, this._geom = null, this._canvasWidth = 1, this._canvasHeight = 1;
   }
   init(e14) {
-    this.isReady ||= (this._gl = e14, this._geom = yt2(e14, [2, 4]), this._shader = new L3(e14, rr3, ir3), true);
+    this.isReady ||= (this._gl = e14, this._geom = yt2(e14, [2, 4]), this._shader = new L3(e14, rr2, ir2), true);
   }
   resize(e14, t, n3) {
     this._canvasWidth = t, this._canvasHeight = n3;
@@ -64922,14 +60788,14 @@ var ar3 = class extends Cb {
     e14 && t && (M3(e14, this._shader, t.vao, t.vbo, t.ibo), this._geom = null, this._shader = null, this._gl = null, this.isReady = false);
   }
 };
-var or3 = "#version 300 es\nprecision highp float;\n\nuniform mat4 mvpMatrix;\nuniform float opacityMultiplier;\n\nlayout(location = 0) in vec3 position;\nlayout(location = 1) in vec4 color;\n\nout vec4 vColor;\n\nvoid main() {\n  gl_Position = mvpMatrix * vec4(position, 1.0);\n  vColor = vec4(color.rgb, color.a * opacityMultiplier);\n}\n";
-var sr3 = "#version 300 es\nprecision highp float;\n\nin vec4 vColor;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vColor;\n}\n";
-var cr3 = class extends Cb {
+var or2 = "#version 300 es\nprecision highp float;\n\nuniform mat4 mvpMatrix;\nuniform float opacityMultiplier;\n\nlayout(location = 0) in vec3 position;\nlayout(location = 1) in vec4 color;\n\nout vec4 vColor;\n\nvoid main() {\n  gl_Position = mvpMatrix * vec4(position, 1.0);\n  vColor = vec4(color.rgb, color.a * opacityMultiplier);\n}\n";
+var sr2 = "#version 300 es\nprecision highp float;\n\nin vec4 vColor;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vColor;\n}\n";
+var cr2 = class extends Cb {
   constructor(...e14) {
     super(...e14), this._gl = null, this._shader = null, this._geom = null;
   }
   init(e14) {
-    this.isReady ||= (this._gl = e14, this._geom = yt2(e14, [3, 4]), this._shader = new L3(e14, or3, sr3), true);
+    this.isReady ||= (this._gl = e14, this._geom = yt2(e14, [3, 4]), this._shader = new L3(e14, or2, sr2), true);
   }
   _drawPass(e14, t, n3, r4, i3, a2) {
     this._shader?.use(e14);
@@ -64952,7 +60818,7 @@ var cr3 = class extends Cb {
     e14 && t && (M3(e14, this._shader, t.vao, t.vbo, t.ibo), this._geom = null, this._shader = null, this._gl = null, this.isReady = false);
   }
 };
-function lr3(e14, t, n3 = d.MAX, r4 = f.ADDITIVE) {
+function lr2(e14, t, n3 = d.MAX, r4 = f.ADDITIVE) {
   let i3 = t[0] * t[1] * t[2], a2 = r4 === f.OVER, o3 = r4 === f.MAX, s3 = new Uint8Array(i3 * 4);
   for (let t2 = 0; t2 < i3 * 4; t2 += 4) {
     let i4 = 0, l3 = 0, u3 = 0, f3 = 0, p3 = 0, m3 = 0;
@@ -64973,20 +60839,20 @@ function lr3(e14, t, n3 = d.MAX, r4 = f.ADDITIVE) {
   }
   return s3;
 }
-function ur3(e14, t) {
+function ur2(e14, t) {
   if (t === 1) return e14;
   for (let n3 = 3; n3 < e14.length; n3 += 4) e14[n3] = Math.round(e14[n3] * t);
   return e14;
 }
-var dr3 = _t3;
+var dr2 = _t2;
 var U5 = 8;
-var fr3 = `${Array.from({ length: U5 }, (e14, t) => `uniform sampler3D o${t};`).join("\n")}
+var fr2 = `${Array.from({ length: U5 }, (e14, t) => `uniform sampler3D o${t};`).join("\n")}
 uniform float weight[${U5}];
 uniform int count;
 uniform int z;
 uniform int colorBlend;`;
-var pr3 = Array.from({ length: U5 }, (e14, t) => `  if (count > ${t}) add(texelFetch(o${t}, v, 0) * vec4(1.0, 1.0, 1.0, weight[${t}]), A, B);`).join("\n");
-var mr3 = `void add(vec4 c, inout vec4 A, inout vec4 B) {
+var pr2 = Array.from({ length: U5 }, (e14, t) => `  if (count > ${t}) add(texelFetch(o${t}, v, 0) * vec4(1.0, 1.0, 1.0, weight[${t}]), A, B);`).join("\n");
+var mr2 = `void add(vec4 c, inout vec4 A, inout vec4 B) {
   float a = c.a;
   if (a <= 0.0) return;
   if (colorBlend == ${nN.OVERLAY_COLOR_MAX}) {
@@ -64999,7 +60865,7 @@ var mr3 = `void add(vec4 c, inout vec4 A, inout vec4 B) {
   B.x = max(B.x, a);
   B.y = B.y + a - B.y * a;
 }`;
-var hr3 = `  float sum = A.a;
+var hr2 = `  float sum = A.a;
   if (sum <= 0.0) {
     color = vec4(0.0);
     return;
@@ -65007,39 +60873,39 @@ var hr3 = `  float sum = A.a;
   float a = alphaBlend == ${nN.OVERLAY_ALPHA_ADDITIVE} ? min(sum, 1.0) : alphaBlend == ${nN.OVERLAY_ALPHA_UNION} ? B.y : B.x;
   float norm = colorBlend == ${nN.OVERLAY_COLOR_MEAN} ? sum : colorBlend == ${nN.OVERLAY_COLOR_OVER} ? B.y : a;
   color = vec4(clamp(A.rgb / norm, 0.0, 1.0), a);`;
-var gr3 = `#version 300 es
+var gr2 = `#version 300 es
 precision highp float;
 precision highp sampler3D;
 uniform sampler2D accA;
 uniform sampler2D accB;
-${fr3}
+${fr2}
 layout(location = 0) out vec4 outA;
 layout(location = 1) out vec4 outB;
-${mr3}
+${mr2}
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
   vec4 A = texelFetch(accA, p, 0);
   vec4 B = texelFetch(accB, p, 0);
   ivec3 v = ivec3(p, z);
-${pr3}
+${pr2}
   outA = A;
   outB = B;
 }`;
 var _r2 = `#version 300 es
 precision highp float;
 precision highp sampler3D;
-${fr3}
+${fr2}
 uniform int alphaBlend;
 out vec4 color;
-${mr3}
+${mr2}
 void main() {
   ivec3 v = ivec3(ivec2(gl_FragCoord.xy), z);
   vec4 A = vec4(0.0);
   vec4 B = vec4(0.0);
-${pr3}
-${hr3}
+${pr2}
+${hr2}
 }`;
-var vr3 = `#version 300 es
+var vr2 = `#version 300 es
 precision highp float;
 uniform sampler2D accA;
 uniform sampler2D accB;
@@ -65050,21 +60916,21 @@ void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
   vec4 A = texelFetch(accA, p, 0);
   vec4 B = texelFetch(accB, p, 0);
-${hr3}
+${hr2}
 }`;
 var W5 = /* @__PURE__ */ new WeakMap();
-function yr3(e14, t, n3) {
-  let r4 = I3(e14, dr3, t);
+function yr2(e14, t, n3) {
+  let r4 = I3(e14, dr2, t);
   return {
     program: r4,
     u: Object.fromEntries(n3.map((t2) => [t2, e14.getUniformLocation(r4, t2)]))
   };
 }
-function br3(e14) {
+function br2(e14) {
   let t = W5.get(e14);
   if (t === void 0) {
     try {
-      t = xr3(e14);
+      t = xr2(e14);
     } catch (e15) {
       a.warn("blendOverlaysGL unavailable, blending on the CPU", e15), t = null;
     }
@@ -65072,9 +60938,9 @@ function br3(e14) {
   }
   return t;
 }
-function xr3(e14) {
+function xr2(e14) {
   return {
-    fused: yr3(e14, _r2, [
+    fused: yr2(e14, _r2, [
       "weight",
       "count",
       "z",
@@ -65086,12 +60952,12 @@ function xr3(e14) {
     fbo: e14.createFramebuffer()
   };
 }
-function Sr3(e14, t) {
+function Sr2(e14, t) {
   if (t.passes !== void 0) return t.passes;
   if (t.passes = null, !e14.getExtension("EXT_color_buffer_float")) return null;
   try {
     t.passes = {
-      accum: yr3(e14, gr3, [
+      accum: yr2(e14, gr2, [
         "accA",
         "accB",
         "weight",
@@ -65100,7 +60966,7 @@ function Sr3(e14, t) {
         "colorBlend",
         ...Array.from({ length: U5 }, (e15, t2) => `o${t2}`)
       ]),
-      norm: yr3(e14, vr3, [
+      norm: yr2(e14, vr2, [
         "accA",
         "accB",
         "alphaBlend",
@@ -65115,18 +60981,18 @@ function Sr3(e14, t) {
 function Cr2(e14, t) {
   t.passes && (e14.deleteProgram(t.passes.accum.program), e14.deleteProgram(t.passes.norm.program)), t.passes = null;
 }
-function wr3(e14) {
+function wr2(e14) {
   let t = W5.get(e14);
   W5.delete(e14), t && (Cr2(e14, t), e14.deleteProgram(t.fused.program), e14.deleteVertexArray(t.vao), e14.deleteFramebuffer(t.fbo));
 }
-function G6(e14, t, n3) {
+function G5(e14, t, n3) {
   let r4 = e14.createTexture();
   return e14.bindTexture(e14.TEXTURE_2D, r4), e14.texStorage2D(e14.TEXTURE_2D, 1, e14.RGBA32F, t, n3), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_MIN_FILTER, e14.NEAREST), e14.texParameteri(e14.TEXTURE_2D, e14.TEXTURE_MAG_FILTER, e14.NEAREST), r4;
 }
-function Tr3(e14, t, n3, r4, i3, a2 = []) {
-  let o3 = br3(e14);
+function Tr2(e14, t, n3, r4, i3, a2 = []) {
+  let o3 = br2(e14);
   if (!o3) return null;
-  let s3 = t.length <= U5, c2 = s3 ? null : Sr3(e14, o3);
+  let s3 = t.length <= U5, c2 = s3 ? null : Sr2(e14, o3);
   if (!s3 && !c2) return null;
   let [u3, d3, f3] = n3, p3 = N3(e14), m3 = e14.createTexture();
   e14.bindTexture(e14.TEXTURE_3D, m3), A3(e14, e14.TEXTURE_3D, e14.LINEAR), e14.texStorage3D(e14.TEXTURE_3D, 1, e14.RGBA8, u3, d3, f3), e14.bindFramebuffer(e14.FRAMEBUFFER, o3.fbo), e14.viewport(0, 0, u3, d3), P2(e14, o3.vao);
@@ -65135,7 +61001,7 @@ function Tr3(e14, t, n3, r4, i3, a2 = []) {
   for (let t2 = 0; t2 < U5; t2++) e14.activeTexture(e14.TEXTURE2 + t2), e14.bindTexture(e14.TEXTURE_3D, null);
   return e14.activeTexture(e14.TEXTURE1), e14.bindTexture(e14.TEXTURE_2D, null), e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_2D, null), e14.bindTexture(e14.TEXTURE_3D, null), F3(e14, p3), h3 ? m3 : null;
 }
-function Er3(e14, t, n3, r4) {
+function Er2(e14, t, n3, r4) {
   for (let t2 = 0; t2 < U5; t2++) e14.activeTexture(e14.TEXTURE2 + t2), e14.bindTexture(e14.TEXTURE_3D, n3[t2] ?? n3[0]);
   let i3 = new Float32Array(U5).fill(1);
   i3.set(r4.slice(0, U5)), e14.uniform1fv(t.u.weight, i3), e14.uniform1i(t.u.count, n3.length);
@@ -65143,11 +61009,11 @@ function Er3(e14, t, n3, r4) {
 function Dr2(e14, t, n3, r4, i3, a2, o3, s3) {
   e14.useProgram(t.program);
   for (let n4 = 0; n4 < U5; n4++) e14.uniform1i(t.u[`o${n4}`], 2 + n4);
-  e14.uniform1i(t.u.alphaBlend, a2), e14.uniform1i(t.u.colorBlend, o3), Er3(e14, t, r4, s3), e14.framebufferTexture2D(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT1, e14.TEXTURE_2D, null, 0), e14.drawBuffers([e14.COLOR_ATTACHMENT0]);
+  e14.uniform1i(t.u.alphaBlend, a2), e14.uniform1i(t.u.colorBlend, o3), Er2(e14, t, r4, s3), e14.framebufferTexture2D(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT1, e14.TEXTURE_2D, null, 0), e14.drawBuffers([e14.COLOR_ATTACHMENT0]);
   for (let r5 = 0; r5 < i3; r5++) e14.framebufferTextureLayer(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT0, n3, 0, r5), e14.uniform1i(t.u.z, r5), e14.drawArrays(e14.TRIANGLES, 0, 3);
 }
 function Or2(e14, t, n3, r4, i3, a2, o3, s3) {
-  let [c2, l3, u3] = i3, d3 = [[G6(e14, c2, l3), G6(e14, c2, l3)], [G6(e14, c2, l3), G6(e14, c2, l3)]], f3 = (t2, n4) => {
+  let [c2, l3, u3] = i3, d3 = [[G5(e14, c2, l3), G5(e14, c2, l3)], [G5(e14, c2, l3), G5(e14, c2, l3)]], f3 = (t2, n4) => {
     e14.framebufferTexture2D(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT0, e14.TEXTURE_2D, t2, 0), e14.framebufferTexture2D(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT1, e14.TEXTURE_2D, n4, 0), e14.drawBuffers(n4 ? [e14.COLOR_ATTACHMENT0, e14.COLOR_ATTACHMENT1] : [e14.COLOR_ATTACHMENT0]);
   }, p3 = (t2) => {
     e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_2D, t2[0]), e14.activeTexture(e14.TEXTURE1), e14.bindTexture(e14.TEXTURE_2D, t2[1]);
@@ -65163,22 +61029,22 @@ function Or2(e14, t, n3, r4, i3, a2, o3, s3) {
     f3(d3[a3][0], d3[a3][1]), e14.clearBufferfv(e14.COLOR, 0, m3), e14.clearBufferfv(e14.COLOR, 1, m3), e14.useProgram(t.accum.program), e14.uniform1i(t.accum.u.z, i4);
     for (let n4 = 0; n4 < r4.length; n4 += U5) {
       let i5 = r4.slice(n4, n4 + U5);
-      p3(d3[a3]), Er3(e14, t.accum, i5, s3.slice(n4)), f3(d3[1 - a3][0], d3[1 - a3][1]), e14.drawArrays(e14.TRIANGLES, 0, 3), a3 = 1 - a3;
+      p3(d3[a3]), Er2(e14, t.accum, i5, s3.slice(n4)), f3(d3[1 - a3][0], d3[1 - a3][1]), e14.drawArrays(e14.TRIANGLES, 0, 3), a3 = 1 - a3;
     }
     e14.useProgram(t.norm.program), p3(d3[a3]), e14.framebufferTextureLayer(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT0, n3, 0, i4), e14.framebufferTexture2D(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT1, e14.TEXTURE_2D, null, 0), e14.drawBuffers([e14.COLOR_ATTACHMENT0]), e14.drawArrays(e14.TRIANGLES, 0, 3);
   }
   for (let t2 of d3) for (let n4 of t2) e14.deleteTexture(n4);
   return h3;
 }
-var K6 = /* @__PURE__ */ new WeakMap();
+var K5 = /* @__PURE__ */ new WeakMap();
 function kr2(e14) {
-  let t = K6.get(e14);
+  let t = K5.get(e14);
   return t || (t = {
-    blur: I3(e14, Ar3, Mr2),
-    sobel: I3(e14, Ar3, Nr2)
-  }, K6.set(e14, t), t);
+    blur: I3(e14, Ar2, Mr2),
+    sobel: I3(e14, Ar2, Nr2)
+  }, K5.set(e14, t), t);
 }
-var Ar3 = "#version 300 es\nprecision highp float;\nlayout(location = 0) in vec3 vPos;\nout vec2 TexCoord;\nvoid main() {\n    TexCoord = vPos.xy;\n    gl_Position = vec4((vPos.xy - vec2(0.5, 0.5)) * 2.0, 0.0, 1.0);\n}";
+var Ar2 = "#version 300 es\nprecision highp float;\nlayout(location = 0) in vec3 vPos;\nout vec2 TexCoord;\nvoid main() {\n    TexCoord = vPos.xy;\n    gl_Position = vec4((vPos.xy - vec2(0.5, 0.5)) * 2.0, 0.0, 1.0);\n}";
 var jr2 = "#version 300 es\nprecision highp float;\nprecision highp sampler3D;\nin vec2 TexCoord;\nout vec4 FragColor;\nuniform sampler3D intensityVol;\nuniform float coordZ;\nuniform vec3 d;\nvec3 corner(int i) {\n    return vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2)) * 2.0 - 1.0;\n}";
 var Mr2 = `${jr2}
 void main() {
@@ -65225,26 +61091,26 @@ function Fr(e14, t, n3, r4, [i3, a2, o3]) {
   for (let t2 = 0; t2 < o3; t2++) e14.uniform1f(s3, (t2 + 0.5) / o3), e14.framebufferTextureLayer(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT0, r4, 0, t2), e14.drawArrays(e14.TRIANGLE_STRIP, 0, 4);
 }
 function q5(e14, t, n3) {
-  let [r4, i3] = n3, a2 = kr2(e14), { vao: o3, vbo: s3 } = vt3(e14);
+  let [r4, i3] = n3, a2 = kr2(e14), { vao: o3, vbo: s3 } = vt2(e14);
   e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, t), A3(e14, e14.TEXTURE_3D, e14.LINEAR);
   let c2 = Pr2(e14, e14.R8, n3), l3 = Pr2(e14, e14.RGBA8, n3), u3 = e14.createFramebuffer();
   if (!u3) throw Error("Gradient framebuffer creation failed");
   let d3 = N3(e14);
   return e14.bindFramebuffer(e14.FRAMEBUFFER, u3), e14.viewport(0, 0, r4, i3), P2(e14, o3), Fr(e14, a2.blur, t, c2, n3), Fr(e14, a2.sobel, c2, l3, n3), e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, null), F3(e14, d3), e14.deleteTexture(c2), e14.deleteBuffer(s3), e14.deleteVertexArray(o3), e14.deleteFramebuffer(u3), l3;
 }
-function Ir3(e14) {
-  let t = K6.get(e14);
+function Ir2(e14) {
+  let t = K5.get(e14);
   if (t) {
     try {
       e14.deleteProgram(t.blur), e14.deleteProgram(t.sobel);
     } catch (e15) {
       a.warn("gradient.destroy: failed to delete program", e15);
     }
-    K6.delete(e14);
+    K5.delete(e14);
   }
 }
 var J4 = /* @__PURE__ */ new WeakMap();
-function Lr3(e14) {
+function Lr2(e14) {
   let t = J4.get(e14);
   return t || (t = qr2(e14), J4.set(e14, t), t);
 }
@@ -65263,7 +61129,7 @@ function Rr2(e14, t) {
 function zr2(e14, t, n3) {
   return Af(t, n3, (t2) => Y5(e14, t2), (t2, n4, r4) => X5(e14, t2, n4, r4), (t2) => e14.deleteTexture(t2));
 }
-function Br3(e14, t) {
+function Br2(e14, t) {
   t && e14.deleteTexture(t.texture);
 }
 function Vr2(e14, t, n3) {
@@ -65332,14 +61198,14 @@ function Q5(e14, t) {
 function $r2(e14, t, n3) {
   e14.bindTexture(e14.TEXTURE_3D, t), e14.pixelStorei(e14.UNPACK_ALIGNMENT, 1), e14.texSubImage3D(e14.TEXTURE_3D, 0, 0, 0, 0, n3.dims[0], n3.dims[1], n3.dims[2], e14.RED, e14.FLOAT, n3.weight), e14.bindTexture(e14.TEXTURE_3D, null);
 }
-function ei3(e14, t, n3) {
+function ei2(e14, t, n3) {
   let r4 = n3 ? n3.key : "";
   t.modKey !== r4 && (n3 && t.modTexture && t.modDims && Df(t.modDims, n3.dims) ? $r2(e14, t.modTexture, n3) : (t.modTexture && e14.deleteTexture(t.modTexture), t.modTexture = n3 ? Q5(e14, n3) : null, t.modDims = n3 ? [...n3.dims] : null), t.modKey = r4);
 }
-function ti3(e14, t, n3, r4) {
+function ti2(e14, t, n3, r4) {
   e14.activeTexture(e14.TEXTURE0 + Yr2), e14.bindTexture(e14.TEXTURE_3D, n3 ?? Qr2(e14)), t.modVol && e14.uniform1i(t.modVol, Yr2), t.modulation && e14.uniform1i(t.modulation, r4 ? r4.mode : 0), t.modMtx && e14.uniformMatrix4fv(t.modMtx, false, r4 ? r4.mtx : sf);
 }
-function ni3(e14) {
+function ni2(e14) {
   switch (e14) {
     case 2:
       return {
@@ -65410,10 +61276,10 @@ function ni3(e14) {
       throw Error(`Unsupported NIfTI datatype code: ${e14}`);
   }
 }
-function ri3(e14, t) {
+function ri2(e14, t) {
   t && (e14.deleteTexture(t.inputTexture), e14.deleteTexture(t.colormapTexture), e14.deleteTexture(t.negColormapTexture), e14.deleteTexture(t.outputTexture), t.modTexture && e14.deleteTexture(t.modTexture), e14.deleteFramebuffer(t.framebuffer), e14.deleteBuffer(t.vbo), e14.deleteVertexArray(t.vao));
 }
-function ii3(e14, t) {
+function ii2(e14, t) {
   let n3 = e14.img;
   if (!n3) throw Error("overlay2Texture: image data missing");
   let r4 = (e14.frame4D ?? 0) * e14.nVox3D, i3 = e14.nVox3D;
@@ -65423,15 +61289,15 @@ function ii3(e14, t) {
   }
   return (n3 instanceof ArrayBuffer ? new t.TypedArray(n3) : n3 instanceof t.TypedArray ? n3 : new t.TypedArray(n3.buffer)).subarray(r4, r4 + i3);
 }
-function ai3(e14, t, n3, r4) {
+function ai2(e14, t, n3, r4) {
   let i3 = e14;
   e14.pixelStorei(e14.UNPACK_ALIGNMENT, 1), e14.texSubImage3D(e14.TEXTURE_3D, 0, 0, 0, 0, n3[0], n3[1], n3[2], i3[t.format], i3[t.type], r4);
 }
-function oi3(e14, t, n3, r4, i3) {
+function oi2(e14, t, n3, r4, i3) {
   let a2 = e14;
-  e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, t), A3(e14, e14.TEXTURE_3D, e14.NEAREST), e14.texStorage3D(e14.TEXTURE_3D, 1, a2[n3.internalFormat], r4[0], r4[1], r4[2]), ai3(e14, n3, r4, i3);
+  e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, t), A3(e14, e14.TEXTURE_3D, e14.NEAREST), e14.texStorage3D(e14.TEXTURE_3D, 1, a2[n3.internalFormat], r4[0], r4[1], r4[2]), ai2(e14, n3, r4, i3);
 }
-function si3(t, n3, r4, i3) {
+function si2(t, n3, r4, i3) {
   let a2 = n3.colormapLabel !== null && n3.colormapLabel !== void 0;
   if (t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, r4), a2) {
     A3(t, t.TEXTURE_2D, t.NEAREST);
@@ -65439,29 +61305,29 @@ function si3(t, n3, r4, i3) {
     if (!r5) throw Error("Label colormap LUT is undefined");
     let i4 = Cf(r5);
     t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, i4.width, i4.height, 0, t.RGBA, t.UNSIGNED_BYTE, i4.data);
-  } else A3(t, t.TEXTURE_2D, t.LINEAR), t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 256, 1, 0, t.RGBA, t.UNSIGNED_BYTE, Ye2(n3.colormap, n3.isColormapInverted));
-  t.activeTexture(t.TEXTURE2), t.bindTexture(t.TEXTURE_2D, i3), A3(t, t.TEXTURE_2D, t.LINEAR), !a2 && n3.colormapNegative && n3.colormapNegative.length > 0 ? t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 256, 1, 0, t.RGBA, t.UNSIGNED_BYTE, Ye2(n3.colormapNegative, n3.isColormapInverted)) : t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 1, 1, 0, t.RGBA, t.UNSIGNED_BYTE, new Uint8Array([
+  } else A3(t, t.TEXTURE_2D, t.LINEAR), t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 256, 1, 0, t.RGBA, t.UNSIGNED_BYTE, Ye(n3.colormap, n3.isColormapInverted));
+  t.activeTexture(t.TEXTURE2), t.bindTexture(t.TEXTURE_2D, i3), A3(t, t.TEXTURE_2D, t.LINEAR), !a2 && n3.colormapNegative && n3.colormapNegative.length > 0 ? t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 256, 1, 0, t.RGBA, t.UNSIGNED_BYTE, Ye(n3.colormapNegative, n3.isColormapInverted)) : t.texImage2D(t.TEXTURE_2D, 0, t.RGBA, 1, 1, 0, t.RGBA, t.UNSIGNED_BYTE, new Uint8Array([
     0,
     0,
     0,
     0
   ]));
 }
-function ci3(e14, t, n3, r4, i3, a2, o3, s3) {
+function ci2(e14, t, n3, r4, i3, a2, o3, s3) {
   let c2 = N3(e14);
   e14.useProgram(t.program), e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, t.inputTexture), e14.activeTexture(e14.TEXTURE1), e14.bindTexture(e14.TEXTURE_2D, t.colormapTexture), e14.activeTexture(e14.TEXTURE2), e14.bindTexture(e14.TEXTURE_2D, t.negColormapTexture), e14.bindFramebuffer(e14.FRAMEBUFFER, t.framebuffer), e14.viewport(0, 0, t.dimsOut[0], t.dimsOut[1]), P2(e14, t.vao);
   let l3 = t.uniforms;
   l3.intensityVol && e14.uniform1i(l3.intensityVol, 0), l3.colormap && e14.uniform1i(l3.colormap, 1), l3.colormapNeg && e14.uniform1i(l3.colormapNeg, 2);
   let u3 = wf(n3, i3);
-  l3.scl_slope && e14.uniform1f(l3.scl_slope, u3.slope), l3.scl_inter && e14.uniform1f(l3.scl_inter, u3.intercept), l3.cal_min && e14.uniform1f(l3.cal_min, u3.calMin), l3.cal_max && e14.uniform1f(l3.cal_max, u3.calMax), l3.cal_minNeg && e14.uniform1f(l3.cal_minNeg, u3.mnNeg), l3.cal_maxNeg && e14.uniform1f(l3.cal_maxNeg, u3.mxNeg), l3.isAlphaThreshold && e14.uniform1i(l3.isAlphaThreshold, u3.isAlphaThreshold), l3.isColorbarFromZero && e14.uniform1i(l3.isColorbarFromZero, u3.isColorbarFromZero), l3.overlayOpacity && e14.uniform1f(l3.overlayOpacity, u3.overlayOpacity), l3.keepColormapAlpha && e14.uniform1i(l3.keepColormapAlpha, o3 || n3.isColormapAlphaKept ? 1 : 0), l3.mtx && e14.uniformMatrix4fv(l3.mtx, false, r4), l3.isLabel && e14.uniform1i(l3.isLabel, u3.isLabel), l3.labelMin && e14.uniform1f(l3.labelMin, u3.labelMin), l3.labelWidth && e14.uniform1f(l3.labelWidth, u3.labelWidth), l3.atlasOutline && e14.uniform1f(l3.atlasOutline, s3 ? u3.atlasOutline : 0), ti3(e14, l3, t.modTexture, a2);
+  l3.scl_slope && e14.uniform1f(l3.scl_slope, u3.slope), l3.scl_inter && e14.uniform1f(l3.scl_inter, u3.intercept), l3.cal_min && e14.uniform1f(l3.cal_min, u3.calMin), l3.cal_max && e14.uniform1f(l3.cal_max, u3.calMax), l3.cal_minNeg && e14.uniform1f(l3.cal_minNeg, u3.mnNeg), l3.cal_maxNeg && e14.uniform1f(l3.cal_maxNeg, u3.mxNeg), l3.isAlphaThreshold && e14.uniform1i(l3.isAlphaThreshold, u3.isAlphaThreshold), l3.isColorbarFromZero && e14.uniform1i(l3.isColorbarFromZero, u3.isColorbarFromZero), l3.overlayOpacity && e14.uniform1f(l3.overlayOpacity, u3.overlayOpacity), l3.keepColormapAlpha && e14.uniform1i(l3.keepColormapAlpha, o3 || n3.isColormapAlphaKept ? 1 : 0), l3.mtx && e14.uniformMatrix4fv(l3.mtx, false, r4), l3.isLabel && e14.uniform1i(l3.isLabel, u3.isLabel), l3.labelMin && e14.uniform1f(l3.labelMin, u3.labelMin), l3.labelWidth && e14.uniform1f(l3.labelWidth, u3.labelWidth), l3.atlasOutline && e14.uniform1f(l3.atlasOutline, s3 ? u3.atlasOutline : 0), ti2(e14, l3, t.modTexture, a2);
   for (let n4 = 0; n4 < t.dimsOut[2]; n4++) l3.coordZ && e14.uniform1f(l3.coordZ, (n4 + 0.5) / t.dimsOut[2]), e14.framebufferTextureLayer(e14.FRAMEBUFFER, e14.COLOR_ATTACHMENT0, t.outputTexture, 0, n4), e14.drawArrays(e14.TRIANGLE_STRIP, 0, 4);
   e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, null), e14.activeTexture(e14.TEXTURE1), e14.bindTexture(e14.TEXTURE_2D, null), e14.activeTexture(e14.TEXTURE2), e14.bindTexture(e14.TEXTURE_2D, null), e14.activeTexture(e14.TEXTURE0 + Yr2), e14.bindTexture(e14.TEXTURE_3D, null), F3(e14, c2);
 }
-function li3(e14, t, n3, r4, i3, a2) {
-  let o3 = Lr3(e14)[t.shaderType], s3 = Jr2(e14, o3), { vao: c2, vbo: l3 } = vt3(e14), u3 = e14.createTexture(), d3 = e14.createTexture(), f3 = e14.createTexture(), p3 = e14.createFramebuffer();
+function li2(e14, t, n3, r4, i3, a2) {
+  let o3 = Lr2(e14)[t.shaderType], s3 = Jr2(e14, o3), { vao: c2, vbo: l3 } = vt2(e14), u3 = e14.createTexture(), d3 = e14.createTexture(), f3 = e14.createTexture(), p3 = e14.createFramebuffer();
   if (!u3 || !d3 || !f3 || !p3) throw e14.deleteTexture(u3), e14.deleteTexture(d3), e14.deleteTexture(f3), e14.deleteFramebuffer(p3), e14.deleteBuffer(l3), e14.deleteVertexArray(c2), Error("orientOverlay: failed to create GL resources");
   let m3 = Y5(e14, r4);
-  return oi3(e14, u3, t, n3, i3), si3(e14, a2, d3, f3), {
+  return oi2(e14, u3, t, n3, i3), si2(e14, a2, d3, f3), {
     program: o3,
     uniforms: s3,
     vao: c2,
@@ -65473,7 +61339,7 @@ function li3(e14, t, n3, r4, i3, a2) {
     framebuffer: p3
   };
 }
-function ui3(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
+function ui2(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
   if (o3 = Xr2(e14, o3), !n3.dimsRAS) throw Error("overlay2Texture: nvimageTarget.dimsRAS missing");
   if (!t.img) throw Error("overlay2Texture: image data missing");
   let c2 = [
@@ -65484,14 +61350,14 @@ function ui3(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
     n3.dimsRAS[1] ?? 0,
     n3.dimsRAS[2] ?? 0,
     n3.dimsRAS[3] ?? 0
-  ], u3 = ni3(t.hdr.datatypeCode), d3 = t.frame4D ?? 0, f3 = Of(t), p3 = o3 ? o3.key : "";
+  ], u3 = ni2(t.hdr.datatypeCode), d3 = t.frame4D ?? 0, f3 = Of(t), p3 = o3 ? o3.key : "";
   if (a2 && a2.datatypeCode === t.hdr.datatypeCode && a2.shaderType === u3.shaderType && a2.frame4D === d3 && a2.image === t.img && Df(a2.dimsIn, c2) && Df(a2.dimsOut, l3) && a2.colormapKey === f3) {
     let n4 = t._dataVersion ?? 0;
-    return a2.dataVersion !== n4 && (e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, a2.inputTexture), ai3(e14, u3, c2, ii3(t, u3)), a2.dataVersion = n4), ei3(e14, a2, o3), ci3(e14, a2, t, r4, i3, o3, s3, true), a2;
+    return a2.dataVersion !== n4 && (e14.activeTexture(e14.TEXTURE0), e14.bindTexture(e14.TEXTURE_3D, a2.inputTexture), ai2(e14, u3, c2, ii2(t, u3)), a2.dataVersion = n4), ei2(e14, a2, o3), ci2(e14, a2, t, r4, i3, o3, s3, true), a2;
   }
-  ri3(e14, a2);
+  ri2(e14, a2);
   let m3 = {
-    ...li3(e14, u3, c2, l3, ii3(t, u3), t),
+    ...li2(e14, u3, c2, l3, ii2(t, u3), t),
     dimsIn: c2,
     dimsOut: l3,
     datatypeCode: t.hdr.datatypeCode,
@@ -65504,12 +61370,12 @@ function ui3(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
     modDims: o3 ? [...o3.dims] : null,
     modKey: p3
   };
-  return ci3(e14, m3, t, r4, i3, o3, s3, true), m3;
+  return ci2(e14, m3, t, r4, i3, o3, s3, true), m3;
 }
-function di3(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3) {
-  let f3 = li3(e14, t, n3, r4, i3, a2);
+function di2(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3) {
+  let f3 = li2(e14, t, n3, r4, i3, a2);
   try {
-    return ci3(e14, {
+    return ci2(e14, {
       ...f3,
       dimsOut: r4,
       modTexture: l3
@@ -65518,7 +61384,7 @@ function di3(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3) {
     e14.deleteTexture(f3.inputTexture), e14.deleteTexture(f3.colormapTexture), e14.deleteTexture(f3.negColormapTexture), e14.deleteBuffer(f3.vbo), e14.deleteVertexArray(f3.vao), e14.deleteFramebuffer(f3.framebuffer);
   }
 }
-function fi3(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false) {
+function fi2(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false) {
   if (o3 = Xr2(e14, o3), t.hdr.datatypeCode === 128 || t.hdr.datatypeCode === 2304) return Rr2(e14, t);
   if (!n3.dimsRAS) throw Error("overlay2Texture: nvimageTarget.dimsRAS missing");
   let l3 = [
@@ -65533,14 +61399,14 @@ function fi3(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false) {
     n3.dimsRAS[1] ?? 0,
     n3.dimsRAS[2] ?? 0,
     n3.dimsRAS[3] ?? 0
-  ], d3 = ni3(t.hdr.datatypeCode), f3 = ii3(t, d3), p3 = s3 ?? (o3 ? Q5(e14, o3) : null);
+  ], d3 = ni2(t.hdr.datatypeCode), f3 = ii2(t, d3), p3 = s3 ?? (o3 ? Q5(e14, o3) : null);
   try {
-    return di3(e14, d3, l3, u3, f3, t, r4, i3, o3, p3, c2, true);
+    return di2(e14, d3, l3, u3, f3, t, r4, i3, o3, p3, c2, true);
   } finally {
     !s3 && p3 && e14.deleteTexture(p3);
   }
 }
-function pi3(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
+function pi2(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
   o3 = Xr2(e14, o3);
   let [s3, c2, l3] = i3.volumeDims, u3 = [], d3 = o3 ? Q5(e14, o3) : null;
   try {
@@ -65554,19 +61420,19 @@ function pi3(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
         p3 / c2,
         m3 / l3
       ];
-      u3.push(fi3(e14, t, n3, tb(r4, v3, y3), a2, f3.texDims, nb(o3, v3, y3), d3));
+      u3.push(fi2(e14, t, n3, tb(r4, v3, y3), a2, f3.texDims, nb(o3, v3, y3), d3));
     }
   } finally {
     d3 && e14.deleteTexture(d3);
   }
   return u3;
 }
-function mi3(e14, t, n3, r4, i3, a2 = null, o3 = null) {
-  let s3 = ni3(n3);
+function mi2(e14, t, n3, r4, i3, a2 = null, o3 = null) {
+  let s3 = ni2(n3);
   if (s3.convertTo) throw Error(`orientChunkToTexture: datatype ${n3} needs CPU conversion and is not supported for chunked volumes`);
-  return di3(e14, s3, r4, r4, new s3.TypedArray(t.buffer), i3, sf, 0, a2, o3, false, false);
+  return di2(e14, s3, r4, r4, new s3.TypedArray(t.buffer), i3, sf, 0, a2, o3, false, false);
 }
-function hi3(e14, t, n3) {
+function hi2(e14, t, n3) {
   let [r4, i3, a2] = n3, o3 = e14.createFramebuffer();
   if (!o3) throw Error("readTexture3D: failed to create framebuffer");
   e14.bindFramebuffer(e14.FRAMEBUFFER, o3);
@@ -65575,7 +61441,7 @@ function hi3(e14, t, n3) {
   return e14.bindFramebuffer(e14.FRAMEBUFFER, null), e14.deleteFramebuffer(o3), s3;
 }
 function gi2(e14, t, n3, r4) {
-  let i3 = hi3(e14, t, r4), a2 = hi3(e14, n3, r4), o3 = r4[0] * r4[1] * r4[2];
+  let i3 = hi2(e14, t, r4), a2 = hi2(e14, n3, r4), o3 = r4[0] * r4[1] * r4[2];
   for (let e15 = 0; e15 < o3; e15++) i3[e15 * 4 + 3] === 0 && (a2[e15 * 4 + 3] = 0);
   X5(e14, n3, a2, r4);
 }
@@ -65608,7 +61474,7 @@ function yi2(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
   let c2 = iP(t, n3, e14.getParameter(e14.MAX_3D_TEXTURE_SIZE), "WebGL", s3, i3, a2), l3 = null, u3 = () => c2.modulation ? (l3 ||= Q5(e14, c2.modulation), l3) : null;
   return aP(c2, n3, r4, {
     uploadRgba: (t2, n4) => Vr2(e14, t2, n4.texDims),
-    uploadScalar: (n4, r5, i4) => mi3(e14, n4, o3, r5.texDims, t, i4, u3()),
+    uploadScalar: (n4, r5, i4) => mi2(e14, n4, o3, r5.texDims, t, i4, u3()),
     computeGradient: (t2, n4) => q5(e14, t2, [
       n4.texDims[0],
       n4.texDims[1],
@@ -65620,10 +61486,10 @@ function yi2(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
     }
   }, "orientChunkedGL");
 }
-function bi3(e14, t) {
+function bi2(e14, t) {
   oP(t, (t2) => e14.deleteTexture(t2));
 }
-var xi2 = En3;
+var xi2 = En2;
 var Si2 = `${Dn2}
 // Fine-march iteration ceiling. Sized for the maximum sample rate (4) at the
 // old one-sample-per-voxel budget of 2048 steps; every loop exits on ray length
@@ -66690,22 +62556,22 @@ var Ei2 = class extends ZN {
     e14.deleteTexture(t);
   }
   _orientOneShot(e14, t, n3, r4, i3, a2, o3 = null, s3 = null, c2 = false) {
-    return fi3(e14, t, n3, r4, i3, a2, o3, s3, c2);
+    return fi2(e14, t, n3, r4, i3, a2, o3, s3, c2);
   }
   _orientOverlayChunked(e14, t, n3, r4, i3, a2, o3) {
-    return pi3(e14, t, n3, r4, i3, a2, o3);
+    return pi2(e14, t, n3, r4, i3, a2, o3);
   }
   _prepareOrientCache(e14, t, n3, r4, i3, a2, o3, s3 = false) {
-    return ui3(e14, t, n3, r4, i3, a2, o3, s3);
+    return ui2(e14, t, n3, r4, i3, a2, o3, s3);
   }
   _destroyOrientCache(e14, t) {
-    ri3(e14, t);
+    ri2(e14, t);
   }
   _prepareRgbaCache(e14, t, n3) {
     return zr2(e14, t, n3);
   }
   _destroyRgbaCache(e14, t) {
-    Br3(e14, t);
+    Br2(e14, t);
   }
   _afterVolumeOrient(e14) {
     e14.bindTexture(e14.TEXTURE_3D, null);
@@ -66720,9 +62586,9 @@ var Ei2 = class extends ZN {
     return this._loadTexture2DOrFallback(e14, t);
   }
   _blendOverlays(e14, t, n3, r4, i3, a2) {
-    return Tr3(e14, t, n3, r4, i3, a2) ?? this._createOverlayChunkTexture(e14, lr3(t.map((t2, r5) => {
-      let i4 = hi3(e14, t2, n3);
-      return a2 ? ur3(i4, a2[r5]) : i4;
+    return Tr2(e14, t, n3, r4, i3, a2) ?? this._createOverlayChunkTexture(e14, lr2(t.map((t2, r5) => {
+      let i4 = hi2(e14, t2, n3);
+      return a2 ? ur2(i4, a2[r5]) : i4;
     }), n3, r4, i3), n3);
   }
   _createModTex(e14, t) {
@@ -66743,7 +62609,7 @@ var Ei2 = class extends ZN {
     return e14;
   }
   _destroyChunk(e14, t) {
-    bi3(e14, [t]);
+    bi2(e14, [t]);
   }
   _newChunkUploader(e14, t, n3, r4, i3) {
     return yi2(e14, t, n3, () => this._needsGradient(t), r4, i3);
@@ -66800,7 +62666,7 @@ var Ei2 = class extends ZN {
   _variantShader(e14, t) {
     let n3 = this._variantShaders.get(t);
     if (n3 instanceof L3) return n3;
-    n3 || (n3 = Tt3(e14, xi2, wi2(t)), this._variantShaders.set(t, n3));
+    n3 || (n3 = Tt2(e14, xi2, wi2(t)), this._variantShaders.set(t, n3));
     let r4 = n3.poll();
     if (r4 === void 0) return null;
     let i3 = r4 ? Ti2(e14, r4) : this.shader;
@@ -66910,9 +62776,9 @@ var Ei2 = class extends ZN {
   destroy() {
     let e14 = this._gl;
     if (e14) {
-      wr3(e14), this.cubeVAO && e14.deleteVertexArray(this.cubeVAO), this.cubeVAO = null, this.vertexBuffer && e14.deleteBuffer(this.vertexBuffer), this.indexBuffer && e14.deleteBuffer(this.indexBuffer), this.vertexBuffer = null, this.indexBuffer = null, this._destroyBaseResources(e14), this.drawingLinearSampler && e14.deleteSampler(this.drawingLinearSampler), this.drawingLinearSampler = null;
+      wr2(e14), this.cubeVAO && e14.deleteVertexArray(this.cubeVAO), this.cubeVAO = null, this.vertexBuffer && e14.deleteBuffer(this.vertexBuffer), this.indexBuffer && e14.deleteBuffer(this.indexBuffer), this.vertexBuffer = null, this.indexBuffer = null, this._destroyBaseResources(e14), this.drawingLinearSampler && e14.deleteSampler(this.drawingLinearSampler), this.drawingLinearSampler = null;
       for (let t of new Set([...this._variantShaders.values()].map((e15) => e15.program))) e14.deleteProgram(t);
-      this._variantShaders.clear(), this.shader = null, _i2(e14), Ir3(e14), this.isReady = false, this._gl = null;
+      this._variantShaders.clear(), this.shader = null, _i2(e14), Ir2(e14), this.isReady = false, this._gl = null;
     }
   }
 };
@@ -66958,7 +62824,7 @@ uniform float invGamma;
 
 in vec3 texPos;
 out vec4 color;
-${Tn3}
+${Tn2}
 // Overlay alpha of the voxel holding pos. The outline classifies whole voxels:
 // interpolated alpha reaches 1.0 only between supra-threshold voxel centres,
 // which is a zero-width line for a cluster one voxel wide.
@@ -66966,7 +62832,7 @@ float overlayVoxelAlpha(vec3 pos) {
   ivec3 dims = textureSize(overlay, 0);
   return texelFetch(overlay, clamp(ivec3(pos * vec3(dims)), ivec3(0), dims - 1), 0).a;
 }
-${wn3}
+${wn2}
 void main() {
   // Map the full-volume texPos into this chunk's local texture (skips the
   // halo). Identity for non-chunked volumes.
@@ -67140,7 +63006,7 @@ var ki2 = class extends Cb {
   init(e14) {
     if (this.isReady) return;
     this._gl = e14, this._shader = new L3(e14, Di2, Oi2), this._samplerLinear = Ai2(e14, e14.LINEAR), this._samplerNearest = Ai2(e14, e14.NEAREST);
-    let t = vt3(e14);
+    let t = vt2(e14);
     if (this._vao = t.vao, this._vertexBuffer = t.vbo, this._placeholderOverlay = ji2(e14, e14.LINEAR), !this._placeholderOverlay) throw Error("Failed to create slice placeholder texture");
     this._placeholderDrawing = ji2(e14, e14.NEAREST), this._placeholderPaqd = ji2(e14, e14.NEAREST), this._placeholderLut2D = e14.createTexture(), this._placeholderLut2D && (e14.bindTexture(e14.TEXTURE_2D, this._placeholderLut2D), A3(e14, e14.TEXTURE_2D, e14.NEAREST), e14.texImage2D(e14.TEXTURE_2D, 0, e14.RGBA, 1, 1, 0, e14.RGBA, e14.UNSIGNED_BYTE, /* @__PURE__ */ new Uint8Array(4)), e14.bindTexture(e14.TEXTURE_2D, null)), this.isReady = true;
   }
@@ -67229,7 +63095,7 @@ function Fi2(e14) {
 }
 var Ii2 = class extends sP {
   constructor() {
-    super(new Nt4(), new Mt4(), (e14) => {
+    super(new Nt3(), new Mt3(), (e14) => {
       this._gl?.deleteTexture(e14.texture), e14.labels && this._gl?.deleteTexture(e14.labels);
     }), this._gl = null, this._shader = null, this._lutShader = null, this._windowShaders = [null, null], this._vao = null, this._vbo = null, this._annVao = null, this._annVbo = null, this._nearestSampler = null, this._built = [], this._builtFor = null, this._insets = [], this._drawn = [], this._bgTex = null, this._bgSource = /* @__PURE__ */ new Float64Array(4), this._annTex = null, this._luts = new xt2();
   }
@@ -67337,11 +63203,11 @@ var zi2 = class extends Cb {
     e14 && (this._texture &&= (e14.deleteTexture(this._texture), null), this._shader?.program && e14.deleteProgram(this._shader.program), this._shader = null, this.isReady = false, this._gl = null);
   }
 };
-var $6 = /* @__PURE__ */ new WeakMap();
+var $5 = /* @__PURE__ */ new WeakMap();
 var Bi2 = class extends ZM {
   constructor(e14, t, n3 = {}) {
-    super(e14, t, n3, "NVGlview"), this._backendName = "WebGL2", this._isWebGPU = false, this._cinematicUnavailableMsg = "cinematic unavailable (no EXT_color_buffer_float, or its shaders failed); drawing COMPOSITE", this.gl = null, this._contextLost = false, this.cinematicRenderer = new Xt3(), this.max2D = 0, this.max3D = 0, this.fontTexture = null, this.crosshairRenderer = new nr3(), this.lineRenderer = new j2(), this.boxLineRenderer = new Rt4(), this.compassRenderer = new er3(), this.polygonRenderer = new ar3(), this.polygon3DRenderer = new cr3(), this.fontRenderer = new St3(), this.colorbarRenderer = new $t2(), this.thumbnailRenderer = new zi2(), this.sliceRenderer = new ki2(), this.slidePlaneRenderer = new Ii2(), this.orientCubeGpu = null, this._bench = null, this._handleContextLost = (e15) => {
-      e15.preventDefault(), this._contextLost = true, this.gl && (Xn2(this.gl), $6.delete(this.gl)), a.error("WebGL2 context lost \u2014 likely GPU out of memory. Reduce maxChunkResidencyBytes or use a coarser level.");
+    super(e14, t, n3, "NVGlview"), this._backendName = "WebGL2", this._isWebGPU = false, this._cinematicUnavailableMsg = "cinematic unavailable (no EXT_color_buffer_float, or its shaders failed); drawing COMPOSITE", this.gl = null, this._contextLost = false, this.cinematicRenderer = new Xt3(), this.max2D = 0, this.max3D = 0, this.fontTexture = null, this.crosshairRenderer = new nr2(), this.lineRenderer = new j2(), this.boxLineRenderer = new Rt3(), this.compassRenderer = new er2(), this.polygonRenderer = new ar2(), this.polygon3DRenderer = new cr2(), this.fontRenderer = new St2(), this.colorbarRenderer = new $t2(), this.thumbnailRenderer = new zi2(), this.sliceRenderer = new ki2(), this.slidePlaneRenderer = new Ii2(), this.orientCubeGpu = null, this._bench = null, this._handleContextLost = (e15) => {
+      e15.preventDefault(), this._contextLost = true, this.gl && (Xn2(this.gl), $5.delete(this.gl)), a.error("WebGL2 context lost \u2014 likely GPU out of memory. Reduce maxChunkResidencyBytes or use a coarser level.");
     }, this._handleContextRestored = () => {
       a.info("WebGL2 context restored \u2014 rebuilding the view."), this.onContextLost?.();
     }, this.meshPipelines = {
@@ -67383,8 +63249,8 @@ var Bi2 = class extends ZM {
     this.max2D = e14.max2D, this.max3D = e14.max3D, this.canvas.addEventListener("webglcontextlost", this._handleContextLost), this.canvas.addEventListener("webglcontextrestored", this._handleContextRestored);
     let n3 = "", r4 = "", i3 = t.getExtension("WEBGL_debug_renderer_info");
     i3 && (r4 = t.getParameter(i3.UNMASKED_VENDOR_WEBGL), n3 = t.getParameter(i3.UNMASKED_RENDERER_WEBGL)), a.info(`WebGL2 ${n3} :: ${r4} - maxTexture 2D:${this.max2D} 3D:${this.max3D} antiAlias:${this.isAntiAlias} ${QM}`), this.boxLineRenderer.init(t), this.compassRenderer.init(t), this.polygonRenderer.init(t), this.polygon3DRenderer.init(t), this.colorbarRenderer.init(t), this.thumbnailRenderer.init(t), await this.fontRenderer.init(t, this.options.font), Nn2(t);
-    let a2 = $6.get(t) ?? /* @__PURE__ */ new Set();
-    $6.set(t, a2.add(this)), this.sliceRenderer.init(t), this.slidePlaneRenderer.init(t), t.enable(t.DEPTH_TEST), t.depthFunc(t.LESS), t.clearDepth(1), t.frontFace(t.CCW), t.enable(t.BLEND), j3(t), t.enable(t.CULL_FACE), t.cullFace(t.BACK);
+    let a2 = $5.get(t) ?? /* @__PURE__ */ new Set();
+    $5.set(t, a2.add(this)), this.sliceRenderer.init(t), this.slidePlaneRenderer.init(t), t.enable(t.DEPTH_TEST), t.depthFunc(t.LESS), t.clearDepth(1), t.frontFace(t.CCW), t.enable(t.BLEND), j3(t), t.enable(t.CULL_FACE), t.cullFace(t.BACK);
   }
   async _createResources() {
     let e14 = this.gl;
@@ -67497,7 +63363,7 @@ var Bi2 = class extends ZM {
     return this.crosshairRenderer.update(this.model, i3), this.crosshairRenderer.draw(e14, a2, o3, r4), s3 > 0 && this.crosshairRenderer.drawXRay(e14, a2, o3, r4, s3), 0;
   }
   _drawTileMeshes(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3, h3) {
-    l3 && e14.depthRange(0, pi2);
+    l3 && e14.depthRange(0, pi);
     for (let t2 of a2) {
       let n4 = this._getMeshGpu(t2);
       if (!n4) continue;
@@ -67505,7 +63371,7 @@ var Bi2 = class extends ZM {
       qn2(e14, t2, n4, i4 === "crosscut2" ? o3 : s3, c2, r5, i4, d3, f3);
     }
     if (l3 && e14.depthRange(0, 1), p3 > 0 && (h3 >= 0 && this.crosshairRenderer.drawXRay(e14, m3, c2, r4, p3), a2.length > 0)) {
-      l3 && e14.depthRange(0, pi2);
+      l3 && e14.depthRange(0, pi);
       for (let t2 of a2) {
         let n4 = this._getMeshGpu(t2);
         n4 && qn2(e14, t2, n4, s3, c2, (t2.opacity ?? 1) * p3, u3 && n4.sliceShaderType ? n4.sliceShaderType : n4.shaderType, d3, f3, true);
@@ -67639,13 +63505,13 @@ var Bi2 = class extends ZM {
     let e14 = this.gl;
     if (!e14) return;
     this._destroyMeshResources(), this.crosshairRenderer.destroy(), this.orientCubeGpu &&= (Yn2(e14, this.orientCubeGpu), null), this.fontTexture && e14.deleteTexture(this.fontTexture), this.fontTexture = null, this._bench?.destroy(), this._bench = null, this.volumeRenderer.destroy(), this.lineRenderer.destroy(), this.boxLineRenderer.destroy(), this.compassRenderer.destroy(), this.polygonRenderer.destroy(), this.polygon3DRenderer.destroy(), this.fontRenderer.destroy(), this.colorbarRenderer.destroy(), this.thumbnailRenderer.destroy(), this.cinematicRenderer.destroy(), this.sliceRenderer.destroy(), this.slidePlaneRenderer.destroy();
-    let t = $6.get(e14);
+    let t = $5.get(e14);
     t?.delete(this), t?.size || Xn2(e14), this.gl = null;
   }
 };
 
 // node_modules/@niivue/niivue/dist/slideViewWebGPU-DtqIqyOk.js
-var lt3 = class {
+var lt2 = class {
   constructor(e14) {
     this.view = e14, this.targetOverride = null, this._offscreen = null, this._guard = new eN(e14, () => !e14.isBusy && e14.fontRenderer.isReady, "renderAndFlush: view not ready (isBusy or font atlas not loaded)");
   }
@@ -67681,11 +63547,11 @@ var lt3 = class {
   }
 };
 var ut = 24;
-function dt3(e14) {
+function dt2(e14) {
   return Math.min(e14.maxStorageBufferBindingSize, e14.maxBufferSize);
 }
-function ft3(e14) {
-  return Math.floor(Math.sqrt(dt3(e14) / ut));
+function ft2(e14) {
+  return Math.floor(Math.sqrt(dt2(e14) / ut));
 }
 var pt2 = `
 override COLOR_BLEND: u32 = 0u;
@@ -67749,10 +63615,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 }
 `;
 var gt2 = /* @__PURE__ */ new WeakMap();
-function _t4(e14, t) {
+function _t3(e14, t) {
   return e14 !== d.ADDITIVE && e14 !== d.UNION && (e14 = d.MAX), t !== f.MEAN && t !== f.OVER && t !== f.MAX && (t = f.ADDITIVE), [e14, t];
 }
-function vt4(e14) {
+function vt3(e14) {
   let t = gt2.get(e14);
   if (!t) {
     let n3 = GPUShaderStage.COMPUTE;
@@ -67800,7 +63666,7 @@ function vt4(e14) {
           visibility: n3,
           buffer: { type: "uniform" }
         },
-        ...Array.from({ length: z5 }, (e15, t2) => ({
+        ...Array.from({ length: z4 }, (e15, t2) => ({
           binding: t2 + 2,
           visibility: n3,
           texture: {
@@ -67820,7 +63686,7 @@ function vt4(e14) {
   return t;
 }
 function yt3(e14, t, n3) {
-  let r4 = vt4(e14), i3 = r4.accumPipelines.get(n3);
+  let r4 = vt3(e14), i3 = r4.accumPipelines.get(n3);
   i3 || (i3 = e14.createComputePipeline({
     layout: e14.createPipelineLayout({ bindGroupLayouts: [r4.layoutAccum, r4.layoutOverlay] }),
     compute: {
@@ -67846,14 +63712,14 @@ function yt3(e14, t, n3) {
     normPipeline: o3
   };
 }
-var z5 = 8;
+var z4 = 8;
 var bt3 = `
 override ALPHA_BLEND: u32 = 0u;
 override COLOR_BLEND: u32 = 0u;
 struct Params { w: array<vec4f, 2>, count: u32 }
 @group(0) @binding(0) var output: texture_storage_3d<rgba8unorm, write>;
 @group(0) @binding(1) var<uniform> p: Params;
-${Array.from({ length: z5 }, (e14, t) => `@group(0) @binding(${t + 2}) var o${t}: texture_3d<f32>;`).join("\n")}
+${Array.from({ length: z4 }, (e14, t) => `@group(0) @binding(${t + 2}) var o${t}: texture_3d<f32>;`).join("\n")}
 var<private> P: vec3f;
 var<private> S: vec3f; // alpha sum, max, union
 ${mt2}
@@ -67874,12 +63740,12 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let v = vec3i(gid);
     P = vec3f(0.0);
     S = vec3f(0.0);
-${Array.from({ length: z5 }, (e14, t) => `    if (p.count > ${t}u) { add(textureLoad(o${t}, v, 0), p.w[${t >> 2}][${t & 3}]); }`).join("\n")}
+${Array.from({ length: z4 }, (e14, t) => `    if (p.count > ${t}u) { add(textureLoad(o${t}, v, 0), p.w[${t >> 2}][${t & 3}]); }`).join("\n")}
     textureStore(output, v, resolveBlend(P, S.x, S.y, S.z));
 }
 `;
 function xt3(e14, t, n3, r4, i3, a2) {
-  let o3 = vt4(e14), s3 = r4 * 4 + i3, c2 = o3.fusedPipelines.get(s3);
+  let o3 = vt3(e14), s3 = r4 * 4 + i3, c2 = o3.fusedPipelines.get(s3);
   c2 || (c2 = e14.createComputePipeline({
     layout: e14.createPipelineLayout({ bindGroupLayouts: [o3.layoutFused] }),
     compute: {
@@ -67897,7 +63763,7 @@ function xt3(e14, t, n3, r4, i3, a2) {
     dimension: "3d",
     usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC
   }), u3 = /* @__PURE__ */ new ArrayBuffer(48);
-  new Float32Array(u3, 0, z5).fill(1).set(a2.slice(0, z5)), new Uint32Array(u3, 32, 1)[0] = t.length;
+  new Float32Array(u3, 0, z4).fill(1).set(a2.slice(0, z4)), new Uint32Array(u3, 32, 1)[0] = t.length;
   let d3 = e14.createBuffer({
     size: u3.byteLength,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
@@ -67914,7 +63780,7 @@ function xt3(e14, t, n3, r4, i3, a2) {
         binding: 1,
         resource: { buffer: d3 }
       },
-      ...Array.from({ length: z5 }, (e15, n4) => ({
+      ...Array.from({ length: z4 }, (e15, n4) => ({
         binding: n4 + 2,
         resource: (t[n4] ?? t[0]).createView()
       }))
@@ -67922,8 +63788,8 @@ function xt3(e14, t, n3, r4, i3, a2) {
   }), p3 = e14.createCommandEncoder(), m3 = p3.beginComputePass();
   return m3.setPipeline(c2), m3.setBindGroup(0, f3), m3.dispatchWorkgroups(Math.ceil(n3[0] / 8), Math.ceil(n3[1] / 8), Math.ceil(n3[2] / 4)), m3.end(), e14.queue.submit([p3.finish()]), d3.destroy(), l3;
 }
-async function St4(e14, t, n3, r4, i3, a2 = []) {
-  if ([r4, i3] = _t4(r4, i3), t.length <= z5) return xt3(e14, t, n3, r4, i3, a2);
+async function St3(e14, t, n3, r4, i3, a2 = []) {
+  if ([r4, i3] = _t3(r4, i3), t.length <= z4) return xt3(e14, t, n3, r4, i3, a2);
   let [o3, s3, c2] = n3, l3 = yt3(e14, r4, i3), u3 = e14.createTexture({
     size: n3,
     format: "rgba8unorm",
@@ -67955,7 +63821,7 @@ async function St4(e14, t, n3, r4, i3, a2 = []) {
         size: 16
       }
     }]
-  })), g3 = o3 * s3 * ut, _3 = dt3(e14.limits), v3 = Math.max(1, Math.min(c2, Math.floor(_3 / g3))), y3 = e14.createBuffer({
+  })), g3 = o3 * s3 * ut, _3 = dt2(e14.limits), v3 = Math.max(1, Math.min(c2, Math.floor(_3 / g3))), y3 = e14.createBuffer({
     size: g3 * v3,
     usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
   }), b3 = e14.createBuffer({
@@ -67985,11 +63851,11 @@ async function St4(e14, t, n3, r4, i3, a2 = []) {
   }
   return y3.destroy(), b3.destroy(), p3.destroy(), u3;
 }
-function Ct4(e14) {
+function Ct3(e14) {
   gt2.delete(e14);
 }
-var wt4 = "// Box edges in world mm, projected per render tile (mirrors gl/boxLineShader.ts).\nstruct TileUniforms {\n    mvp: mat4x4f,\n    tileSize: vec2f,\n};\n\n// Scalar fields keep the 48-byte layout packBoxEdges writes (a vec3f would\n// align to 16).\nstruct Edge {\n    ax: f32, ay: f32, az: f32,\n    bx: f32, by: f32, bz: f32,\n    thickness: f32,\n    _pad: f32,\n    color: vec4f,\n};\n\n@group(0) @binding(0) var<uniform> u: TileUniforms;\n@group(0) @binding(1) var<storage, read> edges: array<Edge>;\n\nstruct VertexOutput {\n    @builtin(position) position: vec4f,\n    @location(0) color: vec4f,\n};\n\n@vertex\nfn vertex_main(\n    @builtin(vertex_index) vIdx: u32,\n    @builtin(instance_index) iIdx: u32\n) -> VertexOutput {\n    let e = edges[iIdx];\n    var out: VertexOutput;\n    out.color = e.color;\n    let a = u.mvp * vec4f(e.ax, e.ay, e.az, 1.0);\n    let b = u.mvp * vec4f(e.bx, e.by, e.bz, 1.0);\n    // An edge with a corner at or behind the camera is dropped.\n    if (a.w <= 1e-6 || b.w <= 1e-6) {\n        out.position = vec4f(2.0, 2.0, 0.0, 1.0);\n        return out;\n    }\n    // Thickness is in pixels: expand the quad in tile pixel space.\n    let pa = (a.xy / a.w * 0.5 + 0.5) * u.tileSize;\n    let delta = (b.xy / b.w * 0.5 + 0.5) * u.tileSize - pa;\n    let perp = vec2f(-delta.y, delta.x) / max(length(delta), 1e-6);\n    let side = select(-0.5, 0.5, vIdx % 2u == 0u);\n    let along = select(vec2f(0.0), delta, vIdx >= 2u);\n    let pixelPos = pa + perp * (side * e.thickness) + along;\n    out.position = vec4f(pixelPos / u.tileSize * 2.0 - 1.0, 0.0, 1.0);\n    return out;\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    return in.color;\n}\n";
-var Tt4 = {
+var wt3 = "// Box edges in world mm, projected per render tile (mirrors gl/boxLineShader.ts).\nstruct TileUniforms {\n    mvp: mat4x4f,\n    tileSize: vec2f,\n};\n\n// Scalar fields keep the 48-byte layout packBoxEdges writes (a vec3f would\n// align to 16).\nstruct Edge {\n    ax: f32, ay: f32, az: f32,\n    bx: f32, by: f32, bz: f32,\n    thickness: f32,\n    _pad: f32,\n    color: vec4f,\n};\n\n@group(0) @binding(0) var<uniform> u: TileUniforms;\n@group(0) @binding(1) var<storage, read> edges: array<Edge>;\n\nstruct VertexOutput {\n    @builtin(position) position: vec4f,\n    @location(0) color: vec4f,\n};\n\n@vertex\nfn vertex_main(\n    @builtin(vertex_index) vIdx: u32,\n    @builtin(instance_index) iIdx: u32\n) -> VertexOutput {\n    let e = edges[iIdx];\n    var out: VertexOutput;\n    out.color = e.color;\n    let a = u.mvp * vec4f(e.ax, e.ay, e.az, 1.0);\n    let b = u.mvp * vec4f(e.bx, e.by, e.bz, 1.0);\n    // An edge with a corner at or behind the camera is dropped.\n    if (a.w <= 1e-6 || b.w <= 1e-6) {\n        out.position = vec4f(2.0, 2.0, 0.0, 1.0);\n        return out;\n    }\n    // Thickness is in pixels: expand the quad in tile pixel space.\n    let pa = (a.xy / a.w * 0.5 + 0.5) * u.tileSize;\n    let delta = (b.xy / b.w * 0.5 + 0.5) * u.tileSize - pa;\n    let perp = vec2f(-delta.y, delta.x) / max(length(delta), 1e-6);\n    let side = select(-0.5, 0.5, vIdx % 2u == 0u);\n    let along = select(vec2f(0.0), delta, vIdx >= 2u);\n    let pixelPos = pa + perp * (side * e.thickness) + along;\n    out.position = vec4f(pixelPos / u.tileSize * 2.0 - 1.0, 0.0, 1.0);\n    return out;\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    return in.color;\n}\n";
+var Tt3 = {
   color: {
     srcFactor: "src-alpha",
     dstFactor: "one-minus-src-alpha"
@@ -68018,15 +63884,15 @@ function H5(e14) {
     minFilter: "linear"
   });
 }
-function Et4(e14) {
+function Et3(e14) {
   return {
     binding: 0,
     visibility: e14,
     buffer: { type: "uniform" }
   };
 }
-function Dt4(e14, t) {
-  return e14.createBindGroupLayout({ entries: [Et4(t)] });
+function Dt3(e14, t) {
+  return e14.createBindGroupLayout({ entries: [Et3(t)] });
 }
 function Ot4(e14, t, n3) {
   return e14.createBindGroup({
@@ -68039,7 +63905,7 @@ function Ot4(e14, t, n3) {
 }
 function kt4(e14, t) {
   return e14.createBindGroupLayout({ entries: [
-    Et4(t),
+    Et3(t),
     {
       binding: 1,
       visibility: GPUShaderStage.FRAGMENT,
@@ -68066,14 +63932,14 @@ function U6(e14, t) {
       entryPoint: "fragment_main",
       targets: [{
         format: t.format,
-        blend: Tt4
+        blend: Tt3
       }]
     },
     depthStencil: t.depthStencil,
     primitive: t.primitive ?? { topology: "triangle-strip" }
   };
 }
-function At5(e14) {
+function At4(e14) {
   switch (e14) {
     case "vertex":
       return GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST;
@@ -68092,7 +63958,7 @@ var W6 = class {
   ensure(e14, t, n3) {
     return this.buffer && t <= this._bytes ? false : (this.buffer && (n3 ? n3(this.buffer) : this.buffer.destroy()), this._bytes = Math.max(t * this._growth, this._minBytes), this.buffer = e14.createBuffer({
       size: this._bytes,
-      usage: At5(this._kind)
+      usage: At4(this._kind)
     }), true);
   }
   write(e14, t, n3) {
@@ -68104,7 +63970,7 @@ var W6 = class {
     this.buffer?.destroy(), this.buffer = null, this._bytes = 0;
   }
 };
-var G7 = 256;
+var G6 = 256;
 var jt4 = class extends Cb {
   constructor(...e14) {
     super(...e14), this.pipeline = null, this.bindLayout = null, this.bindGroup = null, this.edgeBuf = new W6("storage"), this.tileBuf = new W6("uniform");
@@ -68122,7 +63988,7 @@ var jt4 = class extends Cb {
       visibility: GPUShaderStage.VERTEX,
       buffer: { type: "read-only-storage" }
     }] }), this.pipeline = e14.createRenderPipeline(U6(e14, {
-      module: e14.createShaderModule({ code: wt4 }),
+      module: e14.createShaderModule({ code: wt3 }),
       bindGroupLayouts: [this.bindLayout],
       format: t,
       msaaCount: n3,
@@ -68131,7 +63997,7 @@ var jt4 = class extends Cb {
   }
   draw(e14, t, n3, r4, i3, a2) {
     if (!this.isReady || !this.pipeline || !this.bindLayout || r4.length === 0) return;
-    let o3 = r4.length * G7, s3 = this.edgeBuf.ensure(e14, n3.byteLength), c2 = this.tileBuf.ensure(e14, o3);
+    let o3 = r4.length * G6, s3 = this.edgeBuf.ensure(e14, n3.byteLength), c2 = this.tileBuf.ensure(e14, o3);
     (s3 || c2 || !this.bindGroup) && (this.bindGroup = e14.createBindGroup({
       layout: this.bindLayout,
       entries: [{
@@ -68147,7 +64013,7 @@ var jt4 = class extends Cb {
     })), this.edgeBuf.write(e14, n3);
     let l3 = new Float32Array(o3 / 4);
     r4.forEach((e15, t2) => {
-      l3.set(e15.mvp, t2 * G7 / 4), l3[t2 * G7 / 4 + 16] = e15.rect[2], l3[t2 * G7 / 4 + 17] = e15.rect[3];
+      l3.set(e15.mvp, t2 * G6 / 4), l3[t2 * G6 / 4 + 16] = e15.rect[2], l3[t2 * G6 / 4 + 17] = e15.rect[3];
     }), this.tileBuf.write(e14, l3), t.setPipeline(this.pipeline);
     let u3 = n3.length / 12;
     r4.forEach(({ rect: e15 }, n4) => {
@@ -68157,20 +64023,20 @@ var jt4 = class extends Cb {
         i3,
         a2
       ]);
-      r5 && (t.setViewport(e15[0], e15[1], e15[2], e15[3], 0, 1), t.setScissorRect(r5[0], r5[1], r5[2], r5[3]), t.setBindGroup(0, this.bindGroup, [n4 * G7]), t.draw(4, u3));
+      r5 && (t.setViewport(e15[0], e15[1], e15[2], e15[3], 0, 1), t.setScissorRect(r5[0], r5[1], r5[2], r5[3]), t.setBindGroup(0, this.bindGroup, [n4 * G6]), t.draw(4, u3));
     });
   }
   destroy() {
     this.edgeBuf.destroy(), this.tileBuf.destroy(), this.bindGroup = null, this.pipeline = null, this.bindLayout = null, this.isReady = false;
   }
 };
-var Mt5 = "// Progressive cinematic ray march (VOLUME_RENDER_MODE.CINEMATIC) of one\n// render tile; cinematicCommon.wgsl is prepended. One sample per pixel per\n// frame: jittered ray start, sub-pixel offset, soft light cone and a random AO\n// direction all change every frame, so the running sum in `accum` converges\n// to an anti-aliased image with soft shadows. Frame 0 also stores the first\n// hit's depth, which the display pass writes so meshes composite by depth.\n\nstruct Params {\n  mm2frac: mat4x4f,\n  gradToMM: mat4x4f, // upper 3x3: dHU/dvoxel (RAS texture axes) -> dHU/dmm\n  invMVP: mat4x4f, // the render tile's MVP, inverted: NDC -> mm\n  view: vec4f, // resX, resY, volumetric (normal-free) diffuse term, specular scale\n  light: vec4f, // xyz toward light (world), w = tan(cone half angle)\n  tf: vec4f, // huMin, huMax, gMax (HU/mm), refStep (mm)\n  march: vec4f, // stepMM, frame, shadow strength, ambient\n  ao: vec4f, // strength, radius (mm), light intensity, shininess\n  ext: vec4f, // extinction voxel (mm), empty-skip lod, empty-skip distance (mm), tan(AO cone)\n  // NiiVue clip planes in texture space, scaled so dot(xyz, p) - w is mm from\n  // the plane; >= 0 is the side a solid clip keeps.\n  clip: array<vec4f, 6>,\n  clipN: array<vec4f, 6>, // unit plane normals in mm space\n  clipInfo: vec4f, // active plane count, cutaway (0/1), -, -\n  labelInfo: vec4f, // labels on (0/1), unlabeled tissue scale, label colour blend (0 = label materials), background visible (0/1)\n  overlayInfo: vec4f, // standard overlays on, clip with anatomy, inverse gamma, correct step opacity\n  lighting: vec4f, // stochastic lighting: one shadow/AO sample per ray (0/1), -, -, -\n  clipColor: vec4f, // cut-face tint: rgb (sRGB), strength (0 = none)\n}\n\nconst LUMA = vec3f(0.2126, 0.7152, 0.0722);\n\n@group(0) @binding(0) var huTex: texture_3d<f32>;\n@group(0) @binding(1) var gradTex: texture_3d<f32>;\n@group(0) @binding(2) var samp: sampler;\n@group(0) @binding(3) var tfColor: texture_2d<f32>;\n@group(0) @binding(4) var tfMat: texture_2d<f32>;\n@group(0) @binding(5) var tfMaxA: texture_2d<f32>;\n@group(0) @binding(6) var<uniform> P: Params;\n@group(0) @binding(7) var<storage, read_write> accum: array<vec4f>;\n@group(0) @binding(8) var extTex: texture_3d<f32>; // extinction per mm, half res + mips\n@group(0) @binding(9) var matTex: texture_3d<u32>;\n@group(0) @binding(10) var matTable: texture_2d<f32>;\n@group(0) @binding(11) var<storage, read_write> depthOut: array<f32>; // NDC depth of the first hit, frame 0\n@group(0) @binding(12) var overlayTex: texture_3d<f32>;\n\nvar<private> rng: u32;\n\nfn pcg(v: u32) -> u32 {\n  let s = v * 747796405u + 2891336453u;\n  let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n  return (w >> 22u) ^ w;\n}\n\nfn rand() -> f32 {\n  rng = pcg(rng);\n  // 24 bits, exact in f32, so the result stays below 1: a 32-bit value can\n  // round up to 1.0, and a reservoir pick needs rand() * sum < share.\n  return f32(rng >> 8u) * (1.0 / 16777216.0);\n}\n\nfn gradMM(pf: vec3f) -> vec3f {\n  let gv = textureSampleLevel(gradTex, samp, pf, 0.0).xyz;\n  return mat3x3f(P.gradToMM[0].xyz, P.gradToMM[1].xyz, P.gradToMM[2].xyz) * gv;\n}\n\n// Opacity of one step of `stepMM`, from the per-refStep table alpha.\nfn stepAlpha(a: f32, stepMM: f32) -> f32 {\n  return 1.0 - exp(-extinction(a, P.tf.w) * stepMM);\n}\n\nfn inBox(p: vec3f) -> bool {\n  return all(p >= vec3f(0.0)) && all(p <= vec3f(1.0));\n}\n\n// Solid clip keeps the intersection of the planes' kept sides; cutaway removes\n// exactly that intersection (NiiVue's convention).\nfn isVisible(p: vec3f) -> bool {\n  let count = i32(P.clipInfo.x);\n  if (count == 0) { return true; }\n  var inAll = true;\n  for (var i = 0; i < count; i++) {\n    inAll = inAll && (dot(P.clip[i].xyz, p) - P.clip[i].w >= 0.0);\n  }\n  return inAll != (P.clipInfo.y > 0.5);\n}\n\n// Cone-traced transmittance: the step and the mip level grow with the cone\n// footprint, so a ray across the body costs ~tens of fetches, not ~1000.\nfn coneTransmittance(pf: vec3f, dirMM: vec3f, tanHalf: f32, maxMM: f32) -> f32 {\n  let df = (P.mm2frac * vec4f(dirMM, 0.0)).xyz;\n  let base = P.ext.x;\n  var t = base * (0.5 + 0.5 * rand());\n  var tau = 0.0;\n  for (var i = 0; i < 128; i++) {\n    if (t > maxMM) { break; }\n    let p = pf + df * t;\n    if (!inBox(p)) { break; }\n    let diam = max(base, 2.0 * t * tanHalf);\n    let dt = 0.5 * diam;\n    // Clipped-away material casts no shadow.\n    if (isVisible(p)) {\n      tau += textureSampleLevel(extTex, samp, p, log2(diam / base)).r * dt;\n    }\n    if (tau > 6.0) { break; } // transmittance < 0.25%: fully shadowed\n    t += dt;\n  }\n  return exp(-tau);\n}\n\n// Nearest label at a point jittered by up to half a voxel: across frames the\n// pick follows trilinear weights, so label boundaries average out smoothly.\nfn materialId(pf: vec3f) -> u32 {\n  let dims = vec3i(textureDimensions(matTex));\n  let jitter = vec3f(rand(), rand(), rand()) - 0.5;\n  let v = clamp(vec3i(floor(pf * vec3f(dims) + jitter)), vec3i(0), dims - 1);\n  return textureLoad(matTex, v, 0).r;\n}\n\nfn orthoBasis(n: vec3f) -> mat3x3f {\n  let a = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), abs(n.x) > 0.9);\n  let t = normalize(cross(a, n));\n  return mat3x3f(t, cross(n, t), n);\n}\n\nfn sampleCosineHemisphere(n: vec3f) -> vec3f {\n  let r = sqrt(rand());\n  let phi = 6.2831853 * rand();\n  return orthoBasis(n) * vec3f(r * cos(phi), r * sin(phi), sqrt(max(1.0 - r * r, 0.0)));\n}\n\nfn srgbToLinear(c: vec3f) -> vec3f {\n  return pow(c, vec3f(2.2));\n}\n\n// Light lost to shadow and occlusion at one sample, where lit = A * AO +\n// B * shadow. B is 0 on a cut face, which takes AO only.\nfn secondaryLoss(lift: vec3f, n: vec3f, A: vec3f, B: vec3f) -> vec3f {\n  var shadow = 1.0;\n  if (P.march.z > 0.0 && any(B > vec3f(0.0))) {\n    shadow = mix(1.0, coneTransmittance(lift, P.light.xyz, P.light.w, 1e5), P.march.z);\n  }\n  var occl = 1.0;\n  if (P.ao.x > 0.0) {\n    let aoDir = sampleCosineHemisphere(n);\n    occl = mix(1.0, coneTransmittance(lift, aoDir, P.ext.w, P.ao.y), P.ao.x);\n  }\n  return A * (1.0 - occl) + B * (1.0 - shadow);\n}\n\n@compute @workgroup_size(8, 8)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n  let res = vec2u(P.view.xy);\n  if (gid.x >= res.x || gid.y >= res.y) { return; }\n  let frame = u32(P.march.y);\n  rng = pcg(gid.x + pcg(gid.y + pcg(frame)));\n\n  let jitter = vec2f(rand(), rand());\n  var ndc = ((vec2f(gid.xy) + jitter) / vec2f(res)) * 2.0 - 1.0;\n  ndc.y = -ndc.y;\n  // Orthographic: unproject the near and far planes (WebGPU NDC depth 0..1).\n  let nearW = P.invMVP * vec4f(ndc, 0.0, 1.0);\n  let farW = P.invMVP * vec4f(ndc, 1.0, 1.0);\n  let origin = nearW.xyz / nearW.w;\n  let farMM = farW.xyz / farW.w;\n  let dir = normalize(farMM - origin);\n  // Orthographic depth is linear in distance from the near plane.\n  let depthPerMM = 1.0 / max(length(farMM - origin), 1e-6);\n  var depth = 1.0;\n\n  let ro = (P.mm2frac * vec4f(origin, 1.0)).xyz;\n  let df = (P.mm2frac * vec4f(dir, 0.0)).xyz;\n  let inv = 1.0 / df;\n  let ta = (vec3f(0.0) - ro) * inv;\n  let tb = (vec3f(1.0) - ro) * inv;\n  var tNear = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), max(min(ta.z, tb.z), 0.0));\n  var tFar = min(min(max(ta.x, tb.x), max(ta.y, tb.y)), max(ta.z, tb.z));\n  let rayNear = tNear;\n  let rayFar = tFar;\n\n  // Clip planes as a ray interval [clipLo, clipHi] (t in mm): a solid clip\n  // marches only inside it, a cutaway jumps over it. Either way the ray gets\n  // shorter. The plane bounding what is visible gives the cut face's normal.\n  var clipLo = -1e30;\n  var clipHi = 1e30;\n  var loN = vec3f(0.0);\n  var hiN = vec3f(0.0);\n  for (var i = 0; i < i32(P.clipInfo.x); i++) {\n    let f0 = dot(P.clip[i].xyz, ro) - P.clip[i].w;\n    let fd = dot(P.clip[i].xyz, df);\n    if (abs(fd) < 1e-8) {\n      if (f0 < 0.0) { clipHi = -1e30; }\n      continue;\n    }\n    let tc = -f0 / fd;\n    if (fd > 0.0 && tc > clipLo) { clipLo = tc; loN = P.clipN[i].xyz; }\n    if (fd < 0.0 && tc < clipHi) { clipHi = tc; hiN = P.clipN[i].xyz; }\n  }\n  // With no active plane there is nothing to cut away.\n  let isCutaway = P.clipInfo.y > 0.5 && P.clipInfo.x > 0.5;\n  var faceT = -1e30; // samples within a voxel past faceT lie on the cut face\n  var faceN = vec3f(0.0);\n  if (!isCutaway) {\n    if (clipLo > tNear) { faceT = clipLo; faceN = loN; }\n    tNear = max(tNear, clipLo);\n    tFar = min(tFar, clipHi);\n  } else if (clipLo < clipHi) {\n    faceT = clipHi;\n    faceN = hiN;\n  }\n\n  let stepMM = P.march.x;\n  let ambient = P.march.w;\n  let lightI = P.ao.z;\n  let shininess = P.ao.w;\n  let volTerm = P.view.z;\n\n  // A hidden background marches no anatomy; overlays below still draw.\n  if (P.labelInfo.w < 0.5) { tFar = tNear; }\n  var acc = vec4f(0.0);\n  var prevMag = 0.0;\n  var prevN = vec3f(0.0);\n  let L = P.light.xyz;\n  // Stochastic lighting: the march sums unshadowed light, and one sample,\n  // picked in proportion to weight x luminance, pays for the shadow and AO\n  // cones that correct the whole ray (unbiased across frames; cones nested in\n  // the march dominated its cost).\n  let isStochastic = P.lighting.x > 0.5;\n  var pickSum = 0.0;\n  var pickLum = 0.0;\n  var pickLift = vec3f(0.0);\n  var pickN = vec3f(0.0);\n  var pickA = vec3f(0.0);\n  var pickB = vec3f(0.0);\n  let rayJitter = rand();\n  var t = tNear + stepMM * rayJitter;\n  for (var i = 0; i < 8192; i++) {\n    if (isCutaway && t >= clipLo && t < clipHi) {\n      // Keep the jittered lattice so the cut face is sampled like any surface.\n      t += ceil((clipHi - t) / stepMM) * stepMM;\n    }\n    if (t >= tFar) { break; }\n    let tSample = t;\n    let pf = ro + df * t;\n    t += stepMM;\n    // Samples just past the cut face. Clipping can leave a face through\n    // translucent, low-gradient tissue (white matter, CSF) that would read as\n    // wrinkled interior noise, so these samples classify at the transfer\n    // function's top (maximum gradient) row: edge alpha E, surface specular,\n    // surfaceness 1, as if a steep boundary were there. Air (E = 0) stays empty.\n    let onCut = tSample >= faceT && tSample - faceT < 1.5 * P.tf.w;\n    let hu = textureSampleLevel(huTex, samp, pf, 0.0).r;\n    let x = tfUV(hu, 0.0, P.tf).x;\n    let isLabelOn = P.labelInfo.x > 0.5;\n    var id = 0u;\n    if (isLabelOn) { id = materialId(pf); }\n    // Skip the gradient fetch where nothing can show: tfMaxA is the most\n    // opaque this HU gets at any gradient in the base table.\n    let maxA = textureSampleLevel(tfMaxA, samp, vec2f(x, 0.5), 0.0).r;\n    if (classifyAlpha(id, maxA, hu, P.labelInfo) < 0.001) {\n      prevMag = 0.0;\n      // Empty-space skip: zero extinction at a coarse mip means the block\n      // around this point is empty, so jump half a coarse texel.\n      if (textureSampleLevel(extTex, samp, pf, P.ext.y).r <= 0.0) { t += P.ext.z; }\n      continue;\n    }\n    let g = gradMM(pf);\n    let mag = length(g);\n    let uv = tfUV(hu, select(mag, P.tf.z, onCut), P.tf);\n    // m.g is surfaceness from the gradient ramp; labelled tissue uses it too.\n    let m = textureSampleLevel(tfMat, samp, uv, 0.0);\n    var c = textureSampleLevel(tfColor, samp, uv, 0.0);\n    var specular = m.r;\n    var surfBase = m.g;\n    c.a = classifyAlpha(id, c.a, hu, P.labelInfo);\n    if (id != 0u && P.labelInfo.z > 0.0) {\n      // Blend: the label only tints, for a softer, volumetric look.\n      c = vec4f(mix(c.rgb, material(2u * id).rgb, P.labelInfo.z), c.a);\n    } else if (id != 0u) {\n      c = vec4f(material(2u * id).rgb, c.a);\n      // A label boundary is a surface even where the HU step is modest\n      // (organ against fat): the label's surfaceness floor keeps it glossy.\n      let mat = material(2u * id + 1u);\n      surfBase = max(m.g, mat.w);\n      specular = mat.z * surfBase;\n    }\n    // First hit, as the classic renderer's (table alpha >= 0.01).\n    if (depth >= 1.0 && c.a >= 0.01) { depth = tSample * depthPerMM; }\n    let a = stepAlpha(c.a, stepMM);\n    if (a < 0.0005) { // below 8-bit visibility even when many steps sum\n      prevMag = 0.0;\n      continue;\n    }\n    // Normal reuse (Bannerman): while the magnitude falls off past a boundary,\n    // keep the normal from the boundary rather than the noisy interior one.\n    var n = -g / max(mag, 1e-6);\n    if (mag < prevMag) { n = prevN; }\n    // A cut face is a surface whatever the tissue gradient says.\n    if (onCut) { n = faceN; }\n    prevMag = mag;\n    prevN = n;\n    if (dot(n, dir) > 0.0) { n = -n; }\n\n    let spec = specular * P.view.w;\n    let surf = select(surfBase, 1.0, onCut);\n    let weight = (1.0 - acc.a) * a;\n    // A cut face takes the clip colour's tint, as the classic renderer's does.\n    let tint = select(0.0, P.clipColor.w, onCut);\n    let albedo = mix(srgbToLinear(c.rgb), srgbToLinear(P.clipColor.rgb), tint);\n    let ndl = max(dot(n, L), 0.0);\n    let diffuse = mix(volTerm, ndl, surf);\n    let h = normalize(L - dir);\n    let sp = spec * pow(max(dot(n, h), 0.0), shininess) * step(0.0, dot(n, L));\n    var A = albedo * ambient;\n    var B = albedo * (lightI * diffuse) + vec3f(lightI * sp);\n    // A lit cut face washes out (its plane normal often faces the light), so\n    // like the classic renderer's clip surface it shows the plain colour, AO\n    // only. 0.6 keeps tissue albedos (grey ~0.6, white matter ~0.9) on the\n    // linear part of the ACES curve rather than its shoulder.\n    if (onCut) {\n      A = albedo * 0.6;\n      B = vec3f(0.0);\n    }\n    // Secondary rays leave from a point lifted off the surface: otherwise the\n    // coarse extinction voxels shadow the surface by its phase against the\n    // grid, which shows as wood-grain rings. 1.5 voxels clears the trilinear\n    // footprint of the surface's own extinction voxel.\n    let lift = pf + (P.mm2frac * vec4f(n * (1.5 * P.ext.x), 0.0)).xyz;\n    acc += vec4f((A + B) * weight, weight);\n    if (isStochastic) {\n      let lum = dot(A + B, LUMA) + 1e-6;\n      pickSum += weight * lum;\n      if (rand() * pickSum < weight * lum) {\n        pickLum = lum;\n        pickLift = lift;\n        pickN = n;\n        pickA = A;\n        pickB = B;\n      }\n    } else if (weight > 0.002) {\n      // Only samples that visibly contribute (> ~0.5/255) pay for secondary rays.\n      acc = vec4f(acc.rgb - weight * secondaryLoss(lift, n, A, B), acc.a);\n    }\n    if (acc.a > 0.995) { break; } // early termination: the rest is hidden\n  }\n  if (pickSum > 0.0) {\n    acc = vec4f(acc.rgb - (pickSum / pickLum) * secondaryLoss(pickLift, pickN, pickA, pickB), acc.a);\n  }\n\n  // Reuse the standard renderer's classified, registered overlay texture.\n  // A separate march preserves activations in transparent/removed anatomy;\n  // clipPlaneOverlay opts into clipping them with the background.\n  if (P.overlayInfo.x > 0.5) {\n    let overlayStep = max(stepMM, P.tf.w);\n    let overlayVoxels = overlayStep * length(df * vec3f(textureDimensions(overlayTex)));\n    let start = rayNear + overlayStep * rayJitter;\n    var overlayT = start;\n    let fastStep = 1.9 * overlayStep;\n    for (var i = 0; i < 8192 && overlayT < rayFar; i++) {\n      let p = ro + df * overlayT;\n      if ((P.overlayInfo.y < 0.5 || isVisible(p)) && textureSampleLevel(overlayTex, samp, p, 0.0).a >= 0.01) { break; }\n      overlayT += fastStep;\n    }\n    overlayT = start + max(0.0, floor((overlayT - fastStep - start) / overlayStep)) * overlayStep;\n    var overlay = vec4f(0.0);\n    var first = 1e30;\n    var farthest = 0.0;\n    for (var i = 0; i < 8192 && overlayT < rayFar; i++) {\n      let p = ro + df * overlayT;\n      if (P.overlayInfo.y < 0.5 || isVisible(p)) {\n        let c = textureSampleLevel(overlayTex, samp, p, 0.0);\n        if (c.a >= 0.01) {\n          first = min(first, overlayT);\n          farthest = overlayT;\n          // Correct per overlay voxel crossed along the ray, like the classic\n          // renderer; the anatomy's refStep (smallest voxel edge) would\n          // over-darken thick-slice axes.\n          let a = select(c.a, 1.0 - pow(1.0 - min(c.a, 0.9999), overlayVoxels), P.overlayInfo.w > 0.5);\n          let rgb = srgbToLinear(pow(c.rgb, vec3f(P.overlayInfo.z)));\n          overlay += (1.0 - overlay.a) * vec4f(rgb * a, a);\n          if (overlay.a > 0.995) { break; }\n        }\n      }\n      overlayT += overlayStep;\n    }\n    // Match the classic renderer's depth-aware overlay mix, in texture units.\n    if (overlay.a > 0.001) {\n      var amount = overlay.a;\n      let behind = max(0.0, farthest - depth / depthPerMM) * length(df);\n      if (acc.a <= 0.0) { amount = 1.0; }\n      else { amount *= 1.0 - acc.a * pow(min(behind / 0.5, 1.0), 0.3); }\n      acc = vec4f(mix(acc.rgb, overlay.rgb, amount), max(acc.a, overlay.a));\n      depth = min(depth, first * depthPerMM);\n    }\n  }\n\n  let idx = gid.y * res.x + gid.x;\n  let prev = select(accum[idx], vec4f(0.0), frame == 0u);\n  accum[idx] = prev + acc;\n  // Not min-accumulated across jittered frames: frame 0 fixes the depth.\n  if (frame == 0u) { depthOut[idx] = depth; }\n}\n";
-var Nt5 = "// Prepended to the march and extinction passes so primary rays and shadows\n// classify identically. tf = (huMin, huMax, gMax HU/mm, refStep mm).\n\n// Texel-centre mapping onto the 256 x 64 table. The gradient axis is\n// sqrt-spaced to spend rows on the small gradients where tissue lives.\nfn tfUV(hu: f32, g: f32, tf: vec4f) -> vec2f {\n  let x = clamp((hu - tf.x) / (tf.y - tf.x), 0.0, 1.0);\n  let y = sqrt(clamp(g / tf.z, 0.0, 1.0));\n  return vec2f(x * (255.0 / 256.0) + (0.5 / 256.0), y * (63.0 / 64.0) + (0.5 / 64.0));\n}\n\n// Labels pick the material; the intensity still shapes it. `matTable` (a\n// 512 x 1 RGBA32F texture, two texels per label: rgb + opacity, then HU ramp\n// lo/hi, specular, surfaceness floor) and `matTex` (material id per voxel,\n// 255 = hidden) are declared by each pass.\nconst HIDDEN_LABEL: u32 = 255u;\n\nfn material(i: u32) -> vec4f {\n  return textureLoad(matTable, vec2u(i, 0u), 0);\n}\n\n// Table alpha (per refStep) of a labelled sample: the label's opacity times\n// its HU ramp, so the surface sits within the partial-volume voxels.\nfn labelAlpha(id: u32, hu: f32) -> f32 {\n  if (id == HIDDEN_LABEL) { return 0.0; }\n  let ramp = material(2u * id + 1u);\n  return material(2u * id).a * smoothstep(ramp.x, ramp.y, hu);\n}\n\n// Table alpha of a sample, shared so primary and shadow rays agree. tfA is\n// the base table's alpha here (or its max over gradients, for the empty\n// test); info is labelInfo (labels on, unlabeled scale, blend, -).\nfn classifyAlpha(id: u32, tfA: f32, hu: f32, info: vec4f) -> f32 {\n  if (info.x < 0.5) { return tfA; } // no labels\n  if (id == 0u) { return tfA * info.y; } // unlabeled tissue\n  // Blend: the intensity table shapes the tissue, the label gates it.\n  if (info.z > 0.0) { return tfA * material(2u * id).a; }\n  return labelAlpha(id, hu); // label material ramp\n}\n\n// Extinction per mm of a table alpha defined per refStep mm. The clamp keeps\n// fully opaque entries finite.\nfn extinction(a: f32, refStep: f32) -> f32 {\n  return -log(1.0 - min(a, 0.9999)) / refStep;\n}\n";
-var Pt4 = "// Resolve a tile's progressive accumulation inside NiiVue's render pass:\n// mean, background composite, ACES tone map, sRGB encode. Writes the first\n// hit's depth so meshes and the crosshair drawn after it depth-test against\n// the volume. The triangle covers the tile's viewport.\n\nstruct Display {\n  res: vec2f, // tile size, device px\n  frames: f32,\n  exposure: f32,\n  bg: vec4f,\n  origin: vec4f, // xy: tile left/top in the render target, device px\n}\n\n@group(0) @binding(0) var<storage, read> accum: array<vec4f>;\n@group(0) @binding(1) var<uniform> D: Display;\n@group(0) @binding(2) var<storage, read> depthIn: array<f32>;\n\nstruct FragOut {\n  @location(0) color: vec4f,\n  @builtin(frag_depth) depth: f32,\n}\n\n@vertex\nfn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {\n  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));\n  return vec4f(p * 2.0 - 1.0, 0.0, 1.0);\n}\n\nfn aces(x: vec3f) -> vec3f {\n  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0));\n}\n\n@fragment\nfn fs(@builtin(position) pos: vec4f) -> FragOut {\n  let res = vec2u(D.res);\n  let p = min(vec2u(max(pos.xy - D.origin.xy, vec2f(0.0))), res - 1u);\n  let idx = p.y * res.x + p.x;\n  let c = accum[idx] / max(D.frames, 1.0);\n  let bgLin = pow(D.bg.rgb, vec3f(2.2)) * D.bg.a;\n  let rgb = aces(c.rgb * D.exposure) + bgLin * (1.0 - c.a);\n  var out: FragOut;\n  out.color = vec4f(pow(rgb, vec3f(1.0 / 2.2)), c.a + D.bg.a * (1.0 - c.a));\n  out.depth = depthIn[idx];\n  return out;\n}\n";
+var Mt4 = "// Progressive cinematic ray march (VOLUME_RENDER_MODE.CINEMATIC) of one\n// render tile; cinematicCommon.wgsl is prepended. One sample per pixel per\n// frame: jittered ray start, sub-pixel offset, soft light cone and a random AO\n// direction all change every frame, so the running sum in `accum` converges\n// to an anti-aliased image with soft shadows. Frame 0 also stores the first\n// hit's depth, which the display pass writes so meshes composite by depth.\n\nstruct Params {\n  mm2frac: mat4x4f,\n  gradToMM: mat4x4f, // upper 3x3: dHU/dvoxel (RAS texture axes) -> dHU/dmm\n  invMVP: mat4x4f, // the render tile's MVP, inverted: NDC -> mm\n  view: vec4f, // resX, resY, volumetric (normal-free) diffuse term, specular scale\n  light: vec4f, // xyz toward light (world), w = tan(cone half angle)\n  tf: vec4f, // huMin, huMax, gMax (HU/mm), refStep (mm)\n  march: vec4f, // stepMM, frame, shadow strength, ambient\n  ao: vec4f, // strength, radius (mm), light intensity, shininess\n  ext: vec4f, // extinction voxel (mm), empty-skip lod, empty-skip distance (mm), tan(AO cone)\n  // NiiVue clip planes in texture space, scaled so dot(xyz, p) - w is mm from\n  // the plane; >= 0 is the side a solid clip keeps.\n  clip: array<vec4f, 6>,\n  clipN: array<vec4f, 6>, // unit plane normals in mm space\n  clipInfo: vec4f, // active plane count, cutaway (0/1), -, -\n  labelInfo: vec4f, // labels on (0/1), unlabeled tissue scale, label colour blend (0 = label materials), background visible (0/1)\n  overlayInfo: vec4f, // standard overlays on, clip with anatomy, inverse gamma, correct step opacity\n  lighting: vec4f, // stochastic lighting: one shadow/AO sample per ray (0/1), -, -, -\n  clipColor: vec4f, // cut-face tint: rgb (sRGB), strength (0 = none)\n}\n\nconst LUMA = vec3f(0.2126, 0.7152, 0.0722);\n\n@group(0) @binding(0) var huTex: texture_3d<f32>;\n@group(0) @binding(1) var gradTex: texture_3d<f32>;\n@group(0) @binding(2) var samp: sampler;\n@group(0) @binding(3) var tfColor: texture_2d<f32>;\n@group(0) @binding(4) var tfMat: texture_2d<f32>;\n@group(0) @binding(5) var tfMaxA: texture_2d<f32>;\n@group(0) @binding(6) var<uniform> P: Params;\n@group(0) @binding(7) var<storage, read_write> accum: array<vec4f>;\n@group(0) @binding(8) var extTex: texture_3d<f32>; // extinction per mm, half res + mips\n@group(0) @binding(9) var matTex: texture_3d<u32>;\n@group(0) @binding(10) var matTable: texture_2d<f32>;\n@group(0) @binding(11) var<storage, read_write> depthOut: array<f32>; // NDC depth of the first hit, frame 0\n@group(0) @binding(12) var overlayTex: texture_3d<f32>;\n\nvar<private> rng: u32;\n\nfn pcg(v: u32) -> u32 {\n  let s = v * 747796405u + 2891336453u;\n  let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n  return (w >> 22u) ^ w;\n}\n\nfn rand() -> f32 {\n  rng = pcg(rng);\n  // 24 bits, exact in f32, so the result stays below 1: a 32-bit value can\n  // round up to 1.0, and a reservoir pick needs rand() * sum < share.\n  return f32(rng >> 8u) * (1.0 / 16777216.0);\n}\n\nfn gradMM(pf: vec3f) -> vec3f {\n  let gv = textureSampleLevel(gradTex, samp, pf, 0.0).xyz;\n  return mat3x3f(P.gradToMM[0].xyz, P.gradToMM[1].xyz, P.gradToMM[2].xyz) * gv;\n}\n\n// Opacity of one step of `stepMM`, from the per-refStep table alpha.\nfn stepAlpha(a: f32, stepMM: f32) -> f32 {\n  return 1.0 - exp(-extinction(a, P.tf.w) * stepMM);\n}\n\nfn inBox(p: vec3f) -> bool {\n  return all(p >= vec3f(0.0)) && all(p <= vec3f(1.0));\n}\n\n// Solid clip keeps the intersection of the planes' kept sides; cutaway removes\n// exactly that intersection (NiiVue's convention).\nfn isVisible(p: vec3f) -> bool {\n  let count = i32(P.clipInfo.x);\n  if (count == 0) { return true; }\n  var inAll = true;\n  for (var i = 0; i < count; i++) {\n    inAll = inAll && (dot(P.clip[i].xyz, p) - P.clip[i].w >= 0.0);\n  }\n  return inAll != (P.clipInfo.y > 0.5);\n}\n\n// Cone-traced transmittance: the step and the mip level grow with the cone\n// footprint, so a ray across the body costs ~tens of fetches, not ~1000.\nfn coneTransmittance(pf: vec3f, dirMM: vec3f, tanHalf: f32, maxMM: f32) -> f32 {\n  let df = (P.mm2frac * vec4f(dirMM, 0.0)).xyz;\n  let base = P.ext.x;\n  var t = base * (0.5 + 0.5 * rand());\n  var tau = 0.0;\n  for (var i = 0; i < 128; i++) {\n    if (t > maxMM) { break; }\n    let p = pf + df * t;\n    if (!inBox(p)) { break; }\n    let diam = max(base, 2.0 * t * tanHalf);\n    let dt = 0.5 * diam;\n    // Clipped-away material casts no shadow.\n    if (isVisible(p)) {\n      tau += textureSampleLevel(extTex, samp, p, log2(diam / base)).r * dt;\n    }\n    if (tau > 6.0) { break; } // transmittance < 0.25%: fully shadowed\n    t += dt;\n  }\n  return exp(-tau);\n}\n\n// Nearest label at a point jittered by up to half a voxel: across frames the\n// pick follows trilinear weights, so label boundaries average out smoothly.\nfn materialId(pf: vec3f) -> u32 {\n  let dims = vec3i(textureDimensions(matTex));\n  let jitter = vec3f(rand(), rand(), rand()) - 0.5;\n  let v = clamp(vec3i(floor(pf * vec3f(dims) + jitter)), vec3i(0), dims - 1);\n  return textureLoad(matTex, v, 0).r;\n}\n\nfn orthoBasis(n: vec3f) -> mat3x3f {\n  let a = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), abs(n.x) > 0.9);\n  let t = normalize(cross(a, n));\n  return mat3x3f(t, cross(n, t), n);\n}\n\nfn sampleCosineHemisphere(n: vec3f) -> vec3f {\n  let r = sqrt(rand());\n  let phi = 6.2831853 * rand();\n  return orthoBasis(n) * vec3f(r * cos(phi), r * sin(phi), sqrt(max(1.0 - r * r, 0.0)));\n}\n\nfn srgbToLinear(c: vec3f) -> vec3f {\n  return pow(c, vec3f(2.2));\n}\n\n// Light lost to shadow and occlusion at one sample, where lit = A * AO +\n// B * shadow. B is 0 on a cut face, which takes AO only.\nfn secondaryLoss(lift: vec3f, n: vec3f, A: vec3f, B: vec3f) -> vec3f {\n  var shadow = 1.0;\n  if (P.march.z > 0.0 && any(B > vec3f(0.0))) {\n    shadow = mix(1.0, coneTransmittance(lift, P.light.xyz, P.light.w, 1e5), P.march.z);\n  }\n  var occl = 1.0;\n  if (P.ao.x > 0.0) {\n    let aoDir = sampleCosineHemisphere(n);\n    occl = mix(1.0, coneTransmittance(lift, aoDir, P.ext.w, P.ao.y), P.ao.x);\n  }\n  return A * (1.0 - occl) + B * (1.0 - shadow);\n}\n\n@compute @workgroup_size(8, 8)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n  let res = vec2u(P.view.xy);\n  if (gid.x >= res.x || gid.y >= res.y) { return; }\n  let frame = u32(P.march.y);\n  rng = pcg(gid.x + pcg(gid.y + pcg(frame)));\n\n  let jitter = vec2f(rand(), rand());\n  var ndc = ((vec2f(gid.xy) + jitter) / vec2f(res)) * 2.0 - 1.0;\n  ndc.y = -ndc.y;\n  // Orthographic: unproject the near and far planes (WebGPU NDC depth 0..1).\n  let nearW = P.invMVP * vec4f(ndc, 0.0, 1.0);\n  let farW = P.invMVP * vec4f(ndc, 1.0, 1.0);\n  let origin = nearW.xyz / nearW.w;\n  let farMM = farW.xyz / farW.w;\n  let dir = normalize(farMM - origin);\n  // Orthographic depth is linear in distance from the near plane.\n  let depthPerMM = 1.0 / max(length(farMM - origin), 1e-6);\n  var depth = 1.0;\n\n  let ro = (P.mm2frac * vec4f(origin, 1.0)).xyz;\n  let df = (P.mm2frac * vec4f(dir, 0.0)).xyz;\n  let inv = 1.0 / df;\n  let ta = (vec3f(0.0) - ro) * inv;\n  let tb = (vec3f(1.0) - ro) * inv;\n  var tNear = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), max(min(ta.z, tb.z), 0.0));\n  var tFar = min(min(max(ta.x, tb.x), max(ta.y, tb.y)), max(ta.z, tb.z));\n  let rayNear = tNear;\n  let rayFar = tFar;\n\n  // Clip planes as a ray interval [clipLo, clipHi] (t in mm): a solid clip\n  // marches only inside it, a cutaway jumps over it. Either way the ray gets\n  // shorter. The plane bounding what is visible gives the cut face's normal.\n  var clipLo = -1e30;\n  var clipHi = 1e30;\n  var loN = vec3f(0.0);\n  var hiN = vec3f(0.0);\n  for (var i = 0; i < i32(P.clipInfo.x); i++) {\n    let f0 = dot(P.clip[i].xyz, ro) - P.clip[i].w;\n    let fd = dot(P.clip[i].xyz, df);\n    if (abs(fd) < 1e-8) {\n      if (f0 < 0.0) { clipHi = -1e30; }\n      continue;\n    }\n    let tc = -f0 / fd;\n    if (fd > 0.0 && tc > clipLo) { clipLo = tc; loN = P.clipN[i].xyz; }\n    if (fd < 0.0 && tc < clipHi) { clipHi = tc; hiN = P.clipN[i].xyz; }\n  }\n  // With no active plane there is nothing to cut away.\n  let isCutaway = P.clipInfo.y > 0.5 && P.clipInfo.x > 0.5;\n  var faceT = -1e30; // samples within a voxel past faceT lie on the cut face\n  var faceN = vec3f(0.0);\n  if (!isCutaway) {\n    if (clipLo > tNear) { faceT = clipLo; faceN = loN; }\n    tNear = max(tNear, clipLo);\n    tFar = min(tFar, clipHi);\n  } else if (clipLo < clipHi) {\n    faceT = clipHi;\n    faceN = hiN;\n  }\n\n  let stepMM = P.march.x;\n  let ambient = P.march.w;\n  let lightI = P.ao.z;\n  let shininess = P.ao.w;\n  let volTerm = P.view.z;\n\n  // A hidden background marches no anatomy; overlays below still draw.\n  if (P.labelInfo.w < 0.5) { tFar = tNear; }\n  var acc = vec4f(0.0);\n  var prevMag = 0.0;\n  var prevN = vec3f(0.0);\n  let L = P.light.xyz;\n  // Stochastic lighting: the march sums unshadowed light, and one sample,\n  // picked in proportion to weight x luminance, pays for the shadow and AO\n  // cones that correct the whole ray (unbiased across frames; cones nested in\n  // the march dominated its cost).\n  let isStochastic = P.lighting.x > 0.5;\n  var pickSum = 0.0;\n  var pickLum = 0.0;\n  var pickLift = vec3f(0.0);\n  var pickN = vec3f(0.0);\n  var pickA = vec3f(0.0);\n  var pickB = vec3f(0.0);\n  let rayJitter = rand();\n  var t = tNear + stepMM * rayJitter;\n  for (var i = 0; i < 8192; i++) {\n    if (isCutaway && t >= clipLo && t < clipHi) {\n      // Keep the jittered lattice so the cut face is sampled like any surface.\n      t += ceil((clipHi - t) / stepMM) * stepMM;\n    }\n    if (t >= tFar) { break; }\n    let tSample = t;\n    let pf = ro + df * t;\n    t += stepMM;\n    // Samples just past the cut face. Clipping can leave a face through\n    // translucent, low-gradient tissue (white matter, CSF) that would read as\n    // wrinkled interior noise, so these samples classify at the transfer\n    // function's top (maximum gradient) row: edge alpha E, surface specular,\n    // surfaceness 1, as if a steep boundary were there. Air (E = 0) stays empty.\n    let onCut = tSample >= faceT && tSample - faceT < 1.5 * P.tf.w;\n    let hu = textureSampleLevel(huTex, samp, pf, 0.0).r;\n    let x = tfUV(hu, 0.0, P.tf).x;\n    let isLabelOn = P.labelInfo.x > 0.5;\n    var id = 0u;\n    if (isLabelOn) { id = materialId(pf); }\n    // Skip the gradient fetch where nothing can show: tfMaxA is the most\n    // opaque this HU gets at any gradient in the base table.\n    let maxA = textureSampleLevel(tfMaxA, samp, vec2f(x, 0.5), 0.0).r;\n    if (classifyAlpha(id, maxA, hu, P.labelInfo) < 0.001) {\n      prevMag = 0.0;\n      // Empty-space skip: zero extinction at a coarse mip means the block\n      // around this point is empty, so jump half a coarse texel.\n      if (textureSampleLevel(extTex, samp, pf, P.ext.y).r <= 0.0) { t += P.ext.z; }\n      continue;\n    }\n    let g = gradMM(pf);\n    let mag = length(g);\n    let uv = tfUV(hu, select(mag, P.tf.z, onCut), P.tf);\n    // m.g is surfaceness from the gradient ramp; labelled tissue uses it too.\n    let m = textureSampleLevel(tfMat, samp, uv, 0.0);\n    var c = textureSampleLevel(tfColor, samp, uv, 0.0);\n    var specular = m.r;\n    var surfBase = m.g;\n    c.a = classifyAlpha(id, c.a, hu, P.labelInfo);\n    if (id != 0u && P.labelInfo.z > 0.0) {\n      // Blend: the label only tints, for a softer, volumetric look.\n      c = vec4f(mix(c.rgb, material(2u * id).rgb, P.labelInfo.z), c.a);\n    } else if (id != 0u) {\n      c = vec4f(material(2u * id).rgb, c.a);\n      // A label boundary is a surface even where the HU step is modest\n      // (organ against fat): the label's surfaceness floor keeps it glossy.\n      let mat = material(2u * id + 1u);\n      surfBase = max(m.g, mat.w);\n      specular = mat.z * surfBase;\n    }\n    // First hit, as the classic renderer's (table alpha >= 0.01).\n    if (depth >= 1.0 && c.a >= 0.01) { depth = tSample * depthPerMM; }\n    let a = stepAlpha(c.a, stepMM);\n    if (a < 0.0005) { // below 8-bit visibility even when many steps sum\n      prevMag = 0.0;\n      continue;\n    }\n    // Normal reuse (Bannerman): while the magnitude falls off past a boundary,\n    // keep the normal from the boundary rather than the noisy interior one.\n    var n = -g / max(mag, 1e-6);\n    if (mag < prevMag) { n = prevN; }\n    // A cut face is a surface whatever the tissue gradient says.\n    if (onCut) { n = faceN; }\n    prevMag = mag;\n    prevN = n;\n    if (dot(n, dir) > 0.0) { n = -n; }\n\n    let spec = specular * P.view.w;\n    let surf = select(surfBase, 1.0, onCut);\n    let weight = (1.0 - acc.a) * a;\n    // A cut face takes the clip colour's tint, as the classic renderer's does.\n    let tint = select(0.0, P.clipColor.w, onCut);\n    let albedo = mix(srgbToLinear(c.rgb), srgbToLinear(P.clipColor.rgb), tint);\n    let ndl = max(dot(n, L), 0.0);\n    let diffuse = mix(volTerm, ndl, surf);\n    let h = normalize(L - dir);\n    let sp = spec * pow(max(dot(n, h), 0.0), shininess) * step(0.0, dot(n, L));\n    var A = albedo * ambient;\n    var B = albedo * (lightI * diffuse) + vec3f(lightI * sp);\n    // A lit cut face washes out (its plane normal often faces the light), so\n    // like the classic renderer's clip surface it shows the plain colour, AO\n    // only. 0.6 keeps tissue albedos (grey ~0.6, white matter ~0.9) on the\n    // linear part of the ACES curve rather than its shoulder.\n    if (onCut) {\n      A = albedo * 0.6;\n      B = vec3f(0.0);\n    }\n    // Secondary rays leave from a point lifted off the surface: otherwise the\n    // coarse extinction voxels shadow the surface by its phase against the\n    // grid, which shows as wood-grain rings. 1.5 voxels clears the trilinear\n    // footprint of the surface's own extinction voxel.\n    let lift = pf + (P.mm2frac * vec4f(n * (1.5 * P.ext.x), 0.0)).xyz;\n    acc += vec4f((A + B) * weight, weight);\n    if (isStochastic) {\n      let lum = dot(A + B, LUMA) + 1e-6;\n      pickSum += weight * lum;\n      if (rand() * pickSum < weight * lum) {\n        pickLum = lum;\n        pickLift = lift;\n        pickN = n;\n        pickA = A;\n        pickB = B;\n      }\n    } else if (weight > 0.002) {\n      // Only samples that visibly contribute (> ~0.5/255) pay for secondary rays.\n      acc = vec4f(acc.rgb - weight * secondaryLoss(lift, n, A, B), acc.a);\n    }\n    if (acc.a > 0.995) { break; } // early termination: the rest is hidden\n  }\n  if (pickSum > 0.0) {\n    acc = vec4f(acc.rgb - (pickSum / pickLum) * secondaryLoss(pickLift, pickN, pickA, pickB), acc.a);\n  }\n\n  // Reuse the standard renderer's classified, registered overlay texture.\n  // A separate march preserves activations in transparent/removed anatomy;\n  // clipPlaneOverlay opts into clipping them with the background.\n  if (P.overlayInfo.x > 0.5) {\n    let overlayStep = max(stepMM, P.tf.w);\n    let overlayVoxels = overlayStep * length(df * vec3f(textureDimensions(overlayTex)));\n    let start = rayNear + overlayStep * rayJitter;\n    var overlayT = start;\n    let fastStep = 1.9 * overlayStep;\n    for (var i = 0; i < 8192 && overlayT < rayFar; i++) {\n      let p = ro + df * overlayT;\n      if ((P.overlayInfo.y < 0.5 || isVisible(p)) && textureSampleLevel(overlayTex, samp, p, 0.0).a >= 0.01) { break; }\n      overlayT += fastStep;\n    }\n    overlayT = start + max(0.0, floor((overlayT - fastStep - start) / overlayStep)) * overlayStep;\n    var overlay = vec4f(0.0);\n    var first = 1e30;\n    var farthest = 0.0;\n    for (var i = 0; i < 8192 && overlayT < rayFar; i++) {\n      let p = ro + df * overlayT;\n      if (P.overlayInfo.y < 0.5 || isVisible(p)) {\n        let c = textureSampleLevel(overlayTex, samp, p, 0.0);\n        if (c.a >= 0.01) {\n          first = min(first, overlayT);\n          farthest = overlayT;\n          // Correct per overlay voxel crossed along the ray, like the classic\n          // renderer; the anatomy's refStep (smallest voxel edge) would\n          // over-darken thick-slice axes.\n          let a = select(c.a, 1.0 - pow(1.0 - min(c.a, 0.9999), overlayVoxels), P.overlayInfo.w > 0.5);\n          let rgb = srgbToLinear(pow(c.rgb, vec3f(P.overlayInfo.z)));\n          overlay += (1.0 - overlay.a) * vec4f(rgb * a, a);\n          if (overlay.a > 0.995) { break; }\n        }\n      }\n      overlayT += overlayStep;\n    }\n    // Match the classic renderer's depth-aware overlay mix, in texture units.\n    if (overlay.a > 0.001) {\n      var amount = overlay.a;\n      let behind = max(0.0, farthest - depth / depthPerMM) * length(df);\n      if (acc.a <= 0.0) { amount = 1.0; }\n      else { amount *= 1.0 - acc.a * pow(min(behind / 0.5, 1.0), 0.3); }\n      acc = vec4f(mix(acc.rgb, overlay.rgb, amount), max(acc.a, overlay.a));\n      depth = min(depth, first * depthPerMM);\n    }\n  }\n\n  let idx = gid.y * res.x + gid.x;\n  let prev = select(accum[idx], vec4f(0.0), frame == 0u);\n  accum[idx] = prev + acc;\n  // Not min-accumulated across jittered frames: frame 0 fixes the depth.\n  if (frame == 0u) { depthOut[idx] = depth; }\n}\n";
+var Nt4 = "// Prepended to the march and extinction passes so primary rays and shadows\n// classify identically. tf = (huMin, huMax, gMax HU/mm, refStep mm).\n\n// Texel-centre mapping onto the 256 x 64 table. The gradient axis is\n// sqrt-spaced to spend rows on the small gradients where tissue lives.\nfn tfUV(hu: f32, g: f32, tf: vec4f) -> vec2f {\n  let x = clamp((hu - tf.x) / (tf.y - tf.x), 0.0, 1.0);\n  let y = sqrt(clamp(g / tf.z, 0.0, 1.0));\n  return vec2f(x * (255.0 / 256.0) + (0.5 / 256.0), y * (63.0 / 64.0) + (0.5 / 64.0));\n}\n\n// Labels pick the material; the intensity still shapes it. `matTable` (a\n// 512 x 1 RGBA32F texture, two texels per label: rgb + opacity, then HU ramp\n// lo/hi, specular, surfaceness floor) and `matTex` (material id per voxel,\n// 255 = hidden) are declared by each pass.\nconst HIDDEN_LABEL: u32 = 255u;\n\nfn material(i: u32) -> vec4f {\n  return textureLoad(matTable, vec2u(i, 0u), 0);\n}\n\n// Table alpha (per refStep) of a labelled sample: the label's opacity times\n// its HU ramp, so the surface sits within the partial-volume voxels.\nfn labelAlpha(id: u32, hu: f32) -> f32 {\n  if (id == HIDDEN_LABEL) { return 0.0; }\n  let ramp = material(2u * id + 1u);\n  return material(2u * id).a * smoothstep(ramp.x, ramp.y, hu);\n}\n\n// Table alpha of a sample, shared so primary and shadow rays agree. tfA is\n// the base table's alpha here (or its max over gradients, for the empty\n// test); info is labelInfo (labels on, unlabeled scale, blend, -).\nfn classifyAlpha(id: u32, tfA: f32, hu: f32, info: vec4f) -> f32 {\n  if (info.x < 0.5) { return tfA; } // no labels\n  if (id == 0u) { return tfA * info.y; } // unlabeled tissue\n  // Blend: the intensity table shapes the tissue, the label gates it.\n  if (info.z > 0.0) { return tfA * material(2u * id).a; }\n  return labelAlpha(id, hu); // label material ramp\n}\n\n// Extinction per mm of a table alpha defined per refStep mm. The clamp keeps\n// fully opaque entries finite.\nfn extinction(a: f32, refStep: f32) -> f32 {\n  return -log(1.0 - min(a, 0.9999)) / refStep;\n}\n";
+var Pt3 = "// Resolve a tile's progressive accumulation inside NiiVue's render pass:\n// mean, background composite, ACES tone map, sRGB encode. Writes the first\n// hit's depth so meshes and the crosshair drawn after it depth-test against\n// the volume. The triangle covers the tile's viewport.\n\nstruct Display {\n  res: vec2f, // tile size, device px\n  frames: f32,\n  exposure: f32,\n  bg: vec4f,\n  origin: vec4f, // xy: tile left/top in the render target, device px\n}\n\n@group(0) @binding(0) var<storage, read> accum: array<vec4f>;\n@group(0) @binding(1) var<uniform> D: Display;\n@group(0) @binding(2) var<storage, read> depthIn: array<f32>;\n\nstruct FragOut {\n  @location(0) color: vec4f,\n  @builtin(frag_depth) depth: f32,\n}\n\n@vertex\nfn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {\n  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));\n  return vec4f(p * 2.0 - 1.0, 0.0, 1.0);\n}\n\nfn aces(x: vec3f) -> vec3f {\n  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0));\n}\n\n@fragment\nfn fs(@builtin(position) pos: vec4f) -> FragOut {\n  let res = vec2u(D.res);\n  let p = min(vec2u(max(pos.xy - D.origin.xy, vec2f(0.0))), res - 1u);\n  let idx = p.y * res.x + p.x;\n  let c = accum[idx] / max(D.frames, 1.0);\n  let bgLin = pow(D.bg.rgb, vec3f(2.2)) * D.bg.a;\n  let rgb = aces(c.rgb * D.exposure) + bgLin * (1.0 - c.a);\n  var out: FragOut;\n  out.color = vec4f(pow(rgb, vec3f(1.0 / 2.2)), c.a + D.bg.a * (1.0 - c.a));\n  out.depth = depthIn[idx];\n  return out;\n}\n";
 var Ft4 = "// One mip level of the extinction chain: mean of the source block. Along an\n// axis with an odd source size the destination has floor(n/2) texels, so each\n// reads three source texels there; two would drop the last texel and shift\n// coarse data away from where it sits, which breaks empty-space skipping.\n\n@group(0) @binding(0) var src: texture_3d<f32>;\n@group(0) @binding(1) var dst: texture_storage_3d<rgba16float, write>;\n\n@compute @workgroup_size(4, 4, 4)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n  let q = vec3i(gid);\n  if (any(q >= vec3i(textureDimensions(dst)))) { return; }\n  let srcDims = vec3i(textureDimensions(src));\n  let last = srcDims - 1;\n  let taps = vec3i(2) + (srcDims & vec3i(1));\n  var sum = 0.0;\n  for (var z = 0; z < taps.z; z++) {\n    for (var y = 0; y < taps.y; y++) {\n      for (var x = 0; x < taps.x; x++) {\n        sum += textureLoad(src, min(2 * q + vec3i(x, y, z), last), 0).r;\n      }\n    }\n  }\n  textureStore(dst, q, vec4f(sum / f32(taps.x * taps.y * taps.z), 0.0, 0.0, 0.0));\n}\n";
 var It4 = "// Classify the volume once per transfer function (cinematicCommon.wgsl is prepended): extinction (per mm) averaged\n// over each 2x2x2 block into a half-resolution texture. Its mip chain lets\n// shadow and AO rays cone-trace: one fetch per step, coarser with distance.\n\nstruct ExtParams {\n  gradToMM: mat4x4f,\n  tf: vec4f, // huMin, huMax, gMax, refStep\n  labelInfo: vec4f, // as Params.labelInfo in cinematic.wgsl\n}\n\n@group(0) @binding(0) var huTex: texture_3d<f32>;\n@group(0) @binding(1) var gradTex: texture_3d<f32>;\n@group(0) @binding(2) var tfColor: texture_2d<f32>;\n@group(0) @binding(3) var samp: sampler;\n@group(0) @binding(4) var<uniform> E: ExtParams;\n@group(0) @binding(5) var outTex: texture_storage_3d<rgba16float, write>;\n@group(0) @binding(6) var matTex: texture_3d<u32>;\n@group(0) @binding(7) var matTable: texture_2d<f32>;\n\n@compute @workgroup_size(4, 4, 4)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n  let q = vec3i(gid);\n  if (any(q >= vec3i(textureDimensions(outTex)))) { return; }\n  let dims = vec3i(textureDimensions(huTex));\n  let toMM = mat3x3f(E.gradToMM[0].xyz, E.gradToMM[1].xyz, E.gradToMM[2].xyz);\n  var sigma = 0.0;\n  for (var i = 0; i < 8; i++) {\n    let p = clamp(2 * q + vec3i(i & 1, (i >> 1) & 1, i >> 2), vec3i(0), dims - 1);\n    let hu = textureLoad(huTex, p, 0).r;\n    let g = length(toMM * textureLoad(gradTex, p, 0).xyz);\n    var a = textureSampleLevel(tfColor, samp, tfUV(hu, g, E.tf), 0.0).a;\n    let id = select(0u, textureLoad(matTex, p, 0).r, E.labelInfo.x > 0.5);\n    a = classifyAlpha(id, a, hu, E.labelInfo);\n    sigma += extinction(a, E.tf.w);\n  }\n  textureStore(outTex, q, vec4f(sigma * 0.125, 0.0, 0.0, 0.0));\n}\n";
 var Lt4 = "// 3D Sobel of raw HU: derivative along one axis, [1,2,1] smoothing across the\n// other two. Output is dHU/dvoxel in RAS texture axes, unnormalised, so the\n// render pass can classify by calibrated gradient magnitude (HU/mm).\n\n@group(0) @binding(0) var huTex: texture_3d<f32>;\n@group(0) @binding(1) var outTex: texture_storage_3d<rgba16float, write>;\n\nfn hu(p: vec3i, dims: vec3i) -> f32 {\n  return textureLoad(huTex, clamp(p, vec3i(0), dims - 1), 0).r;\n}\n\n@compute @workgroup_size(4, 4, 4)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n  let dims = vec3i(textureDimensions(huTex));\n  let p = vec3i(gid);\n  if (any(p >= dims)) { return; }\n  var g = vec3f(0.0);\n  for (var k = -1; k <= 1; k++) {\n    for (var j = -1; j <= 1; j++) {\n      let w = f32((2 - abs(j)) * (2 - abs(k)));\n      g.x += w * (hu(p + vec3i(1, j, k), dims) - hu(p + vec3i(-1, j, k), dims));\n      g.y += w * (hu(p + vec3i(j, 1, k), dims) - hu(p + vec3i(j, -1, k), dims));\n      g.z += w * (hu(p + vec3i(j, k, 1), dims) - hu(p + vec3i(j, k, -1), dims));\n    }\n  }\n  // Weights sum to 16, central difference spans 2 voxels.\n  textureStore(outTex, p, vec4f(g / 32.0, 0.0));\n}\n";
-var Rt5 = 8;
+var Rt4 = 8;
 var zt4 = class extends tN {
   constructor(...e14) {
     super(...e14), this.device = null, this.sampler = null, this.marchPipeline = null, this.extinctionPipeline = null, this.downsamplePipeline = null, this.gradientPipeline = null, this.displayPipeline = null, this.extParams = null, this.querySet = null, this.queryResolve = null, this.queryRead = null, this.timedTiles = 0, this.isQueryMapped = false;
@@ -68190,8 +64056,8 @@ var zt4 = class extends tN {
         entryPoint: "main"
       }
     });
-    this.marchPipeline = r4(Nt5 + Mt5), this.extinctionPipeline = r4(Nt5 + It4), this.downsamplePipeline = r4(Ft4), this.gradientPipeline = r4(Lt4);
-    let i3 = e14.createShaderModule({ code: Pt4 });
+    this.marchPipeline = r4(Nt4 + Mt4), this.extinctionPipeline = r4(Nt4 + It4), this.downsamplePipeline = r4(Ft4), this.gradientPipeline = r4(Lt4);
+    let i3 = e14.createShaderModule({ code: Pt3 });
     this.displayPipeline = e14.createRenderPipeline({
       layout: "auto",
       vertex: {
@@ -68221,7 +64087,7 @@ var zt4 = class extends tN {
       type: "timestamp",
       count: 16
     }), this.queryResolve = e14.createBuffer({
-      size: 256 * Rt5,
+      size: 256 * Rt4,
       usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC
     }), this.queryRead = e14.createBuffer({
       size: 128,
@@ -68497,7 +64363,7 @@ var zt4 = class extends tN {
     if (a2.frame < a2.maxFrames && c2) {
       let t2 = uj(n3, a2.frame, this.geometry, this.tf, i3, this.labelInfo, !!this.overlayTex);
       r4.queue.writeBuffer(a2.params, 0, t2), a2.frame === 0 && this.timer.restart();
-      let l3 = this.querySet && !this.isQueryMapped && this.timedTiles < Rt5 ? this.timedTiles++ : -1, u3 = e14.beginComputePass(this.querySet && l3 >= 0 ? { timestampWrites: {
+      let l3 = this.querySet && !this.isQueryMapped && this.timedTiles < Rt4 ? this.timedTiles++ : -1, u3 = e14.beginComputePass(this.querySet && l3 >= 0 ? { timestampWrites: {
         querySet: this.querySet,
         beginningOfPassWriteIndex: 2 * l3,
         endOfPassWriteIndex: 2 * l3 + 1
@@ -68612,7 +64478,7 @@ fn sobel(@builtin(global_invocation_id) id: vec3<u32>) {
 }
 `;
 var Ht4 = /* @__PURE__ */ new WeakMap();
-function Ut5(e14) {
+function Ut4(e14) {
   let t = Ht4.get(e14);
   if (t) return t;
   let n3 = e14.createShaderModule({ code: Vt4 }), r4 = { sobelRadius: QN }, i3 = (t2, r5) => e14.createComputePipeline({
@@ -68641,7 +64507,7 @@ function Ut5(e14) {
   }, Ht4.set(e14, t), t;
 }
 function Wt4(e14, t) {
-  let n3 = Ut5(e14), r4 = [
+  let n3 = Ut4(e14), r4 = [
     t.width,
     t.height,
     t.depthOrArrayLayers
@@ -68687,7 +64553,7 @@ async function Gt4(e14, t) {
   let n3 = Wt4(e14, t);
   return await e14.queue.onSubmittedWorkDone(), n3;
 }
-async function Kt5(e14, t) {
+async function Kt4(e14, t) {
   let n3 = e14.createTexture({
     size: [
       256,
@@ -68703,7 +64569,7 @@ async function Kt5(e14, t) {
   }, [256, 1]), await e14.queue.onSubmittedWorkDone(), n3;
 }
 async function qt4(e14, t, n3 = false) {
-  return Kt5(e14, Ye2(t, n3));
+  return Kt4(e14, Ye(t, n3));
 }
 async function Jt4(e14, t) {
   let n3 = await rl(t), r4 = await createImageBitmap(n3), i3 = e14.createTexture({
@@ -68841,7 +64707,7 @@ var Zt4 = class extends iN {
     this.colorbars = [], this.sampler = null, this.pipeline = null, this.bindLayout = null, this.isReady = false;
   }
 };
-var Qt5 = "// Slice compasses (mirrors gl/compassShader.ts).\nstruct Uniforms {\n    mvp: mat4x4f,\n    // xyz: slice normal toward the camera, w: opacity of the hidden part\n    slice: vec4f,\n    // The studio light in model space\n    light: vec4f,\n};\n\n@group(0) @binding(0) var<uniform> u: Uniforms;\n\nstruct VertexOutput {\n    // The last pass tests for equal depth\n    @builtin(position) @invariant position: vec4f,\n    @location(0) color: vec3f,\n    @location(1) normal: vec3f,\n    @location(2) height: f32,\n};\n\n@vertex\nfn vertex_main(\n    @location(0) position: vec3f,\n    @location(1) normal: vec3f,\n    @location(2) color: vec4f\n) -> VertexOutput {\n    var out: VertexOutput;\n    out.color = color.rgb;\n    out.normal = normal;\n    out.height = dot(u.slice.xyz, position);\n    out.position = u.mvp * vec4f(position, 1.0);\n    return out;\n}\n\n// Clears the scene's depth behind the compass\n@vertex\nfn vertex_reset(@location(0) position: vec3f) -> @builtin(position) vec4f {\n    let p = u.mvp * vec4f(position, 1.0);\n    return vec4f(p.xy, 1.0, 1.0);\n}\n\n// The pass's pipelines all need its color target, even to write only depth\n@fragment\nfn fragment_reset() {}\n\nfn shade(in: VertexOutput, alpha: f32) -> vec4f {\n    return vec4f(studio_shade(in.color, in.normal, u.light.xyz), alpha);\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    if (in.height < 0.0) { discard; }\n    return shade(in, 1.0);\n}\n\n@fragment\nfn fragment_hidden(in: VertexOutput) -> @location(0) vec4f {\n    if (in.height >= 0.0) { discard; }\n    return shade(in, u.slice.w);\n}\n";
+var Qt4 = "// Slice compasses (mirrors gl/compassShader.ts).\nstruct Uniforms {\n    mvp: mat4x4f,\n    // xyz: slice normal toward the camera, w: opacity of the hidden part\n    slice: vec4f,\n    // The studio light in model space\n    light: vec4f,\n};\n\n@group(0) @binding(0) var<uniform> u: Uniforms;\n\nstruct VertexOutput {\n    // The last pass tests for equal depth\n    @builtin(position) @invariant position: vec4f,\n    @location(0) color: vec3f,\n    @location(1) normal: vec3f,\n    @location(2) height: f32,\n};\n\n@vertex\nfn vertex_main(\n    @location(0) position: vec3f,\n    @location(1) normal: vec3f,\n    @location(2) color: vec4f\n) -> VertexOutput {\n    var out: VertexOutput;\n    out.color = color.rgb;\n    out.normal = normal;\n    out.height = dot(u.slice.xyz, position);\n    out.position = u.mvp * vec4f(position, 1.0);\n    return out;\n}\n\n// Clears the scene's depth behind the compass\n@vertex\nfn vertex_reset(@location(0) position: vec3f) -> @builtin(position) vec4f {\n    let p = u.mvp * vec4f(position, 1.0);\n    return vec4f(p.xy, 1.0, 1.0);\n}\n\n// The pass's pipelines all need its color target, even to write only depth\n@fragment\nfn fragment_reset() {}\n\nfn shade(in: VertexOutput, alpha: f32) -> vec4f {\n    return vec4f(studio_shade(in.color, in.normal, u.light.xyz), alpha);\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    if (in.height < 0.0) { discard; }\n    return shade(in, 1.0);\n}\n\n@fragment\nfn fragment_hidden(in: VertexOutput) -> @location(0) vec4f {\n    if (in.height >= 0.0) { discard; }\n    return shade(in, u.slice.w);\n}\n";
 var $t3 = `// 20260131: disable clip_distances: not yet supported by Safari
 // 20260131 enable clip_distances;
 
@@ -69299,7 +65165,7 @@ fn fragment_crosscut2(in: Crosscut2Output) -> @location(0) vec4f {
 `;
 var en3 = "\nfn studio_shade(rgb: vec3f, n: vec3f, l: vec3f) -> vec3f {\n  let ambient = 0.6;\n  let diffuse = 0.4;\n  let wrapped = 0.5 + 0.5 * dot(normalize(n), l);\n  return rgb * (ambient + diffuse * wrapped);\n}\n";
 var tn3 = `${en3}${$t3}`;
-function nn4(e14, t, n3 = {}) {
+function nn3(e14, t, n3 = {}) {
   let { shaderType: r4 = "phong" } = n3, i3 = FS(t), a2 = e14.createBuffer({
     size: i3.byteLength,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST | GPUBufferUsage.STORAGE,
@@ -69329,7 +65195,7 @@ function rn3(e14, t, n3) {
   let r4 = t.positions.length / 3 * 28;
   return n3.vertexBuffer.size === r4 && (e14.queue.writeBuffer(n3.vertexBuffer, 0, LS(n3, t)), true);
 }
-function K7(e14, t, n3, r4, i3 = "fragment_phong", a2 = "depth24plus", o3 = "vertex_main", s3 = "less", c2 = true, l3 = "back") {
+function K6(e14, t, n3, r4, i3 = "fragment_phong", a2 = "depth24plus", o3 = "vertex_main", s3 = "less", c2 = true, l3 = "back") {
   let u3 = e14.createShaderModule({ code: tn3 });
   return e14.createRenderPipeline({
     layout: r4,
@@ -69367,7 +65233,7 @@ function K7(e14, t, n3, r4, i3 = "fragment_phong", a2 = "depth24plus", o3 = "ver
     multisample: { count: n3 }
   });
 }
-function an4(e14, t, n3, r4, i3 = "depth24plus") {
+function an3(e14, t, n3, r4, i3 = "depth24plus") {
   let a2 = e14.createShaderModule({ code: tn3 });
   return e14.createRenderPipeline({
     layout: r4,
@@ -69408,20 +65274,20 @@ function an4(e14, t, n3, r4, i3 = "depth24plus") {
     multisample: { count: n3 }
   });
 }
-var on4 = /* @__PURE__ */ new WeakMap();
-var sn4 = /* @__PURE__ */ new WeakSet();
-var cn4 = /* @__PURE__ */ new WeakSet();
-function ln4(e14, t, n3, r4, i3) {
+var on3 = /* @__PURE__ */ new WeakMap();
+var sn3 = /* @__PURE__ */ new WeakSet();
+var cn3 = /* @__PURE__ */ new WeakSet();
+function ln3(e14, t, n3, r4, i3) {
   let a2 = r4.vertexBuffer;
-  if (!a2 || sn4.has(r4)) return null;
+  if (!a2 || sn3.has(r4)) return null;
   let o3 = _N(n3);
   if (o3.clusterCount === 0) return null;
   let s3 = e14.limits.maxStorageBufferBindingSize, c2 = o3.clusterCount * 64 * 12;
-  if (a2.size > s3 || c2 > s3) return sn4.add(r4), a.warn("crosscut2: mesh exceeds maxStorageBufferBindingSize"), null;
-  let u3 = on4.get(r4);
+  if (a2.size > s3 || c2 > s3) return sn3.add(r4), a.warn("crosscut2: mesh exceeds maxStorageBufferBindingSize"), null;
+  let u3 = on3.get(r4);
   if (u3 && u3.clusters === o3 && u3.regions >= i3) return u3;
   let d3 = e14.limits.minStorageBufferOffsetAlignment, f3 = Math.ceil(o3.entries.byteLength / d3) * d3, p3 = Math.max(i3, 4);
-  if (f3 * p3 > e14.limits.maxBufferSize) return cn4.has(r4) || (cn4.add(r4), a.warn("crosscut2: mesh is too large for this many tiles")), null;
+  if (f3 * p3 > e14.limits.maxBufferSize) return cn3.has(r4) || (cn3.add(r4), a.warn("crosscut2: mesh is too large for this many tiles")), null;
   let m3 = u3?.triBuffer;
   if (!m3 || u3?.clusters !== o3) {
     m3?.destroy();
@@ -69463,26 +65329,26 @@ function ln4(e14, t, n3, r4, i3) {
     regionBytes: f3,
     regions: p3,
     bindGroup: g3
-  }, on4.set(r4, u3), u3;
+  }, on3.set(r4, u3), u3;
 }
-function un4(e14, t, n3, r4, i3, a2, o3, s3) {
+function un3(e14, t, n3, r4, i3, a2, o3, s3) {
   if (a2[14] <= 0) return;
-  let c2 = ln4(e14, n3, r4, i3, s3);
+  let c2 = ln3(e14, n3, r4, i3, s3);
   if (!c2) return;
   let l3 = yN(c2.clusters, a2);
   if (l3.length === 0) return;
   let u3 = o3 * c2.regionBytes;
   e14.queue.writeBuffer(c2.listBuffer, u3, l3), t.setBindGroup(1, c2.bindGroup, [u3]), t.draw(6, l3.length * 64);
 }
-function dn4(e14) {
-  let t = on4.get(e14);
-  t?.triBuffer.destroy(), t?.listBuffer.destroy(), on4.delete(e14);
+function dn3(e14) {
+  let t = on3.get(e14);
+  t?.triBuffer.destroy(), t?.listBuffer.destroy(), on3.delete(e14);
 }
-function fn4(e14) {
-  dn4(e14), e14.vertexBuffer &&= (e14.vertexBuffer.destroy(), null), e14.indexBuffer &&= (e14.indexBuffer.destroy(), null), e14.uniformBuffer &&= (e14.uniformBuffer.destroy(), null), e14.bindGroup &&= null;
+function fn3(e14) {
+  dn3(e14), e14.vertexBuffer &&= (e14.vertexBuffer.destroy(), null), e14.indexBuffer &&= (e14.indexBuffer.destroy(), null), e14.uniformBuffer &&= (e14.uniformBuffer.destroy(), null), e14.bindGroup &&= null;
 }
-var pn4 = 256;
-var mn4 = class extends Cb {
+var pn3 = 256;
+var mn3 = class extends Cb {
   constructor(...e14) {
     super(...e14), this.pipelines = [], this.bindLayout = null, this.bindGroup = null, this.vertexBuffer = null, this.slotBuf = new W6("uniform");
   }
@@ -69496,7 +65362,7 @@ var mn4 = class extends Cb {
         hasDynamicOffset: true
       }
     }] });
-    let r4 = e14.createShaderModule({ code: `${en3}${Qt5}` }), i3 = U6(e14, {
+    let r4 = e14.createShaderModule({ code: `${en3}${Qt4}` }), i3 = U6(e14, {
       module: r4,
       bindGroupLayouts: [this.bindLayout],
       format: t,
@@ -69557,7 +65423,7 @@ var mn4 = class extends Cb {
   }
   draw(e14, t, n3) {
     if (!this.isReady || !this.bindLayout || !this.vertexBuffer || n3.length === 0) return;
-    let r4 = n3.length * pn4;
+    let r4 = n3.length * pn3;
     (this.slotBuf.ensure(e14, r4) || !this.bindGroup) && (this.bindGroup = e14.createBindGroup({
       layout: this.bindLayout,
       entries: [{
@@ -69571,7 +65437,7 @@ var mn4 = class extends Cb {
     let i3 = this.slotBuf.buffer;
     t.setVertexBuffer(0, this.vertexBuffer);
     for (let [r5, { rect: a2, uniforms: o3 }] of n3.entries()) {
-      e14.queue.writeBuffer(i3, r5 * pn4, o3), t.setViewport(a2[0], a2[1], a2[2], a2[3], 0, 1), t.setBindGroup(0, this.bindGroup, [r5 * pn4]);
+      e14.queue.writeBuffer(i3, r5 * pn3, o3), t.setViewport(a2[0], a2[1], a2[2], a2[3], 0, 1), t.setBindGroup(0, this.bindGroup, [r5 * pn3]);
       for (let e15 of this.pipelines) t.setPipeline(e15), t.draw(this.vertexBuffer.size / 28);
     }
   }
@@ -69579,14 +65445,14 @@ var mn4 = class extends Cb {
     this.vertexBuffer?.destroy(), this.slotBuf.destroy(), this.vertexBuffer = null, this.bindGroup = null, this.bindLayout = null, this.pipelines = [], this.isReady = false;
   }
 };
-var hn4 = 2408;
-function gn4(e14) {
+var hn3 = 2408;
+function gn3(e14) {
   return Math.min(Math.max(0, Math.trunc(e14)), 15);
 }
 function _n3(e14) {
-  return gn4(e14) * hn4;
+  return gn3(e14) * hn3;
 }
-var vn4 = class extends Cb {
+var vn3 = class extends Cb {
   constructor(...e14) {
     super(...e14), this.device = null, this.cylinders = [], this._cache = new Hj(16), this._uniformScratch = /* @__PURE__ */ new Float32Array(60);
   }
@@ -69595,7 +65461,7 @@ var vn4 = class extends Cb {
     let n3 = jj();
     for (let r4 = 0; r4 < 6; r4++) {
       let r5 = e14.createBuffer({
-        size: hn4 * 16,
+        size: hn3 * 16,
         usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
       }), i3 = e14.createBuffer({
         size: n3.byteLength,
@@ -69629,7 +65495,7 @@ var vn4 = class extends Cb {
   update(e14, t, n3 = 0) {
     let r4 = this.device;
     if (!r4 || !this.isReady) return;
-    let i3 = gn4(n3), a2 = i3 * hn4;
+    let i3 = gn3(n3), a2 = i3 * hn3;
     this._cache.update(e14, t, i3, (e15, t2) => {
       r4.queue.writeBuffer(this.cylinders[e15].vertexBuffer, a2, t2);
     });
@@ -69657,8 +65523,8 @@ var vn4 = class extends Cb {
     this.cylinders = [], this._cache.reset(), this.isReady = false;
   }
 };
-var yn4 = "\n// PAQD easing: piecewise-linear alpha from the primary label's probability,\n// with volumePaqdUniforms as [t0, t1, y1, y2]. Shared across render, depth\n// pick, and 2D slice shaders. Mirrors paqdEaseAlpha in gl/volumeShaderLib.ts.\nfn paqdEaseAlpha(alpha: f32, u: vec4f) -> f32 {\n    let t0 = u[0];\n    let t1 = 0.5 * (u[0] + u[1]);\n    let t2 = u[1];\n    let y0 = 0.0;\n    let y1 = abs(u[2]);\n    let y2 = abs(u[3]);\n    if (alpha <= t0) { return y0; }\n    if (alpha <= t1) { return mix(y0, y1, (alpha - t0) / (t1 - t0)); }\n    if (alpha <= t2) { return mix(y1, y2, (alpha - t1) / (t2 - t1)); }\n    return y2;\n}\n";
-var bn4 = "\n// Display gamma on a classified colour. Alpha is untouched so occlusion and\n// thresholding stay invariant; e = 1 is an exact no-op.\nfn applyGamma(rgb: vec3f, e: f32) -> vec3f {\n    if (e == 1.0) { return rgb; }\n    return pow(max(rgb, vec3f(0.0)), vec3f(e));\n}\n";
+var yn3 = "\n// PAQD easing: piecewise-linear alpha from the primary label's probability,\n// with volumePaqdUniforms as [t0, t1, y1, y2]. Shared across render, depth\n// pick, and 2D slice shaders. Mirrors paqdEaseAlpha in gl/volumeShaderLib.ts.\nfn paqdEaseAlpha(alpha: f32, u: vec4f) -> f32 {\n    let t0 = u[0];\n    let t1 = 0.5 * (u[0] + u[1]);\n    let t2 = u[1];\n    let y0 = 0.0;\n    let y1 = abs(u[2]);\n    let y2 = abs(u[3]);\n    if (alpha <= t0) { return y0; }\n    if (alpha <= t1) { return mix(y0, y1, (alpha - t0) / (t1 - t0)); }\n    if (alpha <= t2) { return mix(y1, y2, (alpha - t1) / (t2 - t1)); }\n    return y2;\n}\n";
+var bn3 = "\n// Display gamma on a classified colour. Alpha is untouched so occlusion and\n// thresholding stay invariant; e = 1 is an exact no-op.\nfn applyGamma(rgb: vec3f, e: f32) -> vec3f {\n    if (e == 1.0) { return rgb; }\n    return pow(max(rgb, vec3f(0.0)), vec3f(e));\n}\n";
 var xn3 = `
 const MAX_CLIP_PLANES: i32 = ${nN.MAX_CLIP_PLANES};
 
@@ -69811,7 +65677,7 @@ fn alphaClipDark() -> bool {
     return params.dataSizeTexFrac.w > 0.5;
 }
 
-${yn4}
+${yn3}
 // Remap a sample position from full-volume [0,1] cube space to the local chunk
 // texture's [dataOrigin, dataOrigin+dataSize] region (preserves trilinear halo
 // access at chunk seams). Identity for non-chunked volumes.
@@ -69819,7 +65685,7 @@ fn chunkTexCoord(samplePos: vec3f) -> vec3f {
     let chunkLocal = (samplePos - params.chunkSubOrigin.xyz) / params.chunkSubSize.xyz;
     return params.dataOriginTexFrac.xyz + chunkLocal * params.dataSizeTexFrac.xyz;
 }
-${bn4}
+${bn3}
 
 // Tricubic B-spline reconstruction in 8 hardware-trilinear fetches
 // (Sigg & Hadwiger, GPU Gems 2 ch. 20; Ruijters & Thevenaz formulation). The
@@ -70306,7 +66172,7 @@ fn fragment_main(in: VertexOutput) -> FragmentOutput {
   return output;
 }
 `;
-var wn4 = `
+var wn3 = `
 struct Params {
   mvpMtx: mat4x4f,
   normMtx: mat4x4f,
@@ -70347,7 +66213,7 @@ fn fragment_main(in: VertexOutput) -> @location(0) vec4f {
 }
 `;
 var q6 = /* @__PURE__ */ new WeakMap();
-function Tn4(e14, t, n3, r4, i3) {
+function Tn3(e14, t, n3, r4, i3) {
   let a2 = e14.createShaderModule({ code: n3 });
   return e14.createRenderPipeline({
     layout: e14.createPipelineLayout({ bindGroupLayouts: [t] }),
@@ -70369,7 +66235,7 @@ function Tn4(e14, t, n3, r4, i3) {
     primitive: i3
   });
 }
-function En4(e14, t, n3) {
+function En3(e14, t, n3) {
   let r4 = e14.createTexture({
     size: [1, 1],
     format: "rgba8unorm",
@@ -70381,7 +66247,7 @@ function En4(e14, t, n3) {
   }), a2 = e14.createBuffer({
     size: 256,
     usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ
-  }), o3 = t ? Tn4(e14, t, xn3 + Cn3, {
+  }), o3 = t ? Tn3(e14, t, xn3 + Cn3, {
     arrayStride: 12,
     attributes: [{
       format: "float32x3",
@@ -70392,7 +66258,7 @@ function En4(e14, t, n3) {
     topology: "triangle-strip",
     stripIndexFormat: "uint16",
     cullMode: "back"
-  }) : null, s3 = n3 ? Tn4(e14, n3, wn4, NS, {
+  }) : null, s3 = n3 ? Tn3(e14, n3, wn3, NS, {
     topology: "triangle-list",
     cullMode: "back"
   }) : null;
@@ -70493,7 +66359,7 @@ var Mn3 = class extends Cb {
     super(...e14), this._pipeline = null, this._uniformBuffer = null, this._bindGroupLayout = null, this._bindGroup = null, this._vertexBuf = new W6("vertex", 6144), this._indexBuf = new W6("index", 2048);
   }
   async init(e14, t, n3) {
-    this.isReady ||= (this._uniformBuffer = V5(e14, 16), this._bindGroupLayout = Dt4(e14, GPUShaderStage.VERTEX), this._bindGroup = Ot4(e14, this._bindGroupLayout, this._uniformBuffer), this._pipeline = e14.createRenderPipeline(U6(e14, {
+    this.isReady ||= (this._uniformBuffer = V5(e14, 16), this._bindGroupLayout = Dt3(e14, GPUShaderStage.VERTEX), this._bindGroup = Ot4(e14, this._bindGroupLayout, this._uniformBuffer), this._pipeline = e14.createRenderPipeline(U6(e14, {
       module: e14.createShaderModule({ code: jn3 }),
       bindGroupLayouts: [this._bindGroupLayout],
       format: t,
@@ -70540,7 +66406,7 @@ var In3 = class extends Cb {
   }
   async init(e14, t, n3) {
     if (this.isReady) return;
-    this._uniformBuffer = V5(e14, Pn3), this._xrayUniformBuffer = V5(e14, Pn3), this._bindGroupLayout = Dt4(e14, GPUShaderStage.VERTEX), this._bindGroup = Ot4(e14, this._bindGroupLayout, this._uniformBuffer), this._xrayBindGroup = Ot4(e14, this._bindGroupLayout, this._xrayUniformBuffer);
+    this._uniformBuffer = V5(e14, Pn3), this._xrayUniformBuffer = V5(e14, Pn3), this._bindGroupLayout = Dt3(e14, GPUShaderStage.VERTEX), this._bindGroup = Ot4(e14, this._bindGroupLayout, this._uniformBuffer), this._xrayBindGroup = Ot4(e14, this._bindGroupLayout, this._xrayUniformBuffer);
     let r4 = U6(e14, {
       module: e14.createShaderModule({ code: Nn3 }),
       bindGroupLayouts: [this._bindGroupLayout],
@@ -70789,10 +66655,10 @@ async function Zn3(t, n3) {
       })
     };
   }
-  let r4 = await Kt5(t, Ye2(n3.colormap, n3.isColormapInverted)), i3 = !!(n3.colormapNegative && n3.colormapNegative.length > 0);
+  let r4 = await Kt4(t, Ye(n3.colormap, n3.isColormapInverted)), i3 = !!(n3.colormapNegative && n3.colormapNegative.length > 0);
   return {
     colormapTexture: r4,
-    negativeColormapTexture: i3 ? await Kt5(t, Ye2(n3.colormapNegative, n3.isColormapInverted)) : r4,
+    negativeColormapTexture: i3 ? await Kt4(t, Ye(n3.colormapNegative, n3.isColormapInverted)) : r4,
     hasNegativeColormap: i3,
     sampler: t.createSampler({
       magFilter: "linear",
@@ -70847,11 +66713,11 @@ function $n3(e14, t, n3) {
     ]
   });
 }
-function er4(e14, t, n3, r4) {
+function er3(e14, t, n3, r4) {
   let i3 = e14.createCommandEncoder(), a2 = i3.beginComputePass();
   a2.setPipeline(t), a2.setBindGroup(0, n3), a2.dispatchWorkgroups(Math.ceil(r4[0] / 8), Math.ceil(r4[1] / 8), Math.ceil(r4[2] / 4)), a2.end(), e14.queue.submit([i3.finish()]);
 }
-function tr4(e14, t, n3, r4, i3, a2 = null, o3 = false, s3 = true) {
+function tr3(e14, t, n3, r4, i3, a2 = null, o3 = false, s3 = true) {
   let c2 = /* @__PURE__ */ new ArrayBuffer(Rn3), l3 = new DataView(c2);
   for (let e15 = 0; e15 < 16; e15++) l3.setFloat32(e15 * 4, r4[e15], true);
   let u3 = wf(n3, i3);
@@ -70860,10 +66726,10 @@ function tr4(e14, t, n3, r4, i3, a2 = null, o3 = false, s3 = true) {
   for (let e15 = 0; e15 < 16; e15++) l3.setFloat32(112 + e15 * 4, d3[e15], true);
   l3.setFloat32(176, a2 ? a2.mode : 0, true), l3.setFloat32(180, s3 ? u3.atlasOutline : 0, true), l3.setFloat32(184, o3 || n3.isColormapAlphaKept ? 1 : 0, true), e14.queue.writeBuffer(t, 0, c2);
 }
-function nr4(e14) {
+function nr3(e14) {
   e14 && (e14.sourceTexture.destroy(), e14.outputTexture.destroy(), e14.uniformBuffer.destroy(), e14.colormapTexture.destroy(), e14.hasNegativeColormap && e14.negativeColormapTexture.destroy(), e14.modTexture.destroy());
 }
-function rr4(e14, t, n3, r4, i3) {
+function rr3(e14, t, n3, r4, i3) {
   if (!n3.img) throw Error("overlay2Texture: missing image data");
   let a2 = (n3.frame4D ?? 0) * n3.nVox3D * i3, o3 = n3.nVox3D * i3, s3 = new Uint8Array(n3.img.buffer, n3.img.byteOffset + a2, o3);
   e14.queue.writeTexture({ texture: t }, Bn3(s3), {
@@ -70871,7 +66737,7 @@ function rr4(e14, t, n3, r4, i3) {
     rowsPerImage: r4[1]
   }, r4);
 }
-async function ir4(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
+async function ir3(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
   if (o3 = zn3(e14, o3), !t.dimsRAS || !n3.dimsRAS) throw Error("overlay2Texture: missing dimsRAS");
   if (!t.img) throw Error("overlay2Texture: missing image data");
   let { format: c2, pipelineType: l3, bytesPerVoxel: u3 } = Xn3(t.hdr.datatypeCode), d3 = [
@@ -70885,21 +66751,21 @@ async function ir4(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
   ], p3 = t.frame4D ?? 0, m3 = Of(t), h3 = o3 ? o3.key : "";
   if (a2 && a2.datatypeCode === t.hdr.datatypeCode && a2.pipelineType === l3 && a2.frame4D === p3 && a2.image === t.img && Df(a2.dimsIn, d3) && Df(a2.dimsOut, f3) && a2.colormapKey === m3 && (a2.modKey === h3 || Un3(a2.modTexture, o3))) {
     let n4 = t._dataVersion ?? 0;
-    return a2.dataVersion !== n4 && (rr4(e14, a2.sourceTexture, t, d3, u3), a2.dataVersion = n4), a2.modKey !== h3 && (Hn3(e14, a2.modTexture, o3), a2.modKey = h3), tr4(e14, a2.uniformBuffer, t, r4, i3, o3, s3), a2;
+    return a2.dataVersion !== n4 && (rr3(e14, a2.sourceTexture, t, d3, u3), a2.dataVersion = n4), a2.modKey !== h3 && (Hn3(e14, a2.modTexture, o3), a2.modKey = h3), tr3(e14, a2.uniformBuffer, t, r4, i3, o3, s3), a2;
   }
-  nr4(a2);
+  nr3(a2);
   let g3 = Wn3(e14, l3), _3 = e14.createTexture({
     size: d3,
     format: c2,
     dimension: "3d",
     usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
   });
-  rr4(e14, _3, t, d3, u3);
+  rr3(e14, _3, t, d3, u3);
   let v3 = t.img, y3 = t._dataVersion ?? 0, b3 = e14.createBuffer({
     size: Rn3,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
   });
-  tr4(e14, b3, t, r4, i3, o3, s3);
+  tr3(e14, b3, t, r4, i3, o3, s3);
   let x3 = J5(e14, o3), S3 = Qn3(e14, f3), C3 = await Zn3(e14, t), w3 = $n3(e14, g3.layout, {
     uniformBuffer: b3,
     sourceTexture: _3,
@@ -70925,10 +66791,10 @@ async function ir4(e14, t, n3, r4, i3 = 1, a2 = null, o3 = null, s3 = false) {
     modKey: h3
   };
 }
-function ar4(e14, t) {
-  er4(e14, Wn3(e14, t.pipelineType).pipeline, t.bindGroup, t.dimsOut);
+function ar3(e14, t) {
+  er3(e14, Wn3(e14, t.pipelineType).pipeline, t.bindGroup, t.dimsOut);
 }
-async function or4(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false) {
+async function or3(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false) {
   if (o3 = zn3(e14, o3), !t.dimsRAS || !n3.dimsRAS) throw Error("overlay2Texture: missing dimsRAS");
   if (!t.img) throw Error("overlay2Texture: missing image data");
   let l3 = t.hdr.datatypeCode;
@@ -70951,12 +66817,12 @@ async function or4(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false)
     dimension: "3d",
     usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
   });
-  rr4(e14, g3, t, p3, f3);
+  rr3(e14, g3, t, p3, f3);
   let _3 = e14.createBuffer({
     size: Rn3,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
   });
-  tr4(e14, _3, t, r4, i3, o3, c2);
+  tr3(e14, _3, t, r4, i3, o3, c2);
   let v3 = s3 ?? J5(e14, o3), y3 = Qn3(e14, m3), b3 = await Zn3(e14, t), x3 = $n3(e14, h3.layout, {
     uniformBuffer: _3,
     sourceTexture: g3,
@@ -70964,9 +66830,9 @@ async function or4(e14, t, n3, r4, i3 = 1, a2, o3 = null, s3 = null, c2 = false)
     modTexture: v3,
     ...b3
   });
-  return er4(e14, h3.pipeline, x3, m3), await e14.queue.onSubmittedWorkDone(), g3.destroy(), s3 || v3.destroy(), b3.colormapTexture.destroy(), b3.hasNegativeColormap && b3.negativeColormapTexture.destroy(), _3.destroy(), y3;
+  return er3(e14, h3.pipeline, x3, m3), await e14.queue.onSubmittedWorkDone(), g3.destroy(), s3 || v3.destroy(), b3.colormapTexture.destroy(), b3.hasNegativeColormap && b3.negativeColormapTexture.destroy(), _3.destroy(), y3;
 }
-async function sr4(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
+async function sr3(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
   o3 = zn3(e14, o3);
   let [s3, c2, l3] = i3.volumeDims, u3 = [], d3 = o3 ? J5(e14, o3) : null;
   try {
@@ -70980,18 +66846,18 @@ async function sr4(e14, t, n3, r4, i3, a2 = 1, o3 = null) {
         p3 / c2,
         m3 / l3
       ];
-      u3.push(await or4(e14, t, n3, tb(r4, v3, y3), a2, f3.texDims, nb(o3, v3, y3), d3));
+      u3.push(await or3(e14, t, n3, tb(r4, v3, y3), a2, f3.texDims, nb(o3, v3, y3), d3));
     }
   } finally {
     d3?.destroy();
   }
   return u3;
 }
-var cr4 = "\n@group(0) @binding(0) var background: texture_3d<f32>;\n@group(0) @binding(1) var overlayIn: texture_3d<f32>;\n@group(0) @binding(2) var overlayOut: texture_storage_3d<rgba8unorm, write>;\n\n@compute @workgroup_size(8, 8, 4)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n    let dims = textureDimensions(background, 0);\n    if (gid.x >= dims.x || gid.y >= dims.y || gid.z >= dims.z) { return; }\n    let coord = vec3i(gid);\n    let bg = textureLoad(background, coord, 0);\n    let ov = textureLoad(overlayIn, coord, 0);\n    if (bg.a == 0.0) {\n        textureStore(overlayOut, coord, vec4f(ov.rgb, 0.0));\n    } else {\n        textureStore(overlayOut, coord, ov);\n    }\n}\n";
-function lr4(e14) {
+var cr3 = "\n@group(0) @binding(0) var background: texture_3d<f32>;\n@group(0) @binding(1) var overlayIn: texture_3d<f32>;\n@group(0) @binding(2) var overlayOut: texture_storage_3d<rgba8unorm, write>;\n\n@compute @workgroup_size(8, 8, 4)\nfn main(@builtin(global_invocation_id) gid: vec3u) {\n    let dims = textureDimensions(background, 0);\n    if (gid.x >= dims.x || gid.y >= dims.y || gid.z >= dims.z) { return; }\n    let coord = vec3i(gid);\n    let bg = textureLoad(background, coord, 0);\n    let ov = textureLoad(overlayIn, coord, 0);\n    if (bg.a == 0.0) {\n        textureStore(overlayOut, coord, vec4f(ov.rgb, 0.0));\n    } else {\n        textureStore(overlayOut, coord, ov);\n    }\n}\n";
+function lr3(e14) {
   let t = Y6.get(e14);
   if (t || (t = {}, Y6.set(e14, t)), t.mask) return t.mask;
-  let n3 = e14.createShaderModule({ code: cr4 }), r4 = e14.createBindGroupLayout({ entries: [
+  let n3 = e14.createShaderModule({ code: cr3 }), r4 = e14.createBindGroupLayout({ entries: [
     {
       binding: 0,
       visibility: GPUShaderStage.COMPUTE,
@@ -71022,12 +66888,12 @@ function lr4(e14) {
     layout: r4
   }, t.mask;
 }
-async function ur4(e14, t, n3) {
+async function ur3(e14, t, n3) {
   let r4 = [
     n3.width,
     n3.height,
     n3.depthOrArrayLayers
-  ], i3 = lr4(e14), a2 = Qn3(e14, r4), o3 = e14.createBindGroup({
+  ], i3 = lr3(e14), a2 = Qn3(e14, r4), o3 = e14.createBindGroup({
     layout: i3.layout,
     entries: [
       {
@@ -71044,12 +66910,12 @@ async function ur4(e14, t, n3) {
       }
     ]
   });
-  return er4(e14, i3.pipeline, o3, r4), await e14.queue.onSubmittedWorkDone(), a2;
+  return er3(e14, i3.pipeline, o3, r4), await e14.queue.onSubmittedWorkDone(), a2;
 }
-function dr4(e14) {
-  Y6.delete(e14), Ct4(e14);
+function dr3(e14) {
+  Y6.delete(e14), Ct3(e14);
 }
-function fr4(e14) {
+function fr3(e14) {
   return e14.createTexture({
     size: [
       1,
@@ -71061,17 +66927,17 @@ function fr4(e14) {
     usage: GPUTextureUsage.TEXTURE_BINDING
   });
 }
-function pr4(e14, t, n3) {
+function pr3(e14, t, n3) {
   let r4 = /* @__PURE__ */ new ArrayBuffer(68), i3 = new DataView(r4);
   for (let e15 = 0; e15 < 16; e15++) i3.setFloat32(e15 * 4, n3.mtx[e15], true);
   i3.setFloat32(64, n3.mode, true), e14.queue.writeBuffer(t, 112, r4);
 }
-async function mr4(e14, t, n3, r4) {
+async function mr3(e14, t, n3, r4) {
   let { format: i3, pipelineType: a2 } = Xn3(n3), o3 = Wn3(e14, a2), s3 = e14.createBuffer({
     size: 192,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
   });
-  tr4(e14, s3, t, sf, 0, null, false, false);
+  tr3(e14, s3, t, sf, 0, null, false, false);
   let c2 = await Zn3(e14, t), l3 = J5(e14, r4);
   return {
     format: i3,
@@ -71081,8 +66947,8 @@ async function mr4(e14, t, n3, r4) {
     modTexture: l3
   };
 }
-async function hr4(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
-  let o3 = t.hdr.datatypeCode, s3 = af(o3), c2 = s3 ? o3 === 128 ? 3 : 4 : Xn3(o3).bytesPerVoxel, l3 = iP(t, n3, e14.limits.maxTextureDimension3D, "WebGPU", c2, i3, a2), u3 = s3 ? null : await mr4(e14, t, o3, l3.modulation);
+async function hr3(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
+  let o3 = t.hdr.datatypeCode, s3 = af(o3), c2 = s3 ? o3 === 128 ? 3 : 4 : Xn3(o3).bytesPerVoxel, l3 = iP(t, n3, e14.limits.maxTextureDimension3D, "WebGPU", c2, i3, a2), u3 = s3 ? null : await mr3(e14, t, o3, l3.modulation);
   return aP(l3, n3, r4, {
     uploadRgba: (t2, n4) => {
       let r5 = e14.createTexture({
@@ -71108,7 +66974,7 @@ async function hr4(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
         rowsPerImage: n4.texDims[1]
       }, n4.texDims);
       let o4 = Qn3(e14, n4.texDims);
-      r5 && pr4(e14, i4.uniformBuffer, r5);
+      r5 && pr3(e14, i4.uniformBuffer, r5);
       let s4 = $n3(e14, i4.cached.layout, {
         uniformBuffer: i4.uniformBuffer,
         sourceTexture: a3,
@@ -71118,21 +66984,21 @@ async function hr4(e14, t, n3, r4 = () => true, i3 = null, a2 = null) {
         negativeColormapTexture: i4.negativeColormapTexture,
         modTexture: i4.modTexture
       });
-      return er4(e14, i4.cached.pipeline, s4, n4.texDims), await e14.queue.onSubmittedWorkDone(), a3.destroy(), o4;
+      return er3(e14, i4.cached.pipeline, s4, n4.texDims), await e14.queue.onSubmittedWorkDone(), a3.destroy(), o4;
     },
     computeGradient: (t2) => Gt4(e14, t2),
-    emptyGradient: () => fr4(e14),
+    emptyGradient: () => fr3(e14),
     dispose: () => {
       u3 && (u3.uniformBuffer.destroy(), u3.colormapTexture.destroy(), u3.hasNegativeColormap && u3.negativeColormapTexture.destroy(), u3.modTexture.destroy());
     }
   }, "orientChunked");
 }
-function gr4(e14) {
+function gr3(e14) {
   oP(e14, (e15) => e15.destroy());
 }
 var _r3 = "// Render-specific functions (preamble is prepended by render.ts from volumeShaderLib)\n\n// Fine-march iteration ceiling. Sized for the maximum sample rate (4) at the old\n// one-sample-per-voxel budget of 2048 steps; every loop exits on ray length long\n// before this, so the ceiling costs nothing at the common rates.\nconst MAX_FINE_STEPS: i32 = 8192;\n\n// Pipeline-overridable specialization flags (see view/NVRenderVariant.ts). Each\n// is ANDed with the runtime test it guards; false lets the compiler drop that\n// code. The defaults give the generic shader.\noverride HAS_CLIP: bool = true;\noverride IS_CUTAWAY: bool = true;\noverride IS_MIP: bool = true;\noverride CUBIC: bool = true;\noverride NEEDS_GRADIENT: bool = true;\noverride HAS_OVERLAY: bool = true;\noverride HAS_PAQD: bool = true;\noverride HAS_DRAWING: bool = true;\noverride CHUNKED: bool = true;\noverride IS_SLICES: bool = true;\n\n// Step-size opacity correction 1 - (1 - a)^e. e is 1 / sampleRate for every\n// full sample, so the common rates skip pow().\nfn stepCorrectAlpha(a: f32, e: f32) -> f32 {\n    if (abs(e - 1.0) < 1e-4) { return a; }\n    if (abs(e - 0.5) < 1e-4) { return 1.0 - sqrt(1.0 - a); }\n    return 1.0 - pow(1.0 - a, e);\n}\n\n// In-shader layer-gradient constants, used by the overlay and drawing passes\n// (neither has a precomputed gradient texture the way the background does).\n//\n// Three estimators, selected at runtime by params.layerGradMode, which the\n// controller drives through volumeLayerGradientMode / LAYER_GRADIENT_MODE:\n//   0 CENTRAL  the legacy 6-tap central difference at a hand-tuned offset\n//   1 BLOB     the Gaussian-blob derivative (see layerGradBlob)\n//   2 SOBEL8   the 8-corner Sobel the old niivue precomputes with\n//\n// The rest are shader authoring choices rather than runtime knobs. SIGMA is the\n// width, in voxels, of the Gaussian blob the layer is reconstructed with; it is\n// the only knob for mode 1, since both tap radii and their weights derive from\n// it. DIAGONALS adds the four body-diagonal directions to the three axes (mode\n// 1 only). OFFSET is used by mode 0 only. EPSILON is the magnitude below which\n// gradient normalization is unreliable.\nconst LAYER_GRAD_CENTRAL: i32 = 0;\nconst LAYER_GRAD_BLOB: i32 = 1;\nconst LAYER_GRAD_SOBEL8: i32 = 2;\nconst LAYER_GRAD_SIGMA: f32 = 1.0;\nconst LAYER_GRAD_DIAGONALS: bool = true;\nconst LAYER_GRAD_OFFSET: f32 = 1.5;\nconst LAYER_GRAD_EPSILON: f32 = 1e-6;\n\n// Weighted scalar projection of a layer's RGBA. Luminance weights on RGB\n// distinguish distinct label/channel colors; heavy alpha weight (2.0) makes\n// background\u2192layer transitions dominate. Switched from length(rgba) which\n// missed label-to-label boundaries when two labels had similar-magnitude\n// RGBA vectors (common when labels share alpha=255 and differ only in hue).\nfn layerScalar(c: vec4f) -> f32 {\n    return dot(c, vec4f(0.299, 0.587, 0.114, 2.0));\n}\n\n// Central difference of `tex` along one antipodal pair. `off` is a half-offset\n// in full-volume [0,1] units; chunkTexCoord maps it into the per-chunk texture\n// so the stencil width stays correct for a chunked layer. Sign convention is\n// value(+dir) - value(-dir), matching the precomputed volume gradient's\n// inward-pointing normals.\nfn layerPairDiff(tex: texture_3d<f32>, p: vec3f, off: vec3f) -> f32 {\n    let a = layerScalar(textureSampleLevel(tex, tex_sampler, chunkTexCoord(p + off), 0.0));\n    let b = layerScalar(textureSampleLevel(tex, tex_sampler, chunkTexCoord(p - off), 0.0));\n    return a - b;\n}\n\n// Radial envelope of a Gaussian's derivative. For g(r) = exp(-r^2 / (2 s^2)),\n// grad g = -(r / s^2) g(r), so the magnitude goes as r * g(r). The 1 / s^2 is\n// a common factor over every direction and the result is normalized, so it is\n// dropped. Peaks at r == s, which is where the diagonal shell samples.\nfn blobWeight(r: f32, s: f32) -> f32 {\n    return r * exp(-(r * r) / (2.0 * s * s));\n}\n\n// Legacy estimator: a 6-tap central difference at a hand-tuned 1.5-voxel\n// offset -- three axes, no diagonals. The default, and what NiiVue has always\n// drawn.\nfn layerGradCentral(tex: texture_3d<f32>, p: vec3f) -> vec3f {\n    let dv = LAYER_GRAD_OFFSET / params.volumeTexDimsFull.xyz;\n    return vec3f(\n        layerPairDiff(tex, p, vec3f(dv.x, 0.0, 0.0)),\n        layerPairDiff(tex, p, vec3f(0.0, dv.y, 0.0)),\n        layerPairDiff(tex, p, vec3f(0.0, 0.0, dv.z))\n    );\n}\n\n// Gaussian-blob gradient.\n//\n// Treat the layer as a sum of radially symmetric Gaussian basis functions\n// rather than a lattice of point samples. That reconstruction differentiates\n// analytically \u2014 d(f * g) = f * dg \u2014 so the gradient of the smoothed field\n// is a radially weighted sum of directional central differences, with no\n// finite-difference stencil left to hand-tune. Every tap radius and weight\n// falls out of LAYER_GRAD_SIGMA.\n//\n// Directions come in antipodal pairs, so each costs 2 fetches and contributes\n// dir * (f(p + r*dir) - f(p - r*dir)). Two shells:\n//\n//   axes (6 fetches). The 1D DoG correlation weight is w(t) = t * g(t), so the\n//   taps at t = 1 and t = 2 voxels both carry positive weight. Same-sign\n//   neighbouring taps fold into a SINGLE linear fetch: sampling at\n//   (1*w1 + 2*w2) / (w1 + w2) with weight (w1 + w2) reproduces both, because\n//   the sampler lerps linearly between those two texels. So a 2-tap-per-side\n//   DoG costs exactly what the 1-tap central difference did. Worth noting the\n//   fold radius at s = 1 is 1.31, which is what the legacy 1.5 was reaching\n//   for by hand.\n//\n//   body diagonals (8 fetches, LAYER_GRAD_DIAGONALS). One tap per side at\n//   r = s, the peak of r * g(r). These carry no folding trick: an off-axis\n//   trilinear fetch is not a 1D lerp, so the two-into-one identity does not\n//   hold. They are what buys isotropy, and they are the whole of the win: on an\n//   analytic sphere the axis shell alone only takes the mean angular error from\n//   0.80 to 0.62 degrees, while adding the diagonals takes it to 0.20.\n//\n//   Where that error lives is worth stating precisely, because it is easy to\n//   guess wrong. It is NOT largest along the diagonals. Every estimator here is\n//   EXACT on the axes, the face diagonals, and the body diagonals alike \u2014 those\n//   are symmetry directions of both the stencil and the sphere, so the tap\n//   errors cancel. The error appears in the generic directions BETWEEN them,\n//   and that is what the extra shell suppresses (1.53 to 0.49 degrees on one\n//   such direction). So the artifact to look for is not facets pointing down\n//   the diagonals but a smooth angular ripple with zeros at the symmetry axes.\n//\n// Both shells are individually isotropic in their second moment (3 axes give\n// I, 4 body diagonals give (4/3)I), so they combine without a correction\n// matrix. Each shell is divided by its own radius to put the two finite\n// differences on a common scale before they are summed.\n//\n// The taps always go through the LINEAR sampler, even when the layer itself is\n// ray-marched with nearest, so each is a trilinear blend of 8 texels. Note\n// that p is an arbitrary ray position rather than a texel center, so the fold\n// is an approximation there rather than an identity; the extra smoothing that\n// costs is the same smoothing the legacy path already relied on.\nfn layerGradBlob(tex: texture_3d<f32>, p: vec3f) -> vec3f {\n    let s = LAYER_GRAD_SIGMA;\n    // One voxel in full-volume [0,1] units. Componentwise, so a voxel-space\n    // direction stays that direction after the anisotropic texture scaling.\n    let vox = 1.0 / params.volumeTexDimsFull.xyz;\n\n    let w1 = blobWeight(1.0, s);\n    let w2 = blobWeight(2.0, s);\n    let rAx = (w1 + 2.0 * w2) / (w1 + w2);\n    let kAx = (w1 + w2) / rAx;\n    let ax = rAx * vox;\n    var grad = kAx * vec3f(\n        layerPairDiff(tex, p, vec3f(ax.x, 0.0, 0.0)),\n        layerPairDiff(tex, p, vec3f(0.0, ax.y, 0.0)),\n        layerPairDiff(tex, p, vec3f(0.0, 0.0, ax.z))\n    );\n\n    if (LAYER_GRAD_DIAGONALS) {\n        let rDg = s;\n        let kDg = blobWeight(rDg, s) / rDg;\n        let u = 1.0 / sqrt(3.0);\n        let d0 = vec3f(u, u, u);\n        let d1 = vec3f(u, u, -u);\n        let d2 = vec3f(u, -u, u);\n        let d3 = vec3f(u, -u, -u);\n        let dg = rDg * vox;\n        grad += kDg * (\n            d0 * layerPairDiff(tex, p, d0 * dg)\n            + d1 * layerPairDiff(tex, p, d1 * dg)\n            + d2 * layerPairDiff(tex, p, d2 * dg)\n            + d3 * layerPairDiff(tex, p, d3 * dg));\n    }\n    return grad;\n}\n\n// The old niivue's estimator: an 8-corner Sobel, i.e. the four body-diagonal\n// antipodal pairs at (+-1,+-1,+-1) voxels and no axis taps at all. It is the\n// exact mirror of the legacy central difference, which uses the three axes and\n// no diagonals -- and it is the better half of that trade (0.68 vs 0.80 degrees\n// mean angular error on an analytic sphere). The blob estimator uses both\n// shells, which is where its 0.20 comes from.\n//\n// One caveat when comparing against upstream. There this stencil does NOT run\n// on the raw layer: it runs as a precompute over a 27-tap prepass, and that\n// prepass is a BLUR despite its name (its -d and +d terms carry the same sign;\n// summing the three directional blurs it writes gives a hollow kernel with\n// centre 0, faces 2, edges 4, corners 3). So the old pipeline is already a\n// derivative of a smoothed field -- the same idea layerGradBlob derives\n// analytically, done as two texture passes instead. That prepass is worth\n// 0.68 -> 0.55 degrees, which this in-shader version does not have (216 taps\n// per shaded sample is not a thing to do in a ray-march). Mode SOBEL8 is\n// therefore slightly harsh on the old method, by a quarter of the gap it\n// still loses by.\nfn layerGradSobel8(tex: texture_3d<f32>, p: vec3f) -> vec3f {\n    let vox = 1.0 / params.volumeTexDimsFull.xyz;\n    let d0 = vec3f(1.0, 1.0, 1.0);\n    let d1 = vec3f(1.0, 1.0, -1.0);\n    let d2 = vec3f(1.0, -1.0, 1.0);\n    let d3 = vec3f(1.0, -1.0, -1.0);\n    return d0 * layerPairDiff(tex, p, d0 * vox)\n        + d1 * layerPairDiff(tex, p, d1 * vox)\n        + d2 * layerPairDiff(tex, p, d2 * vox)\n        + d3 * layerPairDiff(tex, p, d3 * vox);\n}\n\nfn layerGrad(tex: texture_3d<f32>, p: vec3f, mode: i32) -> vec3f {\n    if (mode == LAYER_GRAD_SOBEL8) { return layerGradSobel8(tex, p); }\n    if (mode == LAYER_GRAD_BLOB) { return layerGradBlob(tex, p); }\n    return layerGradCentral(tex, p);\n}\n\n// Matcap shade factor from the layer's own gradient at `p`. Returns\n// vec3f(1.0) (no shading) when the gradient is degenerate.\nfn layerShade(tex: texture_3d<f32>, p: vec3f, amount: f32) -> vec3f {\n    let grad = layerGrad(tex, p, i32(params.layerGradMode));\n    if (length(grad) <= LAYER_GRAD_EPSILON) { return vec3f(1.0); }\n    let localNormal = normalize(grad);\n    let norm3 = mat3x3f(params.normMtx[0].xyz, params.normMtx[1].xyz, params.normMtx[2].xyz);\n    let n = norm3 * localNormal;\n    // Flip X, not y. The gradient pass writes value(+dir) - value(-dir), which\n    // points from dark to bright -- INTO the volume at a surface -- so the eye\n    // -space normal here is the inward one, and u must count back from it.\n    // v is already correct: v=0 is the image's top row (neither backend flips\n    // on upload) and an inward normal at the top of an object has n.y < 0,\n    // which lands on that row.\n    //\n    // Render a sphere with the matcap, which IS a photograph of a sphere, and\n    // the screen must reproduce the image exactly. `examples/vox.matcap.html`\n    // is set up to do that. Flipping y instead (as this did until 2026-09-22)\n    // rotates the lighting 180 degrees; it reads as \"lit from below\" only\n    // because the bundled matcaps are near left-right symmetric.\n    let uv = vec2f(-n.x, n.y) * 0.5 + 0.5;\n    let mc_rgb = textureSampleLevel(matcap, tex_sampler, uv, 0.0).rgb * (1.0 + (amount / 3.0));\n    return mix(vec3f(1.0), mc_rgb, amount);\n}\n\nstruct RayMarchResult {\n    color: vec4f,\n    firstHit: vec4f,\n    farthest: f32,\n}\n\n// Shared fast+fine ray-march for overlay and drawing textures.\n// Samples `tex` using `samp` (linear or nearest depending on caller).\n// Sample positions are remapped through chunkTexCoord so a chunked layer\n// (drawing) reads its per-chunk texture; identity for non-chunked layers.\n// clipMode: 0 = ignore clip plane; 1 = solid clip (keep only [clipLo,clipHi]);\n// 2 = cutaway clip (skip [clipLo,clipHi]). Lets the optional overlay passes be\n// clipped with the base when clipPlaneOverlay is set, matching the background.\nfn clipPassSkip(sampleA: f32, clipLo: f32, clipHi: f32, clipMode: f32) -> bool {\n    if (clipMode < 0.5) { return false; }\n    let inRange = (sampleA >= clipLo) && (sampleA <= clipHi);\n    if (clipMode < 1.5) { return !inRange; } // solid: drop samples outside\n    return inRange;                          // cutaway: drop samples inside\n}\n\n// A max projection shows the base volume's brightest sample in its colormap\n// colour, as the slices do: alpha rises to the brightest channel, so a LUT whose\n// opacity peaks below 1 (gray's 128) does not dim white bone to grey.\nfn mipPremultiplied(rgbIn: vec3f, a: f32) -> vec4f {\n    let rgb = min(rgbIn, vec3f(1.0));\n    return vec4f(rgb, max(a, max(rgb.r, max(rgb.g, rgb.b))));\n}\n\n// shadeAmount > 0 lights every accumulated sample with a matcap driven by the\n// layer's own in-shader gradient (see layerShade). Volumetric rather than\n// surface shading: a translucent stack (e.g. many microscopy channels) needs\n// each sample lit, not just the first hit. 0 leaves the layer unshaded, which\n// is both the default and the drawing pass's behaviour (it shades at first hit\n// after this returns).\n// mip replaces OVER-compositing with a component-wise max on the premultiplied\n// sample \u2014 maximum-intensity projection. Early termination is skipped in that\n// mode since the whole ray must be marched to find the maximum.\nfn rayMarchPass(\n    tex: texture_3d<f32>, samp: sampler,\n    start: vec3f, dir: vec3f, len: f32,\n    deltaDir: vec4f, deltaDirFast: vec4f,\n    ran: f32, earlyTermination: f32,\n    clipLo: f32, clipHi: f32, clipMode: f32,\n    shadeAmount: f32,\n    // Display-gamma exponent for this layer's classified colour. Intensity-\n    // derived layers pass params.invGamma; the drawing layer passes 1.0,\n    // because its colours are categorical label swatches, not brightness.\n    gammaExp: f32,\n    // Step-size opacity exponent (see stepCorrectAlpha); 1.0 leaves alpha as is.\n    alphaExp: f32,\n    mip: bool\n) -> RayMarchResult {\n    var result: RayMarchResult;\n    result.color = vec4f(0.0);\n    result.firstHit = vec4f(2.0 * len);\n    result.farthest = 0.0;\n\n    let stepSize = deltaDir.w;\n    var samplePos = vec4f(start + dir * (stepSize * ran), stepSize * ran);\n    let samplePosStart = samplePos;\n    // The skip probes one stride PAST the segment end (see fastLimit in main).\n    let fastLimit = len + deltaDirFast.w;\n\n    // Fast pass\n    for (var j: i32 = 0; j < 1024; j++) {\n        if (samplePos.a > fastLimit) { break; }\n        if (clipMode > 0.5 && clipMode < 1.5 && samplePos.a > clipHi) { break; }\n        if (clipPassSkip(samplePos.a, clipLo, clipHi, clipMode)) { samplePos += deltaDirFast; continue; }\n        let alpha = textureSampleLevel(tex, samp, chunkTexCoord(samplePos.xyz), 0.0).a;\n        if (alpha >= 0.01) { break; }\n        samplePos += deltaDirFast;\n    }\n    if (samplePos.a > fastLimit) { return result; }\n\n    samplePos -= deltaDirFast;\n    if (samplePos.a < 0.0) { samplePos = samplePosStart; }\n    // Put the fine march back on the ray's deterministic lattice; the 1.9-voxel\n    // fast stride would otherwise set its phase from the depth of the first hit.\n    let snapped = snapToSampleLattice(samplePos.a, ran, stepSize);\n    samplePos = vec4f(start + dir * snapped, snapped);\n\n    // Fine pass\n    for (var i: i32 = 0; i < MAX_FINE_STEPS; i++) {\n        if (samplePos.a > len) { break; }\n        if (clipMode > 0.5 && clipMode < 1.5 && samplePos.a > clipHi) { break; }\n        if (clipPassSkip(samplePos.a, clipLo, clipHi, clipMode)) { samplePos += deltaDir; continue; }\n        let colorSample = textureSampleLevel(tex, samp, chunkTexCoord(samplePos.xyz), 0.0);\n        if (colorSample.a >= 0.01) {\n            if (result.firstHit.a > len) {\n                result.firstHit = samplePos;\n            }\n            result.farthest = samplePos.a;\n            var rgb = applyGamma(colorSample.rgb, gammaExp);\n            if (shadeAmount > 0.0) {\n                // colorSample.rgb is straight (non-premultiplied) here, so\n                // clamping the lit colour to 1.0 keeps the premultiplied\n                // product below alpha once it is multiplied in.\n                rgb = min(rgb * layerShade(tex, samplePos.xyz, shadeAmount), vec3f(1.0));\n            }\n            let a = stepCorrectAlpha(colorSample.a, alphaExp);\n            let premultiplied = vec4f(rgb * a, a);\n            if (mip) {\n                result.color = max(result.color, premultiplied);\n            } else {\n                result.color = (1.0 - result.color.a) * premultiplied + result.color;\n                if (result.color.a > earlyTermination) { break; }\n            }\n        }\n        samplePos += deltaDir;\n    }\n    return result;\n}\n\n// Specialized PAQD ray-march: samples raw PAQD data (nearest-neighbor),\n// performs LUT lookup, probability blending, and alpha easing per sample.\nfn rayMarchPaqd(\n    tex: texture_3d<f32>, lut: texture_2d<f32>,\n    start: vec3f, dir: vec3f, len: f32,\n    deltaDir: vec4f, deltaDirFast: vec4f,\n    ran: f32, earlyTermination: f32,\n    paqdUni: vec4f,\n    clipLo: f32, clipHi: f32, clipMode: f32,\n    mip: bool\n) -> RayMarchResult {\n    var result: RayMarchResult;\n    result.color = vec4f(0.0);\n    result.firstHit = vec4f(2.0 * len);\n    result.farthest = 0.0;\n\n    let texDims = vec3f(textureDimensions(tex, 0));\n    let stepSize = deltaDir.w;\n    var samplePos = vec4f(start + dir * (stepSize * ran), stepSize * ran);\n    let samplePosStart = samplePos;\n    // The skip probes one stride PAST the segment end (see fastLimit in main).\n    let fastLimit = len + deltaDirFast.w;\n\n    // Fast pass: skip until prob1 > easing threshold t0\n    let t0 = paqdUni[0];\n    for (var j: i32 = 0; j < 1024; j++) {\n        if (samplePos.a > fastLimit) { break; }\n        if (clipMode > 0.5 && clipMode < 1.5 && samplePos.a > clipHi) { break; }\n        if (clipPassSkip(samplePos.a, clipLo, clipHi, clipMode)) { samplePos += deltaDirFast; continue; }\n        // chunkTexCoord remaps into the per-chunk PAQD texture (identity when not chunked).\n        let coord = vec3i(clamp(chunkTexCoord(samplePos.xyz) * texDims, vec3f(0.0), texDims - 1.0));\n        let raw = textureLoad(tex, coord, 0);\n        if (raw.b > t0) { break; }\n        samplePos += deltaDirFast;\n    }\n    if (samplePos.a > fastLimit) { return result; }\n\n    samplePos -= deltaDirFast;\n    if (samplePos.a < 0.0) { samplePos = samplePosStart; }\n    // Put the fine march back on the ray's deterministic lattice; the 1.9-voxel\n    // fast stride would otherwise set its phase from the depth of the first hit.\n    let snapped = snapToSampleLattice(samplePos.a, ran, stepSize);\n    samplePos = vec4f(start + dir * snapped, snapped);\n\n    // Fine pass: decode and accumulate PAQD colors\n    for (var i: i32 = 0; i < MAX_FINE_STEPS; i++) {\n        if (samplePos.a > len) { break; }\n        if (clipMode > 0.5 && clipMode < 1.5 && samplePos.a > clipHi) { break; }\n        if (clipPassSkip(samplePos.a, clipLo, clipHi, clipMode)) { samplePos += deltaDir; continue; }\n        let coord = vec3i(clamp(chunkTexCoord(samplePos.xyz) * texDims, vec3f(0.0), texDims - 1.0));\n        let raw = textureLoad(tex, coord, 0);\n        let prob1 = raw.b;\n        let prob2 = raw.a;\n        let total = prob1 + prob2;\n        if (total > 0.004) {\n            let idx1 = i32(round(raw.r * 255.0));\n            let idx2 = i32(round(raw.g * 255.0));\n            let c1 = textureLoad(lut, vec2i(clamp(idx1, 0, 255), 0), 0);\n            let c2 = textureLoad(lut, vec2i(clamp(idx2, 0, 255), 0), 0);\n            let w = prob2 / total;\n            let rgb = mix(c1.rgb, c2.rgb, w);\n            let alpha = paqdEaseAlpha(prob1, paqdUni);\n            if (alpha >= 0.01) {\n                if (result.firstHit.a > len) {\n                    result.firstHit = samplePos;\n                }\n                result.farthest = samplePos.a;\n                let premultiplied = vec4f(rgb * alpha, alpha);\n                if (mip) {\n                    result.color = max(result.color, premultiplied);\n                } else {\n                    result.color = (1.0 - result.color.a) * premultiplied + result.color;\n                    if (result.color.a > earlyTermination) { break; }\n                }\n            }\n        }\n        samplePos += deltaDir;\n    }\n    return result;\n}\n\n// Depth-aware mixing of a ray-march result into the accumulated color.\nfn depthAwareMix(\n    colAcc: ptr<function, vec4f>,\n    result: RayMarchResult,\n    backNearest: f32,\n    fragDepth: ptr<function, f32>,\n    depthFactor: f32,\n    mip: bool\n) {\n    if (result.color.a <= 0.001) { return; }\n    // Maximum projection: the layers combine by the same max operation that\n    // built each layer's own accumulation, so depth-weighted mixing (which\n    // assumes OVER) does not apply. Depth still tracks the nearest hit.\n    if (mip) {\n        *colAcc = max(*colAcc, result.color);\n        *fragDepth = min(*fragDepth, frac2ndc(result.firstHit.xyz));\n        return;\n    }\n    var mixFactor = result.color.a;\n    if ((*colAcc).a <= 0.0) {\n        mixFactor = 1.0;\n    } else if (result.farthest > backNearest) {\n        var dx = min((result.farthest - backNearest) / 0.5, 1.0);\n        dx = (*colAcc).a * pow(dx, depthFactor);\n        mixFactor *= 1.0 - dx;\n    }\n    *colAcc = vec4f(mix((*colAcc).rgb, result.color.rgb, mixFactor), max((*colAcc).a, result.color.a));\n    let passDepth = frac2ndc(result.firstHit.xyz);\n    *fragDepth = min(*fragDepth, passDepth);\n}\n\nfn distance2Plane(samplePos: vec4f, clipPlane: vec4f) -> f32 {\n    // treat clipPlane.a > 1 as \"no clip\" sentinel\n    if (clipPlane.a > 1.0) {\n        return 1000.0;\n    }\n    let n = clipPlane.xyz;\n    let EPS = 1e-6;\n    let nlen = length(n);\n    if (nlen < EPS) {\n        return 1000.0; // invalid plane normal\n    }\n    // signed plane value: dot(n, p-0.5) + a\n    let signedDist = dot(n, samplePos.xyz - 0.5) - clipPlane.a;\n    // perpendicular (Euclidean) distance is |signedDist| / |n|\n    return abs(signedDist) / nlen;\n}\n\n// One layer-stack sample at a plane hit, blended in the order the 2D tiles use\n// (see wgpu/slice.wgsl). Returns PREMULTIPLIED rgba; alpha 0 means the plane is\n// transparent here, so whatever lies behind it shows through. Mirrored in\n// gl/renderShader.ts -- keep the two in step.\n// `isLayer` is the independent hi-res overlay cube draw: the bound texture is a\n// LAYER, not the background, and the orient pass has already baked its opacity\n// into the alpha -- so take the sample's own alpha rather than the background\n// volume's `opacity`, which that draw passes as 1.\nfn sampleSlice(pos: vec3f, isLayer: bool) -> vec4f {\n    let volCoord = chunkTexCoord(pos);\n    let bg = textureSampleLevel(volume, tex_sampler, volCoord, 0.0);\n    // Exactly the 2D tiles' rule (slice.wgsl): the volume's own opacity, with a\n    // voxel the colormap made fully transparent knocked out only under\n    // isAlphaClipDark. Off, a plane is a solid slab and the nearest one wins,\n    // which is what 0.6 always drew; on, only tissue is drawn and the planes\n    // behind it show through.\n    var a = params.backOpacity;\n    if (alphaClipDark() && bg.a == 0.0) { a = 0.0; }\n    // A layer carries its own baked opacity, and 2D clips dark on the\n    // background only.\n    if (isLayer) { a = bg.a; }\n    var rgb = applyGamma(bg.rgb, params.invGamma);\n    if (HAS_OVERLAY && textureDimensions(overlay, 0).x > 2) {\n        let ov = textureSampleLevel(overlay, tex_sampler, volCoord, 0.0);\n        let oa = a + ov.a * (1.0 - a);\n        if (oa > 0.0) {\n            rgb = mix(rgb, applyGamma(ov.rgb, params.invGamma), ov.a / oa);\n            a = oa;\n        }\n    }\n    if (HAS_PAQD && textureDimensions(paqd, 0).x > 2) {\n        let pDims = vec3f(textureDimensions(paqd, 0));\n        // Nearest for BOTH the label indices and the probabilities. The 2D tiles\n        // sample the probabilities linearly, but the GL PAQD texture is\n        // NEAREST-filtered, so a linear tap there would silently be nearest and\n        // the two backends would drift.\n        let raw = textureLoad(paqd, vec3i(clamp(volCoord * pDims, vec3f(0.0), pDims - 1.0)), 0);\n        let total = raw.b + raw.a;\n        if (total > 0.004) {\n            let c1 = textureLoad(paqdLut, vec2i(clamp(i32(round(raw.r * 255.0)), 0, 255), 0), 0);\n            let c2 = textureLoad(paqdLut, vec2i(clamp(i32(round(raw.g * 255.0)), 0, 255), 0), 0);\n            let prgb = mix(c1.rgb, c2.rgb, raw.a / total);\n            let palpha = paqdEaseAlpha(raw.b, params.paqdUniforms);\n            if (palpha > 0.0) {\n                let na = palpha + a * (1.0 - palpha);\n                rgb = mix(rgb, prgb, palpha / max(na, 0.001));\n                a = na;\n            }\n        }\n    }\n    if (HAS_DRAWING && textureDimensions(drawing, 0).x > 2) {\n        let dDims = vec3f(textureDimensions(drawing, 0));\n        let dc = textureLoad(drawing, vec3i(clamp(volCoord * dDims, vec3f(0.0), dDims - 1.0)), 0);\n        if (dc.a > 0.0) {\n            rgb = mix(rgb, dc.rgb, dc.a);\n            a = max(a, dc.a);\n        }\n    }\n    return vec4f(rgb * a, a);\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> FragmentOutput {\n	let rayStart = in.vColor;\n	var start = GetFrontPosition(rayStart);\n	let backPosition = GetBackPosition(rayStart);\n	let dirVec = backPosition - start;\n	var len = length(dirVec);\n	if (!(len > 0.0) || len > 3.0) {\n		discard;\n	}\n	let dir = dirVec / len;\n	// Step size is per-voxel of this brick's source level across the FULL cube\n	// (not the chunk texture, which may include halo). Equals volumeTexDimsFull\n	// for non-chunked/single-level draws; coarser for multi-LOD bricks so each\n	// steps at its own resolution. sampleRate subdivides that step further to\n	// keep the march above the reconstruction's Nyquist rate.\n	let sampleRate = max(params.rayStepTexVox.w, 1.0);\n	let texVox = params.rayStepTexVox.xyz * sampleRate;\n	let lenVox = length(dirVec * texVox);\n	if (lenVox < 0.5) {\n		discard;\n	}\n	// Opacity (step-size) correction. A coarse multi-LOD brick takes fewer\n	// samples along the ray, so without this it accumulates less alpha and\n	// renders dimmer/more transparent than a fine brick of the same material \u2014\n	// a visible brightness seam at LOD boundaries. Rescale per-sample alpha to a\n	// fixed reference density, the finest level at one sample per voxel, so\n	// brightness is independent of both the brick's level and the sample rate.\n	let fineLenVox = length(dirVec * params.volumeTexDimsFull.xyz);\n	// refPerLen converts a ray-length thickness into reference steps (the finest\n	// level at one sample per voxel). A coarse multi-LOD brick owns longer slabs\n	// and needs its alpha scaled up; oversampling owns shorter ones and needs it\n	// scaled down. Both directions are correct, so this is not clamped -- only\n	// guarded away from zero for the pow() below.\n	let refPerLen = max(fineLenVox, 1e-6) / max(len, 1e-6);\n	// Save original ray for overlay passes (overlay ignores clip planes)\n	let origStart = start;\n	let origLen = len;\n	// Handle clip plane color (negative alpha means color plane is inside volume)\n	var clipPlaneColorX = params.clipPlaneColor;\n	if (clipPlaneColorX.a < 0.0) {\n		clipPlaneColorX.a = 0.0;\n	}\n	let chunkedDraw = CHUNKED && any(params.chunkSubSize.xyz < vec3f(0.999));\n	// Independent hi-res overlay cube draw: composite as a flat translucent\n	// layer over the base. Skip the opaque clip-surface treatment (AO, clip\n	// plane colour) and matcap lighting; still respect clip-plane ray trimming\n	// so the overlay is clipped together with the base.\n	let overlayMode = CHUNKED && params.overlayLayerMode > 0.5;\n	// Maximum-intensity projection: every pass takes a component-wise max of the\n	// premultiplied sample instead of compositing OVER, and no pass may early-\n	// terminate (the maximum can lie anywhere along the ray).\n	let mip = IS_MIP && isRenderMode(RENDER_MODE_MAXIMUM);\n	// --- Orthogonal slices (VOLUME_RENDER_MODE.SLICES) ---\n	// No march: intersect the ray with the three crosshair planes and composite\n	// the hits front to back. start/dir/len already come from this chunk's own\n	// cube, so a chunked draw needs nothing extra. Mirrored in\n	// gl/renderShader.ts -- keep the two in step.\n	if (IS_SLICES && isRenderMode(RENDER_MODE_SLICES)) {\n		let planes = sliceFrac();\n		let NO_HIT = 1e20;\n		var t = vec3f(NO_HIT);\n		for (var k: i32 = 0; k < 3; k++) {\n			if (abs(dir[k]) < 1e-8) { continue; }\n			let tk = (planes[k] - start[k]) / dir[k];\n			// Half-open [0, len): a hit on a chunk's exit face belongs to the\n			// next chunk along the ray, not to both. The two cubes compute that\n			// boundary from different ends, so the rule is only exact up to\n			// rounding -- which never bites, because a crosshair plane sits at a\n			// voxel CENTRE fraction and a chunk face sits on a voxel boundary.\n			if (tk >= 0.0 && tk < len) { t[k] = tk; }\n		}\n		// Sorting network, nearest first.\n		if (t.x > t.y) { let s = t.x; t.x = t.y; t.y = s; }\n		if (t.y > t.z) { let s = t.y; t.y = t.z; t.z = s; }\n		if (t.x > t.y) { let s = t.x; t.x = t.y; t.y = s; }\n		var acc = vec4f(0.0);\n		var firstHit = vec3f(0.0);\n		var hasHit = false;\n		for (var i: i32 = 0; i < 3; i++) {\n			if (t[i] >= NO_HIT) { break; }\n			let pos = start + dir * t[i];\n			let c = sampleSlice(pos, overlayMode);\n			if (c.a > 0.0) {\n				if (!hasHit) { hasHit = true; firstHit = pos; }\n				acc += (1.0 - acc.a) * c;\n				if (acc.a > 0.999) { break; }\n			}\n		}\n		if (!hasHit) { discard; }\n		var sliceOut: FragmentOutput;\n		sliceOut.color = acc * params.fadeAlpha;\n		sliceOut.fragDepth = frac2ndc(firstHit);\n		return sliceOut;\n	}\n	let stepSize = len / lenVox;\n	let deltaDir = vec4f(dir * stepSize, stepSize);\n	var localGradientAmount = select(params.gradientAmount, 0.0, overlayMode);\n	var sampleRange = vec2f(0.0, len);\n	let cutaway = IS_CUTAWAY && params.isClipCutaway > 0.5;\n	var hasClip = false;\n	if (HAS_CLIP) {\n		for (var i: i32 = 0; i < MAX_CLIP_PLANES; i++) {\n			clipSampleRange(dir, vec4f(start, 0.0), params.clipPlanes[i], &sampleRange, &hasClip);\n		}\n	}\n	let isClip = HAS_CLIP && ((sampleRange.x > 0.0) || ((sampleRange.y < len) && (sampleRange.y > 0.0)));\n	// Check if clip plane configuration eliminates background entirely\n	var skipBackground = false;\n	if (cutaway) {\n		if (hasClip && sampleRange.x <= 0.0 && sampleRange.y >= len) {\n			skipBackground = true;\n		}\n	} else {\n		if (sampleRange.x >= sampleRange.y) {\n			skipBackground = true;\n		}\n	}\n	// A fully transparent background contributes no colour, so marching it\n	// would only cost time and still claim the depth buffer and the clip\n	// surface.\n	if (params.backOpacity < (1.0 / 255.0)) {\n		skipBackground = true;\n	}\n	// Shared values for all passes. Keep samples on a centered full-volume\n	// lattice so adjacent chunks do not reset the ray phase at their seams.\n	let origRan = raySamplePhase(origStart, stepSize);\n	var ran = origRan;\n	// The empty-space skip keeps striding ~1.9 voxels whatever the sample rate,\n	// so oversampling does not also slow the skip and blow the iteration budget.\n	let stepSizeFast = stepSize * 1.9 * sampleRate;\n	let deltaDirFast = vec4f(dir * stepSizeFast, stepSizeFast);\n	let earlyTermination = select(params.earlyTermination, 1.0, chunkedDraw);\n	// --- Background passes ---\n	var colAcc = vec4f(0.0);\n	var firstHit = vec4f(2.0 * origLen);\n	var bgHasHit = false;\n	var fragDepth = 0.9999;\n	var clipOffset = 0.0;\n	var clipSurfaceHit = false;\n	if (!skipBackground) {\n		if (!cutaway && isClip && !overlayMode) {\n			clipOffset = sampleRange.x;\n			start += dir * sampleRange.x;\n			len = sampleRange.y - sampleRange.x;\n			let alpha = textureSampleLevel(volume, tex_sampler, chunkTexCoord(start.xyz), 0.0).a;\n			let alpha1 = textureSampleLevel(volume, tex_sampler, chunkTexCoord(start.xyz - deltaDir.xyz), 0.0).a;\n			if ((alpha > 0.01) && (alpha1 > 0.01)) {\n				clipSurfaceHit = true;\n			}\n		}\n		ran = raySamplePhase(start, stepSize);\n		var samplePos = vec4f(start + dir * (stepSize * ran), stepSize * ran);\n		// --- Background Fast Pass ---\n		// The skip probes one stride PAST the segment end. Without this a chunk\n		// whose only material lies in the last <1 fast stride never registers a\n		// hit, so the whole cube contributes nothing and its exit face draws as a\n		// dark line -- the seam grid at chunk / floor-cube boundaries. Probing\n		// past the face reads halo (or clamp-to-edge) texels, which is safe: it\n		// can only ever cause a false HIT, and the fine march that follows is\n		// still clipped to [0, len], so an over-eager probe costs a few empty\n		// samples and changes no output.\n		let fastLimit = len + stepSizeFast;\n		let samplePosStart = samplePos;\n		for (var j: i32 = 0; j < 1024; j++) {\n			if (samplePos.a > fastLimit) { break; }\n			if (cutaway && isClip && samplePos.a >= sampleRange.x && samplePos.a <= sampleRange.y) {\n				samplePos += deltaDirFast;\n				continue;\n			}\n			let alpha = textureSampleLevel(volume, tex_sampler, chunkTexCoord(samplePos.xyz), 0.0).a;\n			if (alpha >= 0.01) {\n				break;\n			}\n			samplePos += deltaDirFast;\n		}\n		if (samplePos.a > fastLimit) {\n			// Background fast pass found nothing \u2014 use clip plane color as fallback\n			if (isClip && !chunkedDraw) {\n				let clipAlpha = clipPlaneColorX.a;\n				colAcc = vec4f(clipPlaneColorX.rgb * clipAlpha, clipAlpha);\n			}\n		} else {\n			// Background fast pass found something\n			if (cutaway && isClip && !overlayMode) {\n				let dx = abs(sampleRange.x - samplePos.a);\n				let dx2 = abs(sampleRange.y - samplePos.a);\n				if (min(dx, dx2) < stepSizeFast) {\n					clipSurfaceHit = true;\n				}\n			}\n			if (clipSurfaceHit) {\n				localGradientAmount = 0.0;\n			}\n			samplePos -= deltaDirFast;\n			if (samplePos.a < 0.0) {\n				samplePos = samplePosStart;\n			}\n			// Put the fine march back on the ray's deterministic lattice; the\n			// 1.9-voxel fast stride would otherwise set its phase from the depth\n			// of the first hit.\n			let snappedBg = snapToSampleLattice(samplePos.a, ran, stepSize);\n			samplePos = vec4f(start + dir * snappedBg, snappedBg);\n			// --- Background Fine Pass ---\n			// Each sample owns the slab [bLo, bHi) it is the midpoint of, clipped\n			// to this brick's segment. The slabs therefore tile [0, len] EXACTLY,\n			// so a brick contributes the optical depth of the ray length it\n			// actually owns no matter where its sample lattice falls. Attributing\n			// a fixed stepSize per sample instead only tiles when neighbouring\n			// bricks share a lattice; at a LOD interface the step-D and step-2D\n			// lattices do not nest and the boundary gains or loses up to ~1.5 fine\n			// steps of material -- the bright and dark seams along level boundaries.\n			var bLo = select(max(snappedBg - 0.5 * stepSize, 0.0), 0.0, snappedBg <= stepSize);\n			let norm3 = mat3x3f(params.normMtx[0].xyz, params.normMtx[1].xyz, params.normMtx[2].xyz);\n			// Three features read the precomputed gradient texture, and NONE of\n			// them is on by default. Hoisted out of the loop because all three\n			// terms are uniform over the draw (localGradientAmount is settled by\n			// the fast pass above), so the branch is fully coherent -- every\n			// fragment takes the same side. Skipping the fetch + normalize +\n			// matcap tap when they are all off measures ~20% of the render.\n			// Mirrored in gl/renderShader.ts.\n			let needsGradient = NEEDS_GRADIENT && ((localGradientAmount > 0.0) || (params.gradientOpacity > 0.0) || (params.silhouettePower > 0.0));\n			for (var fi: i32 = 0; fi < MAX_FINE_STEPS; fi++) {\n				if (bLo >= len) { break; }\n				// Clipped to len, so the final sample covers the trailing sliver\n				// past the last lattice point; it reads into the halo, which\n				// exists for it.\n				let bHi = min(samplePos.a + 0.5 * stepSize, len);\n				let slab = max(bHi - bLo, 0.0);\n				bLo = bHi;\n				if (cutaway && isClip && samplePos.a >= sampleRange.x && samplePos.a <= sampleRange.y) {\n					samplePos += deltaDir;\n					continue;\n				}\n				let volCoord = chunkTexCoord(samplePos.xyz);\n				// Fine pass only. The fast skip pass stays trilinear: it only needs a\n				// coarse alpha test, so paying 8 fetches there would be waste.\n				var colorSample = textureSampleLevel(volume, tex_sampler, volCoord, 0.0);\n				if (CUBIC && params.cubicFilter > 0.5) {\n					colorSample = sampleTricubic(volume, tex_sampler, volCoord);\n				}\n				// Chunked draws only -- see the scaling note after this block. A MIP\n				// sample's colour ignores its alpha, so MIP scales the result instead.\n				if (chunkedDraw && !mip) {\n					colorSample.a *= params.backOpacity;\n				}\n				if (colorSample.a >= 0.01) {\n					if (!bgHasHit) {\n						bgHasHit = true;\n						firstHit = samplePos;\n					}\n					// Identity defaults, so the branch below is the only thing that\n					// has to know about the gradient: a magnitude of 1 is a no-op in\n					// the gradient-opacity pow(), and localNormal is read only under\n					// silhouettePower > 0, which implies needsGradient.\n					var gradMagnitude = 1.0;\n					var localNormal = vec3f(0.0);\n					var finalRGB = applyGamma(colorSample.rgb, params.invGamma);\n					if (needsGradient) {\n						let gradSample = textureSampleLevel(volumeGradient, tex_sampler, volCoord, 0.0);\n						gradMagnitude = gradSample.a;\n						// Guarded normalize: the precompute writes 0.5 (a zero vector\n						// once decoded) wherever the data is flat, and normalize(0) is\n						// NaN -- which would poison the matcap lookup and, below, the\n						// silhouette dot. The guarded form leaves both defined.\n						let gradVec = gradSample.rgb * 2.0 - 1.0;\n						localNormal = gradVec / max(length(gradVec), 1e-6);\n						let lightingAmount = localGradientAmount;\n						if (lightingAmount > 0.0) {\n							let n = norm3 * localNormal;\n							// See layerShade() for why x is flipped, not y.\n							let uv = vec2f(-n.x, n.y) * 0.5 + 0.5;\n							let mc_rgb = textureSampleLevel(matcap, tex_sampler, uv, 0.0).rgb * (1.0 + (lightingAmount / 3.0));\n							finalRGB *= mix(vec3f(1.0), mc_rgb, lightingAmount);\n						}\n					}\n					// Step-size correction compensates a coarse brick's sparser\n					// sampling in an OVER accumulation. A max projection reads\n					// each sample independently, so correcting it would brighten\n					// coarse bricks instead of matching them.\n					var correctedA = select(stepCorrectAlpha(colorSample.a, max(slab * refPerLen * params.lodOpacityScale, 1e-3)), colorSample.a, mip);\n					// Gradient opacity: scale alpha by the gradient magnitude raised to\n					// gradientOpacity*8. This is the analytic form of the old NiiVue's\n					// 192-entry LUT, which held exactly pow(i/191, opacity*8) -- so\n					// there is no table to upload and 0 is a no-op by construction\n					// (pow(m, 0) == 1) rather than by a special case. Homogeneous\n					// interior has magnitude ~0 and fades out; edges keep their alpha.\n					if (params.gradientOpacity > 0.0) {\n						correctedA *= pow(gradMagnitude, params.gradientOpacity * 8.0);\n					}\n					// Silhouette: fade material whose surface faces the camera and keep\n					// material seen edge-on, so a surface reads as a rim. The hard cull\n					// above 1-silhouette is what opens the interior at higher settings.\n					if (params.silhouettePower > 0.0) {\n						let viewAlign = abs(dot(localNormal, dir));\n						correctedA *= pow(1.0 - viewAlign, params.silhouettePower);\n						if (viewAlign > 1.0 - params.silhouettePower) { correctedA = 0.0; }\n					}\n					if (mip) {\n						// Gradient opacity and silhouette scale a MIP sample by their factor.\n						colAcc = max(colAcc, mipPremultiplied(finalRGB, colorSample.a) * (correctedA / colorSample.a));\n					} else {\n						let premultiplied = vec4f(finalRGB * correctedA, correctedA);\n						colAcc = (1.0 - colAcc.a) * premultiplied + colAcc;\n						if (colAcc.a > earlyTermination) { break; }\n					}\n				}\n				samplePos += deltaDir;\n			}\n			// Clip surface ambient occlusion\n			if (clipSurfaceHit) {\n				var min1 = 1000.0;\n				var min2 = 1000.0;\n				let firstHit1 = firstHit - deltaDir;\n				for (var ci: i32 = 0; ci < MAX_CLIP_PLANES; ci++) {\n					let d = distance2Plane(firstHit1, params.clipPlanes[ci]);\n					if (d < min1) {\n						min2 = min1;\n						min1 = d;\n					} else if (d < min2) {\n						min2 = d;\n					}\n				}\n				let thresh = 1.2 * stepSize;\n				if (cutaway && min2 < thresh && sampleRange.x > 0.0) {\n					if (abs(sampleRange.x - firstHit.a) > (2.0 * thresh) && abs(sampleRange.y - firstHit.a) > (2.0 * thresh)) {\n						min2 = thresh;\n					}\n				}\n				let aoFrac = 0.5;\n				let factor = (1.0 - aoFrac) + aoFrac * clamp(min2 / thresh, 0.0, 1.0);\n				colAcc = vec4f(colAcc.rgb * factor, colAcc.a);\n			}\n			if (clipSurfaceHit && params.clipPlaneColor.a < 0.0) {\n				colAcc = vec4f(mix(colAcc.rgb, clipPlaneColorX.rgb, abs(params.clipPlaneColor.a)), colAcc.a);\n			}\n			// If fine pass produced nothing, use clip plane color as fallback\n			if (colAcc.a <= 0.001 || !bgHasHit) {\n				if (isClip && !chunkedDraw) {\n					let clipAlpha = clipPlaneColorX.a;\n					colAcc = vec4f(clipPlaneColorX.rgb * clipAlpha, clipAlpha);\n				}\n			} else {\n				fragDepth = frac2ndc(firstHit.xyz);\n			}\n		}\n	}\n	// Scale the ACCUMULATED background once, not each sample -- see the matching\n	// comment in gl/renderShader.ts. Per-sample alpha is an absorption\n	// coefficient, so scaling it barely moves a ray that saturates anyway.\n	// colAcc is premultiplied, so this scales colour and alpha together.\n	// Single full-volume draws only -- see the matching note in gl/renderShader.ts.\n	// MAX blending is linear in a scale, so a chunked MIP scales exactly too.\n	if (!chunkedDraw || mip) {\n		colAcc *= params.backOpacity;\n	}\n	// --- Optional passes. By default overlays ignore the clip plane (march the\n	// full original ray); when clipPlaneOverlay is set they are clipped with the\n	// base: solid clip keeps [sampleRange.x, sampleRange.y], cutaway skips it. ---\n	let backNearest = clipOffset + firstHit.a;\n	let depthFactor = 0.3;\n	// Clip the optional passes with the base when clipPlaneOverlay is set. Gate on\n	// hasClip (a clip plane is active), NOT isClip (this chunk's ray straddles the\n	// plane): a chunked draw splits the volume into cubes, and a cube lying wholly\n	// on the removed side has sampleRange == (0,0) with isClip == false. Using\n	// isClip there left ovClipMode == 0, so the overlay rendered the full cube and\n	// leaked through the clipped-away region. With hasClip the solid range maps\n	// every case correctly: full-keep -> (0,len) keeps all, straddle -> partial,\n	// wholly-removed -> (0,0) keeps nothing.\n	let clipOverlay = params.clipPlaneOverlay > 0.5 && hasClip;\n	let ovClipMode = select(0.0, select(1.0, 2.0, cutaway), clipOverlay);\n	let ovClipLo = sampleRange.x;\n	let ovClipHi = sampleRange.y;\n	// Overlay pass. Overlays carry no precomputed gradient texture (the combined\n	// overlay texture is rebuilt whenever any overlay changes, e.g. an opacity\n	// drag, so a cached gradient would thrash), so lighting comes from the\n	// in-shader stencil \u2014 per sample, since an overlay stack is translucent.\n	if (HAS_OVERLAY && textureDimensions(overlay, 0).x > 2) {\n		// Same reference density as the background: one sample per finest voxel.\n		// MIP reads each sample independently, so it takes no correction.\n		let ovAlphaExp = select(1.0, stepSize * refPerLen, params.overlayOpacityCorrection > 0.5 && !mip);\n		let result = rayMarchPass(overlay, tex_sampler, origStart, dir, origLen, deltaDir, deltaDirFast, origRan, earlyTermination, ovClipLo, ovClipHi, ovClipMode, params.gradientAmount, params.invGamma, ovAlphaExp, mip);\n		depthAwareMix(&colAcc, result, backNearest, &fragDepth, depthFactor, mip);\n	}\n	// PAQD pass (raw data with GPU-side LUT lookup + easing)\n	if (HAS_PAQD && textureDimensions(paqd, 0).x > 2) {\n		let result = rayMarchPaqd(paqd, paqdLut, origStart, dir, origLen, deltaDir, deltaDirFast, origRan, earlyTermination, params.paqdUniforms, ovClipLo, ovClipHi, ovClipMode, mip);\n		depthAwareMix(&colAcc, result, backNearest, &fragDepth, depthFactor, mip);\n	}\n	// Drawing pass (nearest-neighbor sampling for ray-march, linear for gradient)\n	if (HAS_DRAWING && textureDimensions(drawing, 0).x > 2) {\n		var result = rayMarchPass(drawing, nearest_sampler, origStart, dir, origLen, deltaDir, deltaDirFast, origRan, earlyTermination, ovClipLo, ovClipHi, ovClipMode, 0.0, 1.0, 1.0, mip);\n		// Matcap lighting at FIRST HIT only (unlike the overlay, which shades\n		// every sample): a drawing is a label mask read as an opaque surface,\n		// so one shade for the whole ray is both correct and far cheaper.\n		if (result.color.a > 0.001 && params.gradientAmount > 0.0) {\n			let shade = layerShade(drawing, result.firstHit.xyz, params.gradientAmount);\n			// result.color is premultiplied (rgb = actualColor * alpha).\n			// Clamp to alpha so the shade (which can exceed 1.0 via the\n			// matcap brighten) can't push rgb > alpha and break the\n			// premultiplied-alpha invariant that depthAwareMix and\n			// framebuffer blending assume.\n			let shadedRgb = min(result.color.rgb * shade, vec3f(result.color.a));\n			result.color = vec4f(shadedRgb, result.color.a);\n		}\n		depthAwareMix(&colAcc, result, backNearest, &fragDepth, depthFactor, mip);\n	}\n	// Final output\n	if (colAcc.a <= 0.001) {\n		discard;\n	}\n	var output: FragmentOutput;\n	// Single full-volume draws can present an early-terminated ray as opaque.\n	// Chunked draws must emit the true per-segment premultiplied alpha so the\n	// back-to-front chunk blend reconstructs the full ray without over-occluding\n	// deeper chunks.\n	// A max projection never early-terminates, so a high alpha means \"the\n	// brightest sample was nearly opaque\", not \"the ray saturated\". Promoting it\n	// to fully opaque would throw away that modulation.\n	if (chunkedDraw || mip) {\n		output.color = colAcc;\n	} else if (colAcc.a >= earlyTermination) {\n		output.color = vec4f(colAcc.rgb / colAcc.a, 1.0);\n	} else {\n		output.color = colAcc;\n	}\n	// Cross-fade a streaming chunk in over the coarse floor (premultiplied, so\n	// scaling the whole vec4 fades presence + coverage together). 1.0 = no-op.\n	output.color = output.color * params.fadeAlpha;\n	output.fragDepth = fragDepth;\n	return output;\n}\n";
-var vr4 = 32;
-var yr4 = {
+var vr3 = 32;
+var yr3 = {
   create(e14, t, n3, r4, i3) {
     let a2 = e14.createTexture({
       size: [
@@ -71169,13 +67035,13 @@ var yr4 = {
 };
 var X6 = 512;
 var Z6 = Math.ceil(X6 / 256) * 256;
-var br4 = 128 * Z6;
-var xr4 = vr4 * lE;
-var Sr4 = br4 + xr4 * Z6;
-var Cr3 = br4 + 2 * xr4 * Z6;
-var wr4 = class extends ZN {
+var br3 = 128 * Z6;
+var xr3 = vr3 * lE;
+var Sr3 = br3 + xr3 * Z6;
+var Cr3 = br3 + 2 * xr3 * Z6;
+var wr3 = class extends ZN {
   constructor(e14 = "") {
-    super(yr4, e14), this.clipSpaceZeroToOne = true, this._limitName = "maxTextureDimension3D", this._backendLabel = "WebGPU", this.pipeline = null, this.pipelineChunked = null, this.pipelineChunkedMip = null, this.bindLayout = null, this.bindGroup = null, this.placeholderLut2D = null, this.sampler = null, this.samplerNearest = null, this.paramsBuffer = null, this.vertexBuffer = null, this.indexBuffer = null, this.depthFormat = "depth24plus", this._device = null, this._bindTexVol = null, this._bindTexGrad = null, this._bindTexMatcap = null, this._variantPipelines = /* @__PURE__ */ new Map(), this._pipelineDesc = null, this._bindTexOverlay = null, this._bindTexPaqd = null, this._bindTexDraw = null, this._bindTexLut = null, this._bindGroupCache = /* @__PURE__ */ new Map(), this._activeVolKey = null, this._floorBindGroup = null, this._floorWholeBindGroup = null, this._retiringBindGroups = /* @__PURE__ */ new WeakMap(), this._bindGroupSharedKey = {
+    super(yr3, e14), this.clipSpaceZeroToOne = true, this._limitName = "maxTextureDimension3D", this._backendLabel = "WebGPU", this.pipeline = null, this.pipelineChunked = null, this.pipelineChunkedMip = null, this.bindLayout = null, this.bindGroup = null, this.placeholderLut2D = null, this.sampler = null, this.samplerNearest = null, this.paramsBuffer = null, this.vertexBuffer = null, this.indexBuffer = null, this.depthFormat = "depth24plus", this._device = null, this._bindTexVol = null, this._bindTexGrad = null, this._bindTexMatcap = null, this._variantPipelines = /* @__PURE__ */ new Map(), this._pipelineDesc = null, this._bindTexOverlay = null, this._bindTexPaqd = null, this._bindTexDraw = null, this._bindTexLut = null, this._bindGroupCache = /* @__PURE__ */ new Map(), this._activeVolKey = null, this._floorBindGroup = null, this._floorWholeBindGroup = null, this._retiringBindGroups = /* @__PURE__ */ new WeakMap(), this._bindGroupSharedKey = {
       matcap: null,
       overlay: null,
       paqd: null,
@@ -71200,7 +67066,7 @@ var wr4 = class extends ZN {
       usage: GPUBufferUsage.INDEX,
       mappedAtCreation: true
     }), new Uint16Array(this.indexBuffer.getMappedRange()).set(this.cube.indices), this.indexBuffer.unmap(), this.paramsBuffer = e14.createBuffer({
-      size: Z6 * (128 + 3 * xr4),
+      size: Z6 * (128 + 3 * xr3),
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
     }), this.placeholderOverlay = e14.createTexture({
       size: [
@@ -71382,17 +67248,17 @@ var wr4 = class extends ZN {
     t?.destroy();
   }
   _orientOneShot(e14, t, n3, r4, i3, a2, o3 = null, s3 = null, c2 = false) {
-    return or4(e14, t, n3, r4, i3, a2, o3, s3, c2);
+    return or3(e14, t, n3, r4, i3, a2, o3, s3, c2);
   }
   _orientOverlayChunked(e14, t, n3, r4, i3, a2, o3) {
-    return sr4(e14, t, n3, r4, i3, a2, o3);
+    return sr3(e14, t, n3, r4, i3, a2, o3);
   }
   async _prepareOrientCache(e14, t, n3, r4, i3, a2, o3, s3 = false) {
-    let c2 = await ir4(e14, t, n3, r4, i3, a2, o3, s3);
-    return ar4(e14, c2), c2;
+    let c2 = await ir3(e14, t, n3, r4, i3, a2, o3, s3);
+    return ar3(e14, c2), c2;
   }
   _destroyOrientCache(e14, t) {
-    nr4(t);
+    nr3(t);
   }
   _prepareRgbaCache(e14, t, n3) {
     return Jn3(e14, t, n3);
@@ -71413,7 +67279,7 @@ var wr4 = class extends ZN {
     await e14.queue.onSubmittedWorkDone();
   }
   _blendOverlays(e14, t, n3, r4, i3, a2) {
-    return St4(e14, t, n3, r4, i3, a2);
+    return St3(e14, t, n3, r4, i3, a2);
   }
   _createModTex(e14, t) {
     return J5(e14, t);
@@ -71431,7 +67297,7 @@ var wr4 = class extends ZN {
     }, n3), r4;
   }
   _uploadPaqdChunk(e14, t, n3) {
-    return yr4.create(e14, t, n3[0], n3[1], n3[2]);
+    return yr3.create(e14, t, n3[0], n3[1], n3[2]);
   }
   _uploadPaqdLut(e14, t) {
     let n3 = e14.createTexture({
@@ -71451,10 +67317,10 @@ var wr4 = class extends ZN {
     };
   }
   _destroyChunk(e14, t) {
-    gr4([t]);
+    gr3([t]);
   }
   _newChunkUploader(e14, t, n3, r4, i3) {
-    return hr4(e14, t, n3, () => this._needsGradient(t), r4, i3);
+    return hr3(e14, t, n3, () => this._needsGradient(t), r4, i3);
   }
   _resetChunkBindings(e14) {
     e14.bindGroups = e14.plan.chunks.map(() => null);
@@ -71502,7 +67368,7 @@ var wr4 = class extends ZN {
   }
   async maskOverlayByBackground(e14) {
     if (!this.overlayTexture || !this.volumeTexture) return;
-    let t = await ur4(e14, this.volumeTexture, this.overlayTexture);
+    let t = await ur3(e14, this.volumeTexture, this.overlayTexture);
     this._deleteNonCachedOverlayTexture(e14), this.overlayTexture = t;
   }
   updateBindGroup(e14) {
@@ -71600,7 +67466,7 @@ var wr4 = class extends ZN {
     return r4 !== void 0 || !this._pipelineDesc ? r4 ?? null : (n3.set(t, null), e14.createRenderPipelineAsync(this._pipelineDesc(ON(t))).then((e15) => n3.set(t, e15)).catch((e15) => a.warn(`Render pipeline variant ${t} failed: ${e15}`)), null);
   }
   _drawChunked(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3, h3) {
-    this._drawChunkedEntry(e14, t, this._activeChunked, false, br4, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3, h3);
+    this._drawChunkedEntry(e14, t, this._activeChunked, false, br3, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3, h3);
   }
   drawOverlayChunked(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3 = false, p3 = [
     0,
@@ -71608,10 +67474,10 @@ var wr4 = class extends ZN {
     0,
     0
   ], m3 = 0.95) {
-    this._activeOverlayChunked && this._drawChunkedEntry(e14, t, this._activeOverlayChunked, true, Sr4, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3);
+    this._activeOverlayChunked && this._drawChunkedEntry(e14, t, this._activeOverlayChunked, true, Sr3, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3);
   }
   _drawChunkedEntry(e14, t, n3, r4, i3, o3, s3, c2, l3, d3, f3, p3, m3, h3, g3, _3, y3, x3, S3 = 1) {
-    if (!n3 || !this.pipelineChunked || !this.pipelineChunkedMip || !this.paramsBuffer || !this.vertexBuffer || !this.indexBuffer || !this.bindLayout || !this.sampler || !this.samplerNearest || !this.matcapTexture || !this.placeholderOverlay || !this.placeholderLut2D || n3.manager.chunkCount === 0 || o3 < 0 || o3 >= vr4) return;
+    if (!n3 || !this.pipelineChunked || !this.pipelineChunkedMip || !this.paramsBuffer || !this.vertexBuffer || !this.indexBuffer || !this.bindLayout || !this.sampler || !this.samplerNearest || !this.matcapTexture || !this.placeholderOverlay || !this.placeholderLut2D || n3.manager.chunkCount === 0 || o3 < 0 || o3 >= vr3) return;
     let C3 = this.paqdLutTexture || this.placeholderLut2D, w3 = r4 ? this.placeholderOverlay : this.overlayTexture || this.placeholderOverlay, T3 = r4 ? this.placeholderOverlay : this.paqdTexture || this.placeholderOverlay, E3 = r4 ? this.placeholderOverlay : this.drawingTexture || this.placeholderOverlay, { floorOnly: D3, floorActive: ee3, explode: te3, brickOpacity: ne3, order: re3, drawingChunks: ie4, overlayChunks: O3, paqdChunks: ae3, stackFuse: k3, stackRegions: oe4, stackGen: se3, combinedOverlay: A4 } = this._prepareChunkDraw(n3, r4, f3, d3, true);
     t.setPipeline(this.renderMode === u.MAXIMUM ? this.pipelineChunkedMip : this.pipelineChunked), t.setVertexBuffer(0, this.vertexBuffer), t.setIndexBuffer(this.indexBuffer, "uint16");
     let j4 = this.paramsBuffer, M4 = this.matcapTexture, N4 = this.placeholderOverlay, P3 = this.bindLayout, ce3 = this.sampler, le3 = this.samplerNearest, ue3 = (e15, t2) => [
@@ -71849,10 +67715,10 @@ var wr4 = class extends ZN {
     ]));
   }
   destroy() {
-    this._device && this._destroyBaseResources(this._device), this._bindGroupCache.clear(), this._activeVolKey = null, this._floorWholeBindGroup = null, this._retiringBindGroups = /* @__PURE__ */ new WeakMap(), this.placeholderLut2D &&= (this.placeholderLut2D.destroy(), null), this.paramsBuffer &&= (this.paramsBuffer.destroy(), null), this.vertexBuffer &&= (this.vertexBuffer.destroy(), null), this.indexBuffer &&= (this.indexBuffer.destroy(), null), this.bindGroup = null, this.sampler = null, this.samplerNearest = null, this.pipeline = null, this.pipelineChunked = null, this.pipelineChunkedMip = null, this._variantPipelines = /* @__PURE__ */ new Map(), this._pipelineDesc = null, this.bindLayout = null, this._bindTexVol = null, this._bindTexGrad = null, this._bindTexMatcap = null, this._bindTexOverlay = null, this._bindTexPaqd = null, this._bindTexDraw = null, this._bindTexLut = null, this.isReady = false, this._device &&= (dr4(this._device), null);
+    this._device && this._destroyBaseResources(this._device), this._bindGroupCache.clear(), this._activeVolKey = null, this._floorWholeBindGroup = null, this._retiringBindGroups = /* @__PURE__ */ new WeakMap(), this.placeholderLut2D &&= (this.placeholderLut2D.destroy(), null), this.paramsBuffer &&= (this.paramsBuffer.destroy(), null), this.vertexBuffer &&= (this.vertexBuffer.destroy(), null), this.indexBuffer &&= (this.indexBuffer.destroy(), null), this.bindGroup = null, this.sampler = null, this.samplerNearest = null, this.pipeline = null, this.pipelineChunked = null, this.pipelineChunkedMip = null, this._variantPipelines = /* @__PURE__ */ new Map(), this._pipelineDesc = null, this.bindLayout = null, this._bindTexVol = null, this._bindTexGrad = null, this._bindTexMatcap = null, this._bindTexOverlay = null, this._bindTexPaqd = null, this._bindTexDraw = null, this._bindTexLut = null, this.isReady = false, this._device &&= (dr3(this._device), null);
   }
 };
-var Tr4 = class {
+var Tr3 = class {
   constructor() {
     this.texture = null;
   }
@@ -71884,11 +67750,11 @@ var Tr4 = class {
     this.texture?.destroy(), this.texture = null;
   }
 };
-var Er4 = "struct SliceUniforms {\n    mvpMtx: mat4x4f,\n    frac2mm: mat4x4f,\n    opacity: f32,\n    overlayAlphaShader: f32,\n    slice: f32,\n    overlayOpacity: f32,          // opacity of overlay volume (0-1)\n    axCorSag: i32,\n    isAlphaClipDark: i32,\n    numVolumes: f32,              // number of loaded volumes (1 = no overlay, 2+ = has overlay)\n    drawRimOpacity: f32,          // <0 = disabled, >=0 = edge voxels use this alpha\n    numPaqd: f32,                 // >0 = PAQD overlay loaded\n    isV1SliceShader: i32,         // >0 = render fiber lines from RGBA overlay direction\n    overlayOutlineWidth: f32,     // >0 = draw black outline at overlay threshold boundary\n    isColormapAlphaOn2D: i32,     // >0 = background's baked colormap alpha scales slice opacity\n    paqdUniforms: vec4f,          // easing parameters: [t0, t1, y1, y2]\n    // Chunked-volume sampling transform. Identity for non-chunked volumes\n    // (chunkSubOrigin 0, chunkSubSize 1, chunkDataOrigin 0, chunkDataSize 1).\n    chunkSubOrigin: vec3f,\n    // Display-gamma exponent for intensity-derived colour, in chunkSubOrigin's\n    // trailing pad lane (byte 204 / float 51) so no later vec3f offset moves.\n    // The reciprocal of scene.gamma, times this chunk's per-level brightness\n    // compensation. 1 = exact no-op.\n    invGamma: f32,\n    chunkSubSize: vec3f,\n    // >0 = a channel stack: its fused channels draw on opaque black, in\n    // chunkSubSize's trailing pad lane (float 55).\n    isChannelStack: i32,\n    chunkDataOrigin: vec3f,\n    drawRimWidth: f32,            // rim probe distance in pixels, chunkDataOrigin's pad lane (float 59)\n    chunkDataSize: vec3f,\n    volumeTexDimsFull: vec3f,     // full volume voxel dims (texture-size-independent)\n    fadeAlpha: f32,               // streaming cross-fade weight [0,1]; 1 = fully present\n};\n\n@group(0) @binding(0) var<uniform> u: SliceUniforms;\n@group(0) @binding(1) var volume: texture_3d<f32>;\n@group(0) @binding(2) var overlay: texture_3d<f32>;\n@group(0) @binding(3) var texSampler: sampler;\n@group(0) @binding(4) var drawing: texture_3d<f32>;\n@group(0) @binding(5) var paqdTex: texture_3d<f32>;\n@group(0) @binding(6) var paqdLutTex: texture_2d<f32>;\n@group(0) @binding(7) var paqdSampler: sampler;  // always linear, for smooth PAQD probabilities\n@group(0) @binding(8) var overlaySampler: sampler;  // the overlay's 2D filter, independent of the background's\n\nstruct VertexOutput {\n    @builtin(position) position: vec4f,\n    @location(0) texPos: vec3f,\n};\n\n@vertex\nfn vertex_main(@builtin(vertex_index) vIdx: u32) -> VertexOutput {\n    // Define quad vertices: 0, 1, 2, 3 -> (0,0), (1,0), (0,1), (1,1) in triangle strip order\n    var pos = vec2f(0.0);\n    if (vIdx == 1u) { pos.x = 1.0; }\n    else if (vIdx == 2u) { pos.y = 1.0; }\n    else if (vIdx == 3u) { pos.x = 1.0; pos.y = 1.0; }\n\n    // pos.xy in [0,1] map into this chunk's in-plane data sub-region of the\n    // full-volume [0,1] cube; the depth axis stays at u.slice. Non-chunked\n    // volumes pass chunkSubOrigin 0 / chunkSubSize 1 (identity mapping).\n    var texPos: vec3f;\n    if (u.axCorSag > 1) {\n        // Sagittal: depth = X, in-plane = (Y, Z)\n        texPos = vec3f(\n            u.slice,\n            u.chunkSubOrigin.y + pos.x * u.chunkSubSize.y,\n            u.chunkSubOrigin.z + pos.y * u.chunkSubSize.z);\n    } else if (u.axCorSag > 0) {\n        // Coronal: depth = Y, in-plane = (X, Z)\n        texPos = vec3f(\n            u.chunkSubOrigin.x + pos.x * u.chunkSubSize.x,\n            u.slice,\n            u.chunkSubOrigin.z + pos.y * u.chunkSubSize.z);\n    } else {\n        // Axial: depth = Z, in-plane = (X, Y)\n        texPos = vec3f(\n            u.chunkSubOrigin.x + pos.x * u.chunkSubSize.x,\n            u.chunkSubOrigin.y + pos.y * u.chunkSubSize.y,\n            u.slice);\n    }\n\n    // Transform from fractional to mm space, then apply MVP\n    let mm = u.frac2mm * vec4f(texPos, 1.0);\n\n    var out: VertexOutput;\n    out.position = u.mvpMtx * mm;\n    out.texPos = texPos;\n    return out;\n}\n\n// Overlay alpha of the voxel holding pos. The outline classifies whole voxels:\n// interpolated alpha reaches 1.0 only between supra-threshold voxel centres,\n// which is a zero-width line for a cluster one voxel wide.\nfn overlayVoxelAlpha(pos: vec3f) -> f32 {\n    let dims = vec3i(textureDimensions(overlay, 0));\n    return textureLoad(overlay, clamp(vec3i(pos * vec3f(dims)), vec3i(0), dims - 1), 0).a;\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    // Map the full-volume texPos into this chunk's local texture (skips the\n    // halo). Identity for non-chunked volumes.\n    let volPos = (in.texPos - u.chunkSubOrigin) / u.chunkSubSize\n        * u.chunkDataSize + u.chunkDataOrigin;\n    // Sample background volume (use textureSampleLevel to avoid uniform control flow issues)\n    let background = textureSampleLevel(volume, texSampler, volPos, 0.0);\n    var color = vec4f(applyGamma(background.rgb, u.invGamma), u.opacity);\n\n    // Opt-in: scale by the colormap alpha the orient prepass baked, so a\n    // palette that carries its structure in alpha reads the same in 2D as it\n    // does in the 3D ray-march (which always samples this alpha). Off by\n    // default, since most colormaps ramp alpha and would gain a 2D fade.\n    if (u.isColormapAlphaOn2D != 0) {\n        color.a *= background.a;\n    }\n\n    // Handle alpha clipping for dark values (FSLeyes style)\n    if (u.isAlphaClipDark != 0 && background.a == 0.0) {\n        color.a = 0.0;\n    }\n\n    // Apply overlay alpha modulation\n    color.a *= u.overlayAlphaShader;\n\n    // A channel stack draws opaque, on black, as fluorescence viewers do: its\n    // volumes[0] is one of the channels fused into the overlay texture, so\n    // the canvas background must not show through.\n    if (u.isChannelStack != 0) {\n        color = vec4f(0.0, 0.0, 0.0, 1.0);\n    }\n\n    // Overlay blending (only when overlay volumes are loaded)\n    if (u.numVolumes > 1.0) {\n        {\n            var ocolor = textureSampleLevel(overlay, overlaySampler, volPos, 0.0);\n            ocolor.a *= u.overlayOpacity;\n            // V1 fiber line visualization: render colored line along fiber direction within each voxel\n            if (u.isV1SliceShader != 0 && ocolor.a > 0.0) {\n                // Decode sign polarity from alpha's 3 least-significant bits\n                let alpha = u32(ocolor.a * 255.0);\n                var xyzFlip = vec3f(f32((alpha & 1u) > 0u), f32((alpha & 2u) > 0u), f32((alpha & 4u) > 0u));\n                xyzFlip = xyzFlip * 2.0 - 1.0;\n                let v1dir = normalize(ocolor.rgb * xyzFlip);\n                var vxl = fract(in.texPos * u.volumeTexDimsFull) - 0.5;\n                vxl.x = -vxl.x;\n                var t = dot(vxl, v1dir);\n                var P = t * v1dir;\n                let dx = length(P - vxl);\n                ocolor.a = (1.0 - smoothstep(0.2, 0.25, dx)) * length(ocolor.rgb);\n                ocolor = vec4f(normalize(ocolor.rgb), ocolor.a);\n                // Depth shading: compare distance half a voxel closer to viewer\n                let pan = 0.5;\n                if (u.axCorSag == 0) { vxl.z -= pan; }\n                if (u.axCorSag == 1) { vxl.y -= pan; }\n                if (u.axCorSag == 2) { vxl.x += pan; }\n                t = dot(vxl, v1dir);\n                P = t * v1dir;\n                let dx2 = length(P - vxl);\n                ocolor = vec4f(ocolor.rgb + vec3f(dx2 - dx - 0.5 * pan), ocolor.a);\n            } else {\n                // Gamma the colormapped overlay like the background. Skipped in\n                // the V1 branch above, where rgb is a normalized fiber\n                // DIRECTION, not a colour \u2014 a pow() there would bend the\n                // encoded vector.\n                ocolor = vec4f(applyGamma(ocolor.rgb, u.invGamma), ocolor.a);\n            }\n            // Overlay outline: a black border just outside the supra-threshold\n            // voxels, so the outline never covers them\n            if (u.overlayOutlineWidth > 0.0) {\n                let vx = u.overlayOutlineWidth / vec3f(textureDimensions(overlay, 0));\n                let vxR = vec3f(volPos.x + vx.x, volPos.y, volPos.z);\n                let vxL = vec3f(volPos.x - vx.x, volPos.y, volPos.z);\n                let vxA = vec3f(volPos.x, volPos.y + vx.y, volPos.z);\n                let vxP = vec3f(volPos.x, volPos.y - vx.y, volPos.z);\n                let vxS = vec3f(volPos.x, volPos.y, volPos.z + vx.z);\n                let vxI = vec3f(volPos.x, volPos.y, volPos.z - vx.z);\n                if (overlayVoxelAlpha(volPos) < 1.0) {\n                    // Sub-threshold voxel: check if any in-plane neighbor is supra-threshold\n                    var na = 0.0;\n                    if (u.axCorSag != 2) { na = max(na, overlayVoxelAlpha(vxR)); na = max(na, overlayVoxelAlpha(vxL)); }\n                    if (u.axCorSag != 1) { na = max(na, overlayVoxelAlpha(vxA)); na = max(na, overlayVoxelAlpha(vxP)); }\n                    if (u.axCorSag != 0) { na = max(na, overlayVoxelAlpha(vxS)); na = max(na, overlayVoxelAlpha(vxI)); }\n                    // In-plane diagonal corners\n                    if (u.axCorSag == 0) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y + vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y + vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y - vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y - vx.y, volPos.z))); }\n                    if (u.axCorSag == 1) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y, volPos.z - vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y, volPos.z - vx.z))); }\n                    if (u.axCorSag == 2) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y + vx.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y - vx.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y + vx.y, volPos.z - vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y - vx.y, volPos.z - vx.z))); }\n                    if (na >= 1.0) { ocolor = vec4f(0.0, 0.0, 0.0, 1.0); }\n                }\n            }\n            let a = color.a + ocolor.a * (1.0 - color.a);\n            if (a > 0.0) {\n                color = vec4f(mix(color.rgb, ocolor.rgb, ocolor.a / a), a);\n            }\n        }\n    }\n\n    // PAQD blending (raw data with GPU-side LUT lookup + easing)\n    // Label indices use nearest-neighbor (textureLoad); probabilities use linear\n    // interpolation (textureSampleLevel) for smooth distance-field boundaries.\n    if (u.numPaqd > 0.0) {\n        let pDims = vec3i(textureDimensions(paqdTex, 0));\n        if (pDims.x > 2) {\n            // Nearest: label indices (R,G) \u2014 interpolating discrete indices is meaningless.\n            // Sampled through volPos so a chunked PAQD layer reads its per-chunk\n            // texture (volPos is the identity transform for non-chunked volumes).\n            let pCoord = clamp(vec3i(volPos * vec3f(pDims)), vec3i(0), pDims - 1);\n            let raw = textureLoad(paqdTex, pCoord, 0);\n            // Linear: probabilities (B,A) \u2014 smooth distance-field-like alpha\n            let smoothProb = textureSampleLevel(paqdTex, paqdSampler, volPos, 0.0);\n            let prob1 = smoothProb.b;\n            let prob2 = smoothProb.a;\n            let total = prob1 + prob2;\n            if (total > 0.004) {\n                let idx1 = i32(round(raw.r * 255.0));\n                let idx2 = i32(round(raw.g * 255.0));\n                let c1 = textureLoad(paqdLutTex, vec2i(clamp(idx1, 0, 255), 0), 0);\n                let c2 = textureLoad(paqdLutTex, vec2i(clamp(idx2, 0, 255), 0), 0);\n                let w = prob2 / total;\n                let prgb = mix(c1.rgb, c2.rgb, w);\n                let palpha = paqdEaseAlpha(prob1, u.paqdUniforms);\n                if (palpha > 0.0) {\n                    // Always blend PAQD in front for 2D slices (background is typically opaque)\n                    let a = palpha + color.a * (1.0 - palpha);\n                    color = vec4f(mix(color.rgb, prgb, palpha / max(a, 0.001)), a);\n                }\n            }\n        }\n    }\n\n    // Discard fully transparent pixels so they don't write to the depth buffer\n    // (allows meshes behind transparent slice areas to show through)\n    if (color.a <= 0.0) {\n        discard;\n    }\n\n    // Drawing overlay (nearest-neighbor via textureLoad) \u2014 always runs.\n    // Sampled through volPos so a chunked drawing layer reads its per-chunk\n    // texture (volPos is the identity transform for non-chunked volumes).\n    // dpdx/dpdy must be in uniform control flow, so compute before branching\n    // Probing one point drawRimWidth pixels out keeps the rim at 4 taps; a\n    // region thinner than the width can be stepped over (no rim there).\n    let drawOffsetX = dpdx(volPos) * u.drawRimWidth;\n    let drawOffsetY = dpdy(volPos) * u.drawRimWidth;\n    let drawDims = vec3i(textureDimensions(drawing, 0));\n    let drawCoord = vec3i(volPos * vec3f(drawDims));\n    let drawColor = textureLoad(drawing, clamp(drawCoord, vec3i(0), drawDims - 1), 0);\n    if (drawColor.a > 0.0) {\n        var da = drawColor.a;\n        if (u.drawRimOpacity >= 0.0) {\n            let L = textureLoad(drawing, clamp(vec3i((volPos - drawOffsetX) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let R = textureLoad(drawing, clamp(vec3i((volPos + drawOffsetX) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let T = textureLoad(drawing, clamp(vec3i((volPos - drawOffsetY) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let B = textureLoad(drawing, clamp(vec3i((volPos + drawOffsetY) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            if (any(L.rgb != drawColor.rgb) || any(R.rgb != drawColor.rgb) ||\n                any(T.rgb != drawColor.rgb) || any(B.rgb != drawColor.rgb)) {\n                da = u.drawRimOpacity;\n            }\n        }\n        color = vec4f(mix(color.rgb, drawColor.rgb, da), max(color.a, drawColor.a));\n    }\n    // Cross-fade a streaming fine chunk in over the coarse floor: scale only the\n    // alpha (straight-alpha blend), so the floor behind shows through until the\n    // chunk has fully faded in. 1.0 = no-op (floor draws + settled chunks).\n    color.a = color.a * u.fadeAlpha;\n    return color;\n}\n";
+var Er3 = "struct SliceUniforms {\n    mvpMtx: mat4x4f,\n    frac2mm: mat4x4f,\n    opacity: f32,\n    overlayAlphaShader: f32,\n    slice: f32,\n    overlayOpacity: f32,          // opacity of overlay volume (0-1)\n    axCorSag: i32,\n    isAlphaClipDark: i32,\n    numVolumes: f32,              // number of loaded volumes (1 = no overlay, 2+ = has overlay)\n    drawRimOpacity: f32,          // <0 = disabled, >=0 = edge voxels use this alpha\n    numPaqd: f32,                 // >0 = PAQD overlay loaded\n    isV1SliceShader: i32,         // >0 = render fiber lines from RGBA overlay direction\n    overlayOutlineWidth: f32,     // >0 = draw black outline at overlay threshold boundary\n    isColormapAlphaOn2D: i32,     // >0 = background's baked colormap alpha scales slice opacity\n    paqdUniforms: vec4f,          // easing parameters: [t0, t1, y1, y2]\n    // Chunked-volume sampling transform. Identity for non-chunked volumes\n    // (chunkSubOrigin 0, chunkSubSize 1, chunkDataOrigin 0, chunkDataSize 1).\n    chunkSubOrigin: vec3f,\n    // Display-gamma exponent for intensity-derived colour, in chunkSubOrigin's\n    // trailing pad lane (byte 204 / float 51) so no later vec3f offset moves.\n    // The reciprocal of scene.gamma, times this chunk's per-level brightness\n    // compensation. 1 = exact no-op.\n    invGamma: f32,\n    chunkSubSize: vec3f,\n    // >0 = a channel stack: its fused channels draw on opaque black, in\n    // chunkSubSize's trailing pad lane (float 55).\n    isChannelStack: i32,\n    chunkDataOrigin: vec3f,\n    drawRimWidth: f32,            // rim probe distance in pixels, chunkDataOrigin's pad lane (float 59)\n    chunkDataSize: vec3f,\n    volumeTexDimsFull: vec3f,     // full volume voxel dims (texture-size-independent)\n    fadeAlpha: f32,               // streaming cross-fade weight [0,1]; 1 = fully present\n};\n\n@group(0) @binding(0) var<uniform> u: SliceUniforms;\n@group(0) @binding(1) var volume: texture_3d<f32>;\n@group(0) @binding(2) var overlay: texture_3d<f32>;\n@group(0) @binding(3) var texSampler: sampler;\n@group(0) @binding(4) var drawing: texture_3d<f32>;\n@group(0) @binding(5) var paqdTex: texture_3d<f32>;\n@group(0) @binding(6) var paqdLutTex: texture_2d<f32>;\n@group(0) @binding(7) var paqdSampler: sampler;  // always linear, for smooth PAQD probabilities\n@group(0) @binding(8) var overlaySampler: sampler;  // the overlay's 2D filter, independent of the background's\n\nstruct VertexOutput {\n    @builtin(position) position: vec4f,\n    @location(0) texPos: vec3f,\n};\n\n@vertex\nfn vertex_main(@builtin(vertex_index) vIdx: u32) -> VertexOutput {\n    // Define quad vertices: 0, 1, 2, 3 -> (0,0), (1,0), (0,1), (1,1) in triangle strip order\n    var pos = vec2f(0.0);\n    if (vIdx == 1u) { pos.x = 1.0; }\n    else if (vIdx == 2u) { pos.y = 1.0; }\n    else if (vIdx == 3u) { pos.x = 1.0; pos.y = 1.0; }\n\n    // pos.xy in [0,1] map into this chunk's in-plane data sub-region of the\n    // full-volume [0,1] cube; the depth axis stays at u.slice. Non-chunked\n    // volumes pass chunkSubOrigin 0 / chunkSubSize 1 (identity mapping).\n    var texPos: vec3f;\n    if (u.axCorSag > 1) {\n        // Sagittal: depth = X, in-plane = (Y, Z)\n        texPos = vec3f(\n            u.slice,\n            u.chunkSubOrigin.y + pos.x * u.chunkSubSize.y,\n            u.chunkSubOrigin.z + pos.y * u.chunkSubSize.z);\n    } else if (u.axCorSag > 0) {\n        // Coronal: depth = Y, in-plane = (X, Z)\n        texPos = vec3f(\n            u.chunkSubOrigin.x + pos.x * u.chunkSubSize.x,\n            u.slice,\n            u.chunkSubOrigin.z + pos.y * u.chunkSubSize.z);\n    } else {\n        // Axial: depth = Z, in-plane = (X, Y)\n        texPos = vec3f(\n            u.chunkSubOrigin.x + pos.x * u.chunkSubSize.x,\n            u.chunkSubOrigin.y + pos.y * u.chunkSubSize.y,\n            u.slice);\n    }\n\n    // Transform from fractional to mm space, then apply MVP\n    let mm = u.frac2mm * vec4f(texPos, 1.0);\n\n    var out: VertexOutput;\n    out.position = u.mvpMtx * mm;\n    out.texPos = texPos;\n    return out;\n}\n\n// Overlay alpha of the voxel holding pos. The outline classifies whole voxels:\n// interpolated alpha reaches 1.0 only between supra-threshold voxel centres,\n// which is a zero-width line for a cluster one voxel wide.\nfn overlayVoxelAlpha(pos: vec3f) -> f32 {\n    let dims = vec3i(textureDimensions(overlay, 0));\n    return textureLoad(overlay, clamp(vec3i(pos * vec3f(dims)), vec3i(0), dims - 1), 0).a;\n}\n\n@fragment\nfn fragment_main(in: VertexOutput) -> @location(0) vec4f {\n    // Map the full-volume texPos into this chunk's local texture (skips the\n    // halo). Identity for non-chunked volumes.\n    let volPos = (in.texPos - u.chunkSubOrigin) / u.chunkSubSize\n        * u.chunkDataSize + u.chunkDataOrigin;\n    // Sample background volume (use textureSampleLevel to avoid uniform control flow issues)\n    let background = textureSampleLevel(volume, texSampler, volPos, 0.0);\n    var color = vec4f(applyGamma(background.rgb, u.invGamma), u.opacity);\n\n    // Opt-in: scale by the colormap alpha the orient prepass baked, so a\n    // palette that carries its structure in alpha reads the same in 2D as it\n    // does in the 3D ray-march (which always samples this alpha). Off by\n    // default, since most colormaps ramp alpha and would gain a 2D fade.\n    if (u.isColormapAlphaOn2D != 0) {\n        color.a *= background.a;\n    }\n\n    // Handle alpha clipping for dark values (FSLeyes style)\n    if (u.isAlphaClipDark != 0 && background.a == 0.0) {\n        color.a = 0.0;\n    }\n\n    // Apply overlay alpha modulation\n    color.a *= u.overlayAlphaShader;\n\n    // A channel stack draws opaque, on black, as fluorescence viewers do: its\n    // volumes[0] is one of the channels fused into the overlay texture, so\n    // the canvas background must not show through.\n    if (u.isChannelStack != 0) {\n        color = vec4f(0.0, 0.0, 0.0, 1.0);\n    }\n\n    // Overlay blending (only when overlay volumes are loaded)\n    if (u.numVolumes > 1.0) {\n        {\n            var ocolor = textureSampleLevel(overlay, overlaySampler, volPos, 0.0);\n            ocolor.a *= u.overlayOpacity;\n            // V1 fiber line visualization: render colored line along fiber direction within each voxel\n            if (u.isV1SliceShader != 0 && ocolor.a > 0.0) {\n                // Decode sign polarity from alpha's 3 least-significant bits\n                let alpha = u32(ocolor.a * 255.0);\n                var xyzFlip = vec3f(f32((alpha & 1u) > 0u), f32((alpha & 2u) > 0u), f32((alpha & 4u) > 0u));\n                xyzFlip = xyzFlip * 2.0 - 1.0;\n                let v1dir = normalize(ocolor.rgb * xyzFlip);\n                var vxl = fract(in.texPos * u.volumeTexDimsFull) - 0.5;\n                vxl.x = -vxl.x;\n                var t = dot(vxl, v1dir);\n                var P = t * v1dir;\n                let dx = length(P - vxl);\n                ocolor.a = (1.0 - smoothstep(0.2, 0.25, dx)) * length(ocolor.rgb);\n                ocolor = vec4f(normalize(ocolor.rgb), ocolor.a);\n                // Depth shading: compare distance half a voxel closer to viewer\n                let pan = 0.5;\n                if (u.axCorSag == 0) { vxl.z -= pan; }\n                if (u.axCorSag == 1) { vxl.y -= pan; }\n                if (u.axCorSag == 2) { vxl.x += pan; }\n                t = dot(vxl, v1dir);\n                P = t * v1dir;\n                let dx2 = length(P - vxl);\n                ocolor = vec4f(ocolor.rgb + vec3f(dx2 - dx - 0.5 * pan), ocolor.a);\n            } else {\n                // Gamma the colormapped overlay like the background. Skipped in\n                // the V1 branch above, where rgb is a normalized fiber\n                // DIRECTION, not a colour \u2014 a pow() there would bend the\n                // encoded vector.\n                ocolor = vec4f(applyGamma(ocolor.rgb, u.invGamma), ocolor.a);\n            }\n            // Overlay outline: a black border just outside the supra-threshold\n            // voxels, so the outline never covers them\n            if (u.overlayOutlineWidth > 0.0) {\n                let vx = u.overlayOutlineWidth / vec3f(textureDimensions(overlay, 0));\n                let vxR = vec3f(volPos.x + vx.x, volPos.y, volPos.z);\n                let vxL = vec3f(volPos.x - vx.x, volPos.y, volPos.z);\n                let vxA = vec3f(volPos.x, volPos.y + vx.y, volPos.z);\n                let vxP = vec3f(volPos.x, volPos.y - vx.y, volPos.z);\n                let vxS = vec3f(volPos.x, volPos.y, volPos.z + vx.z);\n                let vxI = vec3f(volPos.x, volPos.y, volPos.z - vx.z);\n                if (overlayVoxelAlpha(volPos) < 1.0) {\n                    // Sub-threshold voxel: check if any in-plane neighbor is supra-threshold\n                    var na = 0.0;\n                    if (u.axCorSag != 2) { na = max(na, overlayVoxelAlpha(vxR)); na = max(na, overlayVoxelAlpha(vxL)); }\n                    if (u.axCorSag != 1) { na = max(na, overlayVoxelAlpha(vxA)); na = max(na, overlayVoxelAlpha(vxP)); }\n                    if (u.axCorSag != 0) { na = max(na, overlayVoxelAlpha(vxS)); na = max(na, overlayVoxelAlpha(vxI)); }\n                    // In-plane diagonal corners\n                    if (u.axCorSag == 0) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y + vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y + vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y - vx.y, volPos.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y - vx.y, volPos.z))); }\n                    if (u.axCorSag == 1) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x + vx.x, volPos.y, volPos.z - vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x - vx.x, volPos.y, volPos.z - vx.z))); }\n                    if (u.axCorSag == 2) { na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y + vx.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y - vx.y, volPos.z + vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y + vx.y, volPos.z - vx.z))); na = max(na, overlayVoxelAlpha(vec3f(volPos.x, volPos.y - vx.y, volPos.z - vx.z))); }\n                    if (na >= 1.0) { ocolor = vec4f(0.0, 0.0, 0.0, 1.0); }\n                }\n            }\n            let a = color.a + ocolor.a * (1.0 - color.a);\n            if (a > 0.0) {\n                color = vec4f(mix(color.rgb, ocolor.rgb, ocolor.a / a), a);\n            }\n        }\n    }\n\n    // PAQD blending (raw data with GPU-side LUT lookup + easing)\n    // Label indices use nearest-neighbor (textureLoad); probabilities use linear\n    // interpolation (textureSampleLevel) for smooth distance-field boundaries.\n    if (u.numPaqd > 0.0) {\n        let pDims = vec3i(textureDimensions(paqdTex, 0));\n        if (pDims.x > 2) {\n            // Nearest: label indices (R,G) \u2014 interpolating discrete indices is meaningless.\n            // Sampled through volPos so a chunked PAQD layer reads its per-chunk\n            // texture (volPos is the identity transform for non-chunked volumes).\n            let pCoord = clamp(vec3i(volPos * vec3f(pDims)), vec3i(0), pDims - 1);\n            let raw = textureLoad(paqdTex, pCoord, 0);\n            // Linear: probabilities (B,A) \u2014 smooth distance-field-like alpha\n            let smoothProb = textureSampleLevel(paqdTex, paqdSampler, volPos, 0.0);\n            let prob1 = smoothProb.b;\n            let prob2 = smoothProb.a;\n            let total = prob1 + prob2;\n            if (total > 0.004) {\n                let idx1 = i32(round(raw.r * 255.0));\n                let idx2 = i32(round(raw.g * 255.0));\n                let c1 = textureLoad(paqdLutTex, vec2i(clamp(idx1, 0, 255), 0), 0);\n                let c2 = textureLoad(paqdLutTex, vec2i(clamp(idx2, 0, 255), 0), 0);\n                let w = prob2 / total;\n                let prgb = mix(c1.rgb, c2.rgb, w);\n                let palpha = paqdEaseAlpha(prob1, u.paqdUniforms);\n                if (palpha > 0.0) {\n                    // Always blend PAQD in front for 2D slices (background is typically opaque)\n                    let a = palpha + color.a * (1.0 - palpha);\n                    color = vec4f(mix(color.rgb, prgb, palpha / max(a, 0.001)), a);\n                }\n            }\n        }\n    }\n\n    // Discard fully transparent pixels so they don't write to the depth buffer\n    // (allows meshes behind transparent slice areas to show through)\n    if (color.a <= 0.0) {\n        discard;\n    }\n\n    // Drawing overlay (nearest-neighbor via textureLoad) \u2014 always runs.\n    // Sampled through volPos so a chunked drawing layer reads its per-chunk\n    // texture (volPos is the identity transform for non-chunked volumes).\n    // dpdx/dpdy must be in uniform control flow, so compute before branching\n    // Probing one point drawRimWidth pixels out keeps the rim at 4 taps; a\n    // region thinner than the width can be stepped over (no rim there).\n    let drawOffsetX = dpdx(volPos) * u.drawRimWidth;\n    let drawOffsetY = dpdy(volPos) * u.drawRimWidth;\n    let drawDims = vec3i(textureDimensions(drawing, 0));\n    let drawCoord = vec3i(volPos * vec3f(drawDims));\n    let drawColor = textureLoad(drawing, clamp(drawCoord, vec3i(0), drawDims - 1), 0);\n    if (drawColor.a > 0.0) {\n        var da = drawColor.a;\n        if (u.drawRimOpacity >= 0.0) {\n            let L = textureLoad(drawing, clamp(vec3i((volPos - drawOffsetX) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let R = textureLoad(drawing, clamp(vec3i((volPos + drawOffsetX) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let T = textureLoad(drawing, clamp(vec3i((volPos - drawOffsetY) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            let B = textureLoad(drawing, clamp(vec3i((volPos + drawOffsetY) * vec3f(drawDims)), vec3i(0), drawDims - 1), 0);\n            if (any(L.rgb != drawColor.rgb) || any(R.rgb != drawColor.rgb) ||\n                any(T.rgb != drawColor.rgb) || any(B.rgb != drawColor.rgb)) {\n                da = u.drawRimOpacity;\n            }\n        }\n        color = vec4f(mix(color.rgb, drawColor.rgb, da), max(color.a, drawColor.a));\n    }\n    // Cross-fade a streaming fine chunk in over the coarse floor: scale only the\n    // alpha (straight-alpha blend), so the floor behind shows through until the\n    // chunk has fully faded in. 1.0 = no-op (floor draws + settled chunks).\n    color.a = color.a * u.fadeAlpha;\n    return color;\n}\n";
 var Dr3 = 256;
 var Or3 = 272;
 var kr3 = Math.ceil(Or3 / Dr3) * Dr3;
-var Ar4 = 128;
+var Ar3 = 128;
 var jr3 = 32;
 var Mr3 = class extends Cb {
   constructor() {
@@ -71897,7 +67763,7 @@ var Mr3 = class extends Cb {
   async init(e14, t, n3) {
     if (this.isReady) return;
     this.paramsBuffer = e14.createBuffer({
-      size: kr3 * (Ar4 + jr3 * lE),
+      size: kr3 * (Ar3 + jr3 * lE),
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
     }), this.samplerLinear = e14.createSampler({
       magFilter: "linear",
@@ -71988,9 +67854,9 @@ var Mr3 = class extends Cb {
       }
     ] });
     let r4 = U6(e14, {
-      module: e14.createShaderModule({ code: `${bn4}
-${yn4}
-${Er4}` }),
+      module: e14.createShaderModule({ code: `${bn3}
+${yn3}
+${Er3}` }),
       bindGroupLayouts: [this.bindLayout],
       format: t,
       msaaCount: n3,
@@ -72110,7 +67976,7 @@ ${Er4}` }),
     if (!this.isReady || !this.paramsBuffer || !this.pipeline || !n3.frac2mm || g3 && !g3.useBaseSlot && l3 >= jr3) return;
     let _3 = this._drawingStore?.chunks ?? null, v3 = g3 && _3 ? _3[g3.chunkIndex] : void 0, y3 = g3 ? this._chunkBindGroupFor(e14, g3.volumeTexture, d3, v3, g3.overlayTexture, g3.paqdTexture) : this.bindGroups?.[Nr3(d3)] ?? null;
     if (!y3) return;
-    let b3 = g3 && !g3.useBaseSlot ? Ar4 * kr3 + (l3 * lE + g3.slot) * kr3 : l3 * kr3, x3 = g3?.transform ?? Zb(n3.dimsRAS ? [
+    let b3 = g3 && !g3.useBaseSlot ? Ar3 * kr3 + (l3 * lE + g3.slot) * kr3 : l3 * kr3, x3 = g3?.transform ?? Zb(n3.dimsRAS ? [
       n3.dimsRAS[1],
       n3.dimsRAS[2],
       n3.dimsRAS[3]
@@ -72183,13 +68049,13 @@ var Fr2 = class {
     this._cache.clear(({ texture: e14 }) => e14.destroy());
   }
 };
-var Ir4 = {
+var Ir3 = {
   u8: "uint",
   u16: "uint",
   i16: "sint",
   f32: "float"
 };
-var Lr4 = {
+var Lr3 = {
   u8: ["r8uint", 1],
   u16: ["r16uint", 2],
   i16: ["r16sint", 2],
@@ -72278,7 +68144,7 @@ fn fragment_main(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   return vec4f(vec3f(c) / 255.0, 1.0);
 }
 `;
-var Br4 = class extends EA {
+var Br3 = class extends EA {
   constructor(...e14) {
     super(...e14), this.device = null, this._layout = null, this._rawLayouts = /* @__PURE__ */ new Map(), this._pipelines = /* @__PURE__ */ new Map(), this._tableLayout = null, this._uniform = null, this._group = null;
   }
@@ -72321,9 +68187,9 @@ var Br4 = class extends EA {
         return n5.setViewport(1, 1, e15.width, e15.height, 0, 1), n5;
       }, f3 = d3(e15.texture);
       s3.forEach(([, e16], a3) => {
-        f3.setPipeline(this._pipeline(t, Ir4[e16.format], n4.additive)), f3.setBindGroup(0, i3, [a3 * r4]), f3.setBindGroup(1, e16.group), f3.draw(3);
+        f3.setPipeline(this._pipeline(t, Ir3[e16.format], n4.additive)), f3.setBindGroup(0, i3, [a3 * r4]), f3.setBindGroup(1, e16.group), f3.draw(3);
       }), e15.labels && (f3.end(), f3 = d3(e15.labels)), c2.forEach(([e16, a3], o4) => {
-        f3.setPipeline(this._pipeline(t, Ir4[a3.format], n4.additive, true)), f3.setBindGroup(0, i3, [(s3.length + o4) * r4]), f3.setBindGroup(1, a3.group), f3.setBindGroup(2, this._table(t, e16.table)), f3.draw(3);
+        f3.setPipeline(this._pipeline(t, Ir3[a3.format], n4.additive, true)), f3.setBindGroup(0, i3, [(s3.length + o4) * r4]), f3.setBindGroup(1, a3.group), f3.setBindGroup(2, this._table(t, e16.table)), f3.draw(3);
       }), f3.end(), t.queue.submit([u3.finish()]);
     });
   }
@@ -72436,7 +68302,7 @@ var Br4 = class extends EA {
     return n3.group;
   }
   _upload(e14, t, n3) {
-    let r4 = hp(t.samples), [i3, a2] = Lr4[r4], o3 = t.width * t.height, s3 = e14.createTexture({
+    let r4 = hp(t.samples), [i3, a2] = Lr3[r4], o3 = t.width * t.height, s3 = e14.createTexture({
       size: [t.width, t.height],
       format: i3,
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
@@ -72444,7 +68310,7 @@ var Br4 = class extends EA {
     return e14.queue.writeTexture({ texture: s3 }, t.samples.subarray(n3 * o3, (n3 + 1) * o3), { bytesPerRow: t.width * a2 }, [t.width, t.height]), {
       texture: s3,
       group: e14.createBindGroup({
-        layout: this._rawLayout(e14, Ir4[r4]),
+        layout: this._rawLayout(e14, Ir3[r4]),
         entries: [{
           binding: 0,
           resource: s3.createView()
@@ -72555,7 +68421,7 @@ fn fragment_main(in: VertexOutput) -> @location(0) vec4f {
 `;
 var Ur3 = class extends sP {
   constructor() {
-    super(new Vr3(), new Br4(), (e14) => {
+    super(new Vr3(), new Br3(), (e14) => {
       e14.texture.destroy(), e14.labels?.destroy();
     }), this._pipelines = /* @__PURE__ */ new Map(), this._pipelineFor = null, this._uniformBGL = null, this._textureBGL = null, this._sampler = null, this._nearestSampler = null, this._slots = [], this._slotsUsed = 0, this._pass = null, this._retired = [], this._drawn = [], this._annTexture = null, this._annGroup = null, this._annVertexBuffer = null, this._luts = null, this._annW = 0, this._annH = 0;
   }
@@ -72864,7 +68730,7 @@ function Kr3(e14, t, n3, r4, i3, a2, o3, s3, c2) {
     height: m3
   });
 }
-var $7 = "depth24plus";
+var $6 = "depth24plus";
 var qr3 = [
   {
     name: "phong",
@@ -72934,7 +68800,7 @@ var Jr3 = class extends ZM {
     };
   }
   constructor(e14, t, n3 = {}) {
-    super(e14, t, n3, "NVView"), this._backendName = "WebGPU", this._isWebGPU = true, this._cinematicUnavailableMsg = "cinematic unavailable; drawing COMPOSITE", this.device = null, this._deviceLost = false, this._destroyed = false, this.context = null, this.preferredCanvasFormat = "bgra8unorm", this.msaaTexture = null, this.depthTexture = null, this.crosshairRenderer = new vn4(), this.maxTextureDimension2D = 0, this.maxTextureDimension3D = 0, this.lineRenderer = new L2(), this.boxLineRenderer = new jt4(), this.compassRenderer = new mn4(), this.polygonRenderer = new Mn3(), this.polygon3DRenderer = new In3(), this.fontRenderer = new An3(), this.colorbarRenderer = new Zt4(), this.sliceRenderer = new Mr3(), this.meshBindGroupLayout = null, this.crosscut2BindGroupLayout = null, this.meshPipelines = null, this.meshXRayPipelines = null, this.orientCubeGpu = null, this.thumbnailRenderer = new Gr3(), this.slidePlaneRenderer = new Ur3(), this.cinematicRenderer = new zt4(), this._boundsColorTexture = null, this._sceneCapture = new Tr4(), this._depthTextureView = null, this._msaaTextureView = null, this._uniformScratch = /* @__PURE__ */ new Float32Array(60), this._bench = null, this.volumeRenderer = new wr4(OA(n3.matcaps)), this.sliceRenderer.setDrawingStore(this.volumeRenderer.drawingStore);
+    super(e14, t, n3, "NVView"), this._backendName = "WebGPU", this._isWebGPU = true, this._cinematicUnavailableMsg = "cinematic unavailable; drawing COMPOSITE", this.device = null, this._deviceLost = false, this._destroyed = false, this.context = null, this.preferredCanvasFormat = "bgra8unorm", this.msaaTexture = null, this.depthTexture = null, this.crosshairRenderer = new vn3(), this.maxTextureDimension2D = 0, this.maxTextureDimension3D = 0, this.lineRenderer = new L2(), this.boxLineRenderer = new jt4(), this.compassRenderer = new mn3(), this.polygonRenderer = new Mn3(), this.polygon3DRenderer = new In3(), this.fontRenderer = new An3(), this.colorbarRenderer = new Zt4(), this.sliceRenderer = new Mr3(), this.meshBindGroupLayout = null, this.crosscut2BindGroupLayout = null, this.meshPipelines = null, this.meshXRayPipelines = null, this.orientCubeGpu = null, this.thumbnailRenderer = new Gr3(), this.slidePlaneRenderer = new Ur3(), this.cinematicRenderer = new zt4(), this._boundsColorTexture = null, this._sceneCapture = new Tr3(), this._depthTextureView = null, this._msaaTextureView = null, this._uniformScratch = /* @__PURE__ */ new Float32Array(60), this._bench = null, this.volumeRenderer = new wr3(OA(n3.matcaps)), this.sliceRenderer.setDrawingStore(this.volumeRenderer.drawingStore);
   }
   async init() {
     await this._initWebGPU(), await this._createResources(), await this._createPipelines(), await this.updateBindGroups();
@@ -72973,9 +68839,9 @@ var Jr3 = class extends ZM {
       }
     ] });
     let a2 = e14.createPipelineLayout({ bindGroupLayouts: [r4, this.crosscut2BindGroupLayout] }), o3 = {}, s3 = {};
-    for (let r5 of qr3) o3[r5.name] = K7(e14, t, n3, i3, r5.frag, $7, r5.vert ?? "vertex_main"), r5.xray && (s3[r5.name] = K7(e14, t, n3, i3, r5.frag, $7, r5.vert ?? "vertex_main", "greater", false));
-    let c2 = K7(e14, t, n3, i3, "fragment_crosscut", $7, "vertex_main", "always", false, "none");
-    o3.crosscut = c2, s3.crosscut = c2, o3.crosscut2 = an4(e14, t, n3, a2), o3.vertexColorNoDepth = K7(e14, t, n3, i3, "fragment_vertexColor", $7, "vertex_main", "always", false), this.meshPipelines = o3, this.meshXRayPipelines = s3, this.crosshairRenderer.init(e14, r4), this._createOrientCube(e14, r4), En4(e14, this.volumeRenderer.bindLayout, this.meshBindGroupLayout);
+    for (let r5 of qr3) o3[r5.name] = K6(e14, t, n3, i3, r5.frag, $6, r5.vert ?? "vertex_main"), r5.xray && (s3[r5.name] = K6(e14, t, n3, i3, r5.frag, $6, r5.vert ?? "vertex_main", "greater", false));
+    let c2 = K6(e14, t, n3, i3, "fragment_crosscut", $6, "vertex_main", "always", false, "none");
+    o3.crosscut = c2, s3.crosscut = c2, o3.crosscut2 = an3(e14, t, n3, a2), o3.vertexColorNoDepth = K6(e14, t, n3, i3, "fragment_vertexColor", $6, "vertex_main", "always", false), this.meshPipelines = o3, this.meshXRayPipelines = s3, this.crosshairRenderer.init(e14, r4), this._createOrientCube(e14, r4), En3(e14, this.volumeRenderer.bindLayout, this.meshBindGroupLayout);
   }
   _createOrientCube(e14, t) {
     let { vertexData: n3, indices: r4 } = this._createOrientCubeGeometry(), i3 = e14.createBuffer({
@@ -73013,7 +68879,7 @@ var Jr3 = class extends ZM {
     };
   }
   get bench() {
-    return this._bench ||= new lt3(this), this._bench;
+    return this._bench ||= new lt2(this), this._bench;
   }
   _getDevice() {
     return this.device;
@@ -73154,13 +69020,13 @@ var Jr3 = class extends ZM {
   }
   _drawTileMeshes(e14, t, n3, r4, i3, a2, o3, s3, c2, l3, u3, d3, f3, p3, m3, h3) {
     let { device: g3, pass: _3 } = e14, v3 = (e15) => _3.setViewport(i3[0], i3[1], i3[2], i3[3], 0, e15);
-    if (l3 && v3(pi2), a2.length > 0 && this.meshPipelines) for (let e15 of a2) {
+    if (l3 && v3(pi), a2.length > 0 && this.meshPipelines) for (let e15 of a2) {
       let r5 = this._getMeshGpu(e15);
       if (!r5?.uniformBuffer || !r5.vertexBuffer || !r5.indexBuffer) continue;
       let i4 = u3 && r5.sliceShaderType || r5.shaderType || "phong", a3 = i4 === "crosscut2", l4 = this._writeMeshUniform(g3, r5, e15, t, a3 ? o3 : s3, c2, e15.opacity ?? 1, d3, f3);
       if (l4 === null) continue;
       let p4 = this.meshPipelines[i4];
-      p4 && (_3.setPipeline(p4), _3.setBindGroup(0, r5.bindGroup, [l4]), a3 ? this.crosscut2BindGroupLayout && un4(g3, _3, this.crosscut2BindGroupLayout, e15, r5, f3, t, n3) : (_3.setVertexBuffer(0, r5.vertexBuffer), _3.setIndexBuffer(r5.indexBuffer, "uint32"), _3.drawIndexed(r5.indexCount)));
+      p4 && (_3.setPipeline(p4), _3.setBindGroup(0, r5.bindGroup, [l4]), a3 ? this.crosscut2BindGroupLayout && un3(g3, _3, this.crosscut2BindGroupLayout, e15, r5, f3, t, n3) : (_3.setVertexBuffer(0, r5.vertexBuffer), _3.setIndexBuffer(r5.indexBuffer, "uint32"), _3.drawIndexed(r5.indexCount)));
     }
     l3 && v3(1);
     let y3 = t + n3;
@@ -73170,7 +69036,7 @@ var Jr3 = class extends ZM {
         e15 && this.crosshairRenderer.drawXRay(g3, _3, e15, m3, c2, y3, r4, p3, h3);
       }
       if (a2.length > 0) {
-        l3 && v3(pi2);
+        l3 && v3(pi);
         for (let e15 of a2) {
           let t2 = this._getMeshGpu(e15);
           if (!t2?.uniformBuffer || !t2.vertexBuffer || !t2.indexBuffer) continue;
@@ -73212,13 +69078,13 @@ var Jr3 = class extends ZM {
   }
   _drawLinesAndBoxes(e14, t, n3, r4) {
     let i3 = this._boundsWidth, a2 = this._boundsHeight;
-    if (this.lineRenderer.draw(e14.device, e14.pass, this.preferredCanvasFormat, this.sampleCount, $7, t, i3, a2), n3) {
+    if (this.lineRenderer.draw(e14.device, e14.pass, this.preferredCanvasFormat, this.sampleCount, $6, t, i3, a2), n3) {
       let t2 = e14.isSub ? i3 : e14.canvasTexture.width, o3 = e14.isSub ? a2 : e14.canvasTexture.height;
       this.boxLineRenderer.draw(e14.device, e14.pass, n3, r4, t2, o3), e14.pass.setViewport(0, 0, i3, a2, 0, 1), e14.pass.setScissorRect(0, 0, t2, o3);
     }
   }
   _finishFrame(e14, t) {
-    let n3 = this._sceneCapture.handle(e14.device, e14.commandEncoder, e14.pass, e14.isSub ? this._boundsColorTexture : e14.canvasTexture, this.preferredCanvasFormat, this.sampleCount, $7);
+    let n3 = this._sceneCapture.handle(e14.device, e14.commandEncoder, e14.pass, e14.isSub ? this._boundsColorTexture : e14.canvasTexture, this.preferredCanvasFormat, this.sampleCount, $6);
     this.overlayDraw && this.overlayDraw({
       handle: n3,
       bounds: {
@@ -73265,7 +69131,7 @@ var Jr3 = class extends ZM {
     return rn3(e14, t, n3);
   }
   _uploadMeshGpu(e14, t, n3, r4, i3) {
-    let a2 = this.meshBindGroupLayout, o3 = nn4(e14, t, { shaderType: n3 }), s3 = o3.uniformBuffer;
+    let a2 = this.meshBindGroupLayout, o3 = nn3(e14, t, { shaderType: n3 }), s3 = o3.uniformBuffer;
     return {
       vertexBuffer: o3.vertexBuffer,
       indexBuffer: o3.indexBuffer,
@@ -73288,7 +69154,7 @@ var Jr3 = class extends ZM {
     };
   }
   _destroyMeshGpu(e14, t) {
-    fn4(t);
+    fn3(t);
   }
   _canDepthPickTile(e14, t) {
     return t.isRender || !!e14.screen;
@@ -73440,7 +69306,7 @@ var Jr3 = class extends ZM {
     if (!this.device) return;
     let e14 = this.sampleCount, t = DA(this.forceDevicePixelRatio);
     await this.boxLineRenderer.init(this.device, this.preferredCanvasFormat, e14), await this.compassRenderer.init(this.device, this.preferredCanvasFormat, e14), await this.polygonRenderer.init(this.device, this.preferredCanvasFormat, e14), this.polygonRenderer.resize(this.device, this.canvas.width, this.canvas.height), await this.polygon3DRenderer.init(this.device, this.preferredCanvasFormat, e14), await this.fontRenderer.init(this.device, this.preferredCanvasFormat, e14, this.options.font), this.fontRenderer.resize(this.device, this.canvas.width, this.canvas.height, t, this.model.ui.fontScale, this.model.ui.fontMinSize), await this.colorbarRenderer.init(this.device, this.preferredCanvasFormat, e14), this.colorbarRenderer.resize(this.device, this.canvas.width, this.canvas.height, this.fontRenderer.fontPx), await this.thumbnailRenderer.init(this.device, this.preferredCanvasFormat, e14), await this.sliceRenderer.init(this.device, this.preferredCanvasFormat, e14), this.slidePlaneRenderer.init(this.device, this.preferredCanvasFormat, e14);
-    let n3 = Math.min(this.maxTextureDimension3D, ft3(this.device.limits)), { chunkLimit: r4, chunkResidencyBytes: i3 } = this._resolveChunkOptions(n3);
+    let n3 = Math.min(this.maxTextureDimension3D, ft2(this.device.limits)), { chunkLimit: r4, chunkResidencyBytes: i3 } = this._resolveChunkOptions(n3);
     await this.volumeRenderer.init(this.device, this.preferredCanvasFormat, e14, r4, i3), this._applyChunkFadeMs();
   }
   resize() {
@@ -73481,7 +69347,7 @@ var Jr3 = class extends ZM {
     let e14 = this._boundsWidth || this.canvas.width, t = this._boundsHeight || this.canvas.height, n3 = this.sampleCount;
     this.depthTexture && this.depthTexture.width === e14 && this.depthTexture.height === t && this.depthTexture.sampleCount === n3 || (this.depthTexture && this.depthTexture.destroy(), this._depthTextureView = null, this.depthTexture = this.device.createTexture({
       size: [e14, t],
-      format: $7,
+      format: $6,
       sampleCount: n3,
       usage: GPUTextureUsage.RENDER_ATTACHMENT
     }));
@@ -73489,7 +69355,7 @@ var Jr3 = class extends ZM {
   destroy() {
     this._destroyed = true, this._sceneCapture.destroy(), this.onChunkStream = null;
     for (let e15 of this.model.getVolumes()) e15.gpu && delete e15.gpu;
-    this._destroyMeshResources(), this.crosshairRenderer.destroy(), this.orientCubeGpu &&= (fn4(this.orientCubeGpu), null), this._bench?.destroy(), this._bench = null, this.msaaTexture &&= (this.msaaTexture.destroy(), null), this._msaaTextureView = null, this._boundsColorTexture &&= (this._boundsColorTexture.destroy(), null), this.depthTexture &&= (this.depthTexture.destroy(), null), this._depthTextureView = null, this.lineRenderer.destroy(), this.boxLineRenderer.destroy(), this.compassRenderer.destroy(), this.polygonRenderer.destroy(), this.polygon3DRenderer.destroy(), this.fontRenderer.destroy(), this.colorbarRenderer.destroy(), this.thumbnailRenderer.destroy(), this.cinematicRenderer.destroy(), this.sliceRenderer.destroy(), this.slidePlaneRenderer.destroy(), this.volumeRenderer.destroy();
+    this._destroyMeshResources(), this.crosshairRenderer.destroy(), this.orientCubeGpu &&= (fn3(this.orientCubeGpu), null), this._bench?.destroy(), this._bench = null, this.msaaTexture &&= (this.msaaTexture.destroy(), null), this._msaaTextureView = null, this._boundsColorTexture &&= (this._boundsColorTexture.destroy(), null), this.depthTexture &&= (this.depthTexture.destroy(), null), this._depthTextureView = null, this.lineRenderer.destroy(), this.boxLineRenderer.destroy(), this.compassRenderer.destroy(), this.polygonRenderer.destroy(), this.polygon3DRenderer.destroy(), this.fontRenderer.destroy(), this.colorbarRenderer.destroy(), this.thumbnailRenderer.destroy(), this.cinematicRenderer.destroy(), this.sliceRenderer.destroy(), this.slidePlaneRenderer.destroy(), this.volumeRenderer.destroy();
     let e14 = Q6.get(this.canvas);
     e14?.views.delete(this) && (e14.refCount--, e14.refCount <= 0 && Q6.delete(this.canvas)), this.device && Q6.get(this.canvas)?.device !== this.device && (kn3(this.device), Xt4(this.device)), this.device = null, this.context = null, this.meshBindGroupLayout = null, this.meshPipelines = null, this.meshXRayPipelines = null;
   }
@@ -73498,20 +69364,4154 @@ var Jr3 = class extends ZM {
 // node_modules/@niivue/niivue/dist/niivue.js
 var en4 = /* @__PURE__ */ r({
   attachTo: () => tn4,
-  attachToCanvas: () => nn5,
+  attachToCanvas: () => nn4,
   recreateView: () => rn4,
-  reinitializeView: () => an5,
-  unregister: () => on5
+  reinitializeView: () => an4,
+  unregister: () => on4
 });
-var { attachTo: tn4, attachToCanvas: nn5, recreateView: rn4, reinitializeView: an5, unregister: on5 } = bP({
+var { attachTo: tn4, attachToCanvas: nn4, recreateView: rn4, reinitializeView: an4, unregister: on4 } = bP({
   webgl2: Bi2,
   webgpu: Jr3
 }, { webgpu: () => !!navigator.gpu });
-var $8 = class extends wL {
+var $7 = class extends wL {
   constructor(e14 = {}) {
     super(e14, en4, "both"), this.enforceBackendAvailability();
   }
 };
+
+// node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs
+var nn5 = Object.defineProperty;
+var Oc2 = Object.getOwnPropertyDescriptor;
+var Mc2 = Object.getOwnPropertyNames;
+var Cc2 = Object.prototype.hasOwnProperty;
+var on5 = ((a2) => typeof __require < "u" ? __require : typeof Proxy < "u" ? new Proxy(a2, { get: (r4, s3) => (typeof __require < "u" ? __require : r4)[s3] }) : a2)(function(a2) {
+  if (typeof __require < "u") return __require.apply(this, arguments);
+  throw Error('Dynamic require of "' + a2 + '" is not supported');
+});
+var G7 = (a2, r4, s3) => () => {
+  if (s3) throw s3[0];
+  try {
+    return a2 && (r4 = a2(a2 = 0)), r4;
+  } catch (f3) {
+    throw s3 = [f3], f3;
+  }
+};
+var Mt5 = (a2, r4) => {
+  for (var s3 in r4) nn5(a2, s3, { get: r4[s3], enumerable: true });
+};
+var Dc2 = (a2, r4, s3, f3) => {
+  if (r4 && typeof r4 == "object" || typeof r4 == "function") for (let i3 of Mc2(r4)) !Cc2.call(a2, i3) && i3 !== s3 && nn5(a2, i3, { get: () => r4[i3], enumerable: !(f3 = Oc2(r4, i3)) || f3.enumerable });
+  return a2;
+};
+var Kt5 = (a2) => Dc2(nn5({}, "__esModule", { value: true }), a2);
+var Ct4;
+var qe2;
+var Wa2;
+var st2;
+var Fa2;
+var Ga2;
+var $a2;
+var Qt5 = G7(() => {
+  "use strict";
+  Ct4 = /* @__PURE__ */ new Map(), qe2 = [], Wa2 = /* @__PURE__ */ new WeakMap(), st2 = (a2, r4, s3) => {
+    if (r4 && typeof r4.init == "function" && typeof r4.createInferenceSessionHandler == "function") {
+      let f3 = Ct4.get(a2);
+      if (f3 === void 0) Ct4.set(a2, { backend: r4, priority: s3 });
+      else {
+        if (f3.priority > s3) return;
+        if (f3.priority === s3 && f3.backend !== r4) throw new Error(`cannot register backend "${a2}" using priority ${s3}`);
+      }
+      if (s3 >= 0) {
+        let i3 = qe2.indexOf(a2);
+        i3 !== -1 && qe2.splice(i3, 1);
+        for (let p3 = 0; p3 < qe2.length; p3++) if (Ct4.get(qe2[p3]).priority <= s3) {
+          qe2.splice(p3, 0, a2);
+          return;
+        }
+        qe2.push(a2);
+      }
+      return;
+    }
+    throw new TypeError("not a valid backend");
+  }, Fa2 = async (a2) => {
+    let r4 = Ct4.get(a2);
+    if (!r4) return "backend not found.";
+    if (r4.initialized) return r4.backend;
+    if (r4.aborted) return r4.error;
+    {
+      let s3 = !!r4.initPromise;
+      try {
+        if (!s3) {
+          let f3 = r4.backend, i3 = Wa2.get(f3);
+          r4.initPromise = i3 ? i3.then(async () => f3.init(a2), async () => f3.init(a2)) : f3.init(a2), Wa2.set(f3, r4.initPromise);
+        }
+        return await r4.initPromise, r4.initialized = true, r4.backend;
+      } catch (f3) {
+        return s3 || (r4.error = `${f3}`, r4.aborted = true), r4.error;
+      } finally {
+        delete r4.initPromise;
+      }
+    }
+  }, Ga2 = async (a2) => {
+    let r4 = a2.executionProviders || [], s3 = r4.map((b3) => typeof b3 == "string" ? b3 : b3.name), f3 = s3.length === 0 ? qe2 : s3, i3, p3 = [], g3 = /* @__PURE__ */ new Set();
+    for (let b3 of f3) {
+      let v3 = await Fa2(b3);
+      typeof v3 == "string" ? p3.push({ name: b3, err: v3 }) : (i3 || (i3 = v3), i3 === v3 && g3.add(b3));
+    }
+    if (!i3) throw new Error(`no available backend found. ERR: ${p3.map((b3) => `[${b3.name}] ${b3.err}`).join(", ")}`);
+    for (let { name: b3, err: v3 } of p3) s3.includes(b3) && console.warn(`removing requested execution provider "${b3}" from session options because it is not available: ${v3}`);
+    let d3 = r4.filter((b3) => g3.has(typeof b3 == "string" ? b3 : b3.name));
+    return [i3, new Proxy(a2, { get: (b3, v3) => v3 === "executionProviders" ? d3 : Reflect.get(b3, v3) })];
+  }, $a2 = async () => {
+    let a2 = [];
+    for (let s3 of qe2) {
+      if (typeof Ct4.get(s3).backend.createLoraAdapterHandler != "function") continue;
+      let f3 = await Fa2(s3);
+      if (typeof f3 != "string") return f3;
+      a2.push({ name: s3, err: f3 });
+    }
+    let r4 = a2.length === 0 ? "" : ` ERR: ${a2.map((s3) => `[${s3.name}] ${s3.err}`).join(", ")}`;
+    throw new Error(`no available backend supports LoRA adapters.${r4}`);
+  };
+});
+var za2 = G7(() => {
+  "use strict";
+  Qt5();
+});
+var Va2;
+var ja2 = G7(() => {
+  "use strict";
+  Va2 = "1.31.1";
+});
+var Ha2;
+var oe3;
+var an5 = G7(() => {
+  "use strict";
+  ja2();
+  Ha2 = "warning", oe3 = { wasm: {}, webgl: {}, webgpu: {}, versions: { common: Va2 }, set logLevel(a2) {
+    if (a2 !== void 0) {
+      if (typeof a2 != "string" || ["verbose", "info", "warning", "error", "fatal"].indexOf(a2) === -1) throw new Error(`Unsupported logging level: ${a2}`);
+      Ha2 = a2;
+    }
+  }, get logLevel() {
+    return Ha2;
+  } };
+  Object.defineProperty(oe3, "logLevel", { enumerable: true });
+});
+var K7;
+var qa2 = G7(() => {
+  "use strict";
+  an5();
+  K7 = oe3;
+});
+var Ya2;
+var Ja2;
+var xe2;
+var Le2;
+var Ye2;
+var Je2;
+var er4 = G7(() => {
+  "use strict";
+  an5();
+  Ya2 = (a2, r4) => {
+    (typeof oe3.trace > "u" ? !oe3.wasm.trace : !oe3.trace) || console.timeStamp(`${a2}::ORT::${r4}`);
+  }, Ja2 = (a2, r4) => {
+    let s3 = new Error().stack?.split(/\r\n|\r|\n/g) || [], f3 = false;
+    for (let i3 = 0; i3 < s3.length; i3++) {
+      if (f3 && !s3[i3].includes("TRACE_FUNC")) {
+        let p3 = `FUNC_${a2}::${s3[i3].trim().split(" ")[1]}`;
+        r4 && (p3 += `::${r4}`), Ya2("CPU", p3);
+        return;
+      }
+      s3[i3].includes("TRACE_FUNC") && (f3 = true);
+    }
+  }, xe2 = (a2) => {
+    (typeof oe3.trace > "u" ? !oe3.wasm.trace : !oe3.trace) || Ja2("BEGIN", a2);
+  }, Le2 = (a2) => {
+    (typeof oe3.trace > "u" ? !oe3.wasm.trace : !oe3.trace) || Ja2("END", a2);
+  }, Ye2 = (a2) => {
+    (typeof oe3.trace > "u" ? !oe3.wasm.trace : !oe3.trace) || console.time(`ORT::${a2}`);
+  }, Je2 = (a2) => {
+    (typeof oe3.trace > "u" ? !oe3.wasm.trace : !oe3.trace) || console.timeEnd(`ORT::${a2}`);
+  };
+});
+var wt4;
+var sn4 = G7(() => {
+  "use strict";
+  Qt5();
+  er4();
+  wt4 = class a2 {
+    constructor(r4, s3) {
+      this.backend = r4, this.handler = s3;
+    }
+    static async create(r4) {
+      if (xe2(), typeof r4 != "string" && !(r4 instanceof Uint8Array)) throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
+      let s3 = await $a2(), f3 = await s3.createLoraAdapterHandler(r4);
+      return Le2(), new a2(s3, f3);
+    }
+    async release() {
+      return this.handler.dispose();
+    }
+  };
+});
+var Xa2;
+var Za2;
+var Ka2 = G7(() => {
+  "use strict";
+  Xa2 = (a2, r4) => {
+    let s3 = typeof document < "u" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
+    s3.width = a2.dims[3], s3.height = a2.dims[2];
+    let f3 = s3.getContext("2d");
+    if (f3 != null) {
+      let i3, p3;
+      r4?.tensorLayout !== void 0 && r4.tensorLayout === "NHWC" ? (i3 = a2.dims[2], p3 = a2.dims[3]) : (i3 = a2.dims[3], p3 = a2.dims[2]);
+      let g3 = r4?.format !== void 0 ? r4.format : "RGB", d3 = r4?.norm, b3, v3;
+      d3 === void 0 || d3.mean === void 0 ? b3 = [255, 255, 255, 255] : typeof d3.mean == "number" ? b3 = [d3.mean, d3.mean, d3.mean, d3.mean] : (b3 = [d3.mean[0], d3.mean[1], d3.mean[2], 0], d3.mean[3] !== void 0 && (b3[3] = d3.mean[3])), d3 === void 0 || d3.bias === void 0 ? v3 = [0, 0, 0, 0] : typeof d3.bias == "number" ? v3 = [d3.bias, d3.bias, d3.bias, d3.bias] : (v3 = [d3.bias[0], d3.bias[1], d3.bias[2], 0], d3.bias[3] !== void 0 && (v3[3] = d3.bias[3]));
+      let T3 = p3 * i3, S3 = 0, E3 = T3, x3 = T3 * 2, L4 = -1;
+      g3 === "RGBA" ? (S3 = 0, E3 = T3, x3 = T3 * 2, L4 = T3 * 3) : g3 === "RGB" ? (S3 = 0, E3 = T3, x3 = T3 * 2) : g3 === "RBG" && (S3 = 0, x3 = T3, E3 = T3 * 2);
+      for (let D3 = 0; D3 < p3; D3++) for (let H6 = 0; H6 < i3; H6++) {
+        let B5 = (a2.data[S3++] - v3[0]) * b3[0], O3 = (a2.data[E3++] - v3[1]) * b3[1], Y7 = (a2.data[x3++] - v3[2]) * b3[2], R4 = L4 === -1 ? 255 : (a2.data[L4++] - v3[3]) * b3[3];
+        f3.fillStyle = "rgba(" + B5 + "," + O3 + "," + Y7 + "," + R4 + ")", f3.fillRect(H6, D3, 1, 1);
+      }
+      if ("toDataURL" in s3) return s3.toDataURL();
+      throw new Error("toDataURL is not supported");
+    } else throw new Error("Can not access image data");
+  }, Za2 = (a2, r4) => {
+    let s3 = typeof document < "u" ? document.createElement("canvas").getContext("2d") : new OffscreenCanvas(1, 1).getContext("2d"), f3;
+    if (s3 != null) {
+      let i3, p3, g3;
+      r4?.tensorLayout !== void 0 && r4.tensorLayout === "NHWC" ? (i3 = a2.dims[2], p3 = a2.dims[1], g3 = a2.dims[3]) : (i3 = a2.dims[3], p3 = a2.dims[2], g3 = a2.dims[1]);
+      let d3 = r4 !== void 0 && r4.format !== void 0 ? r4.format : "RGB", b3 = r4?.norm, v3, T3;
+      b3 === void 0 || b3.mean === void 0 ? v3 = [255, 255, 255, 255] : typeof b3.mean == "number" ? v3 = [b3.mean, b3.mean, b3.mean, b3.mean] : (v3 = [b3.mean[0], b3.mean[1], b3.mean[2], 255], b3.mean[3] !== void 0 && (v3[3] = b3.mean[3])), b3 === void 0 || b3.bias === void 0 ? T3 = [0, 0, 0, 0] : typeof b3.bias == "number" ? T3 = [b3.bias, b3.bias, b3.bias, b3.bias] : (T3 = [b3.bias[0], b3.bias[1], b3.bias[2], 0], b3.bias[3] !== void 0 && (T3[3] = b3.bias[3]));
+      let S3 = p3 * i3;
+      if (r4 !== void 0 && (r4.format !== void 0 && g3 === 4 && r4.format !== "RGBA" || g3 === 3 && r4.format !== "RGB" && r4.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
+      let E3 = 4, x3 = 0, L4 = 1, D3 = 2, H6 = 3, B5 = 0, O3 = S3, Y7 = S3 * 2, R4 = -1;
+      d3 === "RGBA" ? (B5 = 0, O3 = S3, Y7 = S3 * 2, R4 = S3 * 3) : d3 === "RGB" ? (B5 = 0, O3 = S3, Y7 = S3 * 2) : d3 === "RBG" && (B5 = 0, Y7 = S3, O3 = S3 * 2), f3 = s3.createImageData(i3, p3);
+      for (let V6 = 0; V6 < p3 * i3; x3 += E3, L4 += E3, D3 += E3, H6 += E3, V6++) f3.data[x3] = (a2.data[B5++] - T3[0]) * v3[0], f3.data[L4] = (a2.data[O3++] - T3[1]) * v3[1], f3.data[D3] = (a2.data[Y7++] - T3[2]) * v3[2], f3.data[H6] = R4 === -1 ? 255 : (a2.data[R4++] - T3[3]) * v3[3];
+    } else throw new Error("Can not access image data");
+    return f3;
+  };
+});
+var un4;
+var Qa2;
+var es2;
+var ts2;
+var rs2;
+var ns2;
+var os2 = G7(() => {
+  "use strict";
+  tr4();
+  un4 = (a2, r4) => {
+    if (a2 === void 0) throw new Error("Image buffer must be defined");
+    if (r4.height === void 0 || r4.width === void 0) throw new Error("Image height and width must be defined");
+    if (r4.tensorLayout === "NHWC") throw new Error("NHWC Tensor layout is not supported yet");
+    let { height: s3, width: f3 } = r4, i3 = r4.norm ?? { mean: 255, bias: 0 }, p3, g3;
+    typeof i3.mean == "number" ? p3 = [i3.mean, i3.mean, i3.mean, i3.mean] : p3 = [i3.mean[0], i3.mean[1], i3.mean[2], i3.mean[3] ?? 255], typeof i3.bias == "number" ? g3 = [i3.bias, i3.bias, i3.bias, i3.bias] : g3 = [i3.bias[0], i3.bias[1], i3.bias[2], i3.bias[3] ?? 0];
+    let d3 = r4.format !== void 0 ? r4.format : "RGBA", b3 = r4.tensorFormat !== void 0 && r4.tensorFormat !== void 0 ? r4.tensorFormat : "RGB", v3 = s3 * f3, T3 = b3 === "RGBA" ? new Float32Array(v3 * 4) : new Float32Array(v3 * 3), S3 = 4, E3 = 0, x3 = 1, L4 = 2, D3 = 3, H6 = 0, B5 = v3, O3 = v3 * 2, Y7 = -1;
+    d3 === "RGB" && (S3 = 3, E3 = 0, x3 = 1, L4 = 2, D3 = -1), b3 === "RGBA" ? Y7 = v3 * 3 : b3 === "RBG" ? (H6 = 0, O3 = v3, B5 = v3 * 2) : b3 === "BGR" && (O3 = 0, B5 = v3, H6 = v3 * 2);
+    for (let V6 = 0; V6 < v3; V6++, E3 += S3, L4 += S3, x3 += S3, D3 += S3) T3[H6++] = (a2[E3] + g3[0]) / p3[0], T3[B5++] = (a2[x3] + g3[1]) / p3[1], T3[O3++] = (a2[L4] + g3[2]) / p3[2], Y7 !== -1 && D3 !== -1 && (T3[Y7++] = (a2[D3] + g3[3]) / p3[3]);
+    return b3 === "RGBA" ? new ie3("float32", T3, [1, 4, s3, f3]) : new ie3("float32", T3, [1, 3, s3, f3]);
+  }, Qa2 = async (a2, r4) => {
+    let s3 = typeof HTMLImageElement < "u" && a2 instanceof HTMLImageElement, f3 = typeof ImageData < "u" && a2 instanceof ImageData, i3 = typeof ImageBitmap < "u" && a2 instanceof ImageBitmap, p3 = typeof a2 == "string", g3, d3 = r4 ?? {}, b3 = () => {
+      if (typeof document < "u") return document.createElement("canvas");
+      if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(1, 1);
+      throw new Error("Canvas is not supported");
+    }, v3 = (T3) => typeof HTMLCanvasElement < "u" && T3 instanceof HTMLCanvasElement || T3 instanceof OffscreenCanvas ? T3.getContext("2d") : null;
+    if (s3) {
+      let T3 = b3();
+      T3.width = a2.width, T3.height = a2.height;
+      let S3 = v3(T3);
+      if (S3 != null) {
+        let E3 = a2.height, x3 = a2.width;
+        if (r4 !== void 0 && r4.resizedHeight !== void 0 && r4.resizedWidth !== void 0 && (E3 = r4.resizedHeight, x3 = r4.resizedWidth), r4 !== void 0) {
+          if (d3 = r4, r4.tensorFormat !== void 0) throw new Error("Image input config format must be RGBA for HTMLImageElement");
+          d3.tensorFormat = "RGBA", d3.height = E3, d3.width = x3;
+        } else d3.tensorFormat = "RGBA", d3.height = E3, d3.width = x3;
+        S3.drawImage(a2, 0, 0), g3 = S3.getImageData(0, 0, x3, E3).data;
+      } else throw new Error("Can not access image data");
+    } else if (f3) {
+      let T3, S3;
+      if (r4 !== void 0 && r4.resizedWidth !== void 0 && r4.resizedHeight !== void 0 ? (T3 = r4.resizedHeight, S3 = r4.resizedWidth) : (T3 = a2.height, S3 = a2.width), r4 !== void 0 && (d3 = r4), d3.format = "RGBA", d3.height = T3, d3.width = S3, r4 !== void 0) {
+        let E3 = b3();
+        E3.width = S3, E3.height = T3;
+        let x3 = v3(E3);
+        if (x3 != null) x3.putImageData(a2, 0, 0), g3 = x3.getImageData(0, 0, S3, T3).data;
+        else throw new Error("Can not access image data");
+      } else g3 = a2.data;
+    } else if (i3) {
+      if (r4 === void 0) throw new Error("Please provide image config with format for Imagebitmap");
+      let T3 = b3();
+      T3.width = a2.width, T3.height = a2.height;
+      let S3 = v3(T3);
+      if (S3 != null) {
+        let E3 = a2.height, x3 = a2.width;
+        return S3.drawImage(a2, 0, 0, x3, E3), g3 = S3.getImageData(0, 0, x3, E3).data, d3.height = E3, d3.width = x3, un4(g3, d3);
+      } else throw new Error("Can not access image data");
+    } else {
+      if (p3) return new Promise((T3, S3) => {
+        let E3 = b3(), x3 = v3(E3);
+        if (!a2 || !x3) return S3();
+        let L4 = new Image();
+        L4.crossOrigin = "Anonymous", L4.src = a2, L4.onload = () => {
+          E3.width = L4.width, E3.height = L4.height, x3.drawImage(L4, 0, 0, E3.width, E3.height);
+          let D3 = x3.getImageData(0, 0, E3.width, E3.height);
+          d3.height = E3.height, d3.width = E3.width, T3(un4(D3.data, d3));
+        };
+      });
+      throw new Error("Input data provided is not supported - aborted tensor creation");
+    }
+    if (g3 !== void 0) return un4(g3, d3);
+    throw new Error("Input data provided is not supported - aborted tensor creation");
+  }, es2 = (a2, r4) => {
+    let { width: s3, height: f3, download: i3, dispose: p3 } = r4, g3 = [1, f3, s3, 4];
+    return new ie3({ location: "texture", type: "float32", texture: a2, dims: g3, download: i3, dispose: p3 });
+  }, ts2 = (a2, r4) => {
+    let { dataType: s3, dims: f3, download: i3, dispose: p3 } = r4;
+    return new ie3({ location: "gpu-buffer", type: s3 ?? "float32", gpuBuffer: a2, dims: f3, download: i3, dispose: p3 });
+  }, rs2 = (a2, r4) => {
+    let { dataType: s3, dims: f3, download: i3, dispose: p3 } = r4;
+    return new ie3({ location: "ml-tensor", type: s3 ?? "float32", mlTensor: a2, dims: f3, download: i3, dispose: p3 });
+  }, ns2 = (a2, r4, s3) => new ie3({ location: "cpu-pinned", type: a2, data: r4, dims: s3 ?? [r4.length] });
+});
+var it2;
+var Dt4;
+var as2;
+var ss2;
+var is2 = G7(() => {
+  "use strict";
+  it2 = /* @__PURE__ */ new Map([["float32", Float32Array], ["uint8", Uint8Array], ["int8", Int8Array], ["uint16", Uint16Array], ["int16", Int16Array], ["int32", Int32Array], ["bool", Uint8Array], ["float64", Float64Array], ["uint32", Uint32Array], ["int4", Uint8Array], ["uint4", Uint8Array]]), Dt4 = /* @__PURE__ */ new Map([[Float32Array, "float32"], [Uint8Array, "uint8"], [Int8Array, "int8"], [Uint16Array, "uint16"], [Int16Array, "int16"], [Int32Array, "int32"], [Float64Array, "float64"], [Uint32Array, "uint32"]]), as2 = false, ss2 = () => {
+    if (!as2) {
+      as2 = true;
+      let a2 = typeof BigInt64Array < "u" && BigInt64Array.from, r4 = typeof BigUint64Array < "u" && BigUint64Array.from, s3 = globalThis.Float16Array, f3 = typeof s3 < "u" && s3.from;
+      a2 && (it2.set("int64", BigInt64Array), Dt4.set(BigInt64Array, "int64")), r4 && (it2.set("uint64", BigUint64Array), Dt4.set(BigUint64Array, "uint64")), f3 ? (it2.set("float16", s3), Dt4.set(s3, "float16")) : it2.set("float16", Uint16Array);
+    }
+  };
+});
+var us2;
+var fs2;
+var cs2 = G7(() => {
+  "use strict";
+  tr4();
+  us2 = (a2) => {
+    let r4 = 1;
+    for (let s3 = 0; s3 < a2.length; s3++) {
+      let f3 = a2[s3];
+      if (typeof f3 != "number" || !Number.isSafeInteger(f3)) throw new TypeError(`dims[${s3}] must be an integer, got: ${f3}`);
+      if (f3 < 0) throw new RangeError(`dims[${s3}] must be a non-negative integer, got: ${f3}`);
+      r4 *= f3;
+    }
+    return r4;
+  }, fs2 = (a2, r4) => {
+    switch (a2.location) {
+      case "cpu":
+        return new ie3(a2.type, a2.data, r4);
+      case "cpu-pinned":
+        return new ie3({ location: "cpu-pinned", data: a2.data, type: a2.type, dims: r4 });
+      case "texture":
+        return new ie3({ location: "texture", texture: a2.texture, type: a2.type, dims: r4 });
+      case "gpu-buffer":
+        return new ie3({ location: "gpu-buffer", gpuBuffer: a2.gpuBuffer, type: a2.type, dims: r4 });
+      case "ml-tensor":
+        return new ie3({ location: "ml-tensor", mlTensor: a2.mlTensor, type: a2.type, dims: r4 });
+      default:
+        throw new Error(`tensorReshape: tensor location ${a2.location} is not supported`);
+    }
+  };
+});
+var ie3;
+var tr4 = G7(() => {
+  "use strict";
+  Ka2();
+  os2();
+  is2();
+  cs2();
+  ie3 = class {
+    constructor(r4, s3, f3) {
+      ss2();
+      let i3, p3;
+      if (typeof r4 == "object" && "location" in r4) switch (this.dataLocation = r4.location, i3 = r4.type, p3 = r4.dims, r4.location) {
+        case "cpu-pinned": {
+          let d3 = it2.get(i3);
+          if (!d3) throw new TypeError(`unsupported type "${i3}" to create tensor from pinned buffer`);
+          if (!(r4.data instanceof d3)) throw new TypeError(`buffer should be of type ${d3.name}`);
+          this.cpuData = r4.data;
+          break;
+        }
+        case "texture": {
+          if (i3 !== "float32") throw new TypeError(`unsupported type "${i3}" to create tensor from texture`);
+          this.gpuTextureData = r4.texture, this.downloader = r4.download, this.disposer = r4.dispose;
+          break;
+        }
+        case "gpu-buffer": {
+          if (i3 !== "float32" && i3 !== "float16" && i3 !== "int32" && i3 !== "int64" && i3 !== "uint32" && i3 !== "uint8" && i3 !== "bool" && i3 !== "uint4" && i3 !== "int4") throw new TypeError(`unsupported type "${i3}" to create tensor from gpu buffer`);
+          this.gpuBufferData = r4.gpuBuffer, this.downloader = r4.download, this.disposer = r4.dispose;
+          break;
+        }
+        case "ml-tensor": {
+          if (i3 !== "float32" && i3 !== "float16" && i3 !== "int32" && i3 !== "int64" && i3 !== "uint32" && i3 !== "uint64" && i3 !== "int8" && i3 !== "uint8" && i3 !== "bool" && i3 !== "uint4" && i3 !== "int4") throw new TypeError(`unsupported type "${i3}" to create tensor from MLTensor`);
+          this.mlTensorData = r4.mlTensor, this.downloader = r4.download, this.disposer = r4.dispose;
+          break;
+        }
+        default:
+          throw new Error(`Tensor constructor: unsupported location '${this.dataLocation}'`);
+      }
+      else {
+        let d3, b3;
+        if (typeof r4 == "string") if (i3 = r4, b3 = f3, r4 === "string") {
+          if (!Array.isArray(s3)) throw new TypeError("A string tensor's data must be a string array.");
+          d3 = s3;
+        } else {
+          let v3 = it2.get(r4);
+          if (v3 === void 0) throw new TypeError(`Unsupported tensor type: ${r4}.`);
+          if (Array.isArray(s3)) {
+            if (r4 === "float16" && v3 === Uint16Array || r4 === "uint4" || r4 === "int4") throw new TypeError(`Creating a ${r4} tensor from number array is not supported. Please use ${v3.name} as data.`);
+            r4 === "uint64" || r4 === "int64" ? d3 = v3.from(s3, BigInt) : d3 = v3.from(s3);
+          } else if (s3 instanceof v3) d3 = s3;
+          else if (s3 instanceof Uint8ClampedArray) if (r4 === "uint8") d3 = Uint8Array.from(s3);
+          else throw new TypeError("A Uint8ClampedArray tensor's data must be type of uint8");
+          else if (r4 === "float16" && s3 instanceof Uint16Array && v3 !== Uint16Array) d3 = new globalThis.Float16Array(s3.buffer, s3.byteOffset, s3.length);
+          else throw new TypeError(`A ${i3} tensor's data must be type of ${v3}`);
+        }
+        else if (b3 = s3, Array.isArray(r4)) {
+          if (r4.length === 0) throw new TypeError("Tensor type cannot be inferred from an empty array.");
+          let v3 = typeof r4[0];
+          if (v3 === "string") i3 = "string", d3 = r4;
+          else if (v3 === "boolean") i3 = "bool", d3 = Uint8Array.from(r4);
+          else throw new TypeError(`Invalid element type of data array: ${v3}.`);
+        } else if (r4 instanceof Uint8ClampedArray) i3 = "uint8", d3 = Uint8Array.from(r4);
+        else {
+          let v3 = Dt4.get(r4.constructor);
+          if (v3 === void 0) throw new TypeError(`Unsupported type for tensor data: ${r4.constructor}.`);
+          i3 = v3, d3 = r4;
+        }
+        if (b3 === void 0) b3 = [d3.length];
+        else if (!Array.isArray(b3)) throw new TypeError("A tensor's dims must be a number array");
+        p3 = b3, this.cpuData = d3, this.dataLocation = "cpu";
+      }
+      let g3 = us2(p3);
+      if (this.cpuData && g3 !== this.cpuData.length && !((i3 === "uint4" || i3 === "int4") && Math.ceil(g3 / 2) === this.cpuData.length)) throw new Error(`Tensor's size(${g3}) does not match data length(${this.cpuData.length}).`);
+      this.type = i3, this.dims = p3, this.size = g3;
+    }
+    static async fromImage(r4, s3) {
+      return Qa2(r4, s3);
+    }
+    static fromTexture(r4, s3) {
+      return es2(r4, s3);
+    }
+    static fromGpuBuffer(r4, s3) {
+      return ts2(r4, s3);
+    }
+    static fromMLTensor(r4, s3) {
+      return rs2(r4, s3);
+    }
+    static fromPinnedBuffer(r4, s3, f3) {
+      return ns2(r4, s3, f3);
+    }
+    toDataURL(r4) {
+      return Xa2(this, r4);
+    }
+    toImageData(r4) {
+      return Za2(this, r4);
+    }
+    get data() {
+      if (this.ensureValid(), !this.cpuData) throw new Error("The data is not on CPU. Use `getData()` to download GPU data to CPU, or use `texture` or `gpuBuffer` property to access the GPU data directly.");
+      return this.cpuData;
+    }
+    get location() {
+      return this.dataLocation;
+    }
+    get texture() {
+      if (this.ensureValid(), !this.gpuTextureData) throw new Error("The data is not stored as a WebGL texture.");
+      return this.gpuTextureData;
+    }
+    get gpuBuffer() {
+      if (this.ensureValid(), !this.gpuBufferData) throw new Error("The data is not stored as a WebGPU buffer.");
+      return this.gpuBufferData;
+    }
+    get mlTensor() {
+      if (this.ensureValid(), !this.mlTensorData) throw new Error("The data is not stored as a WebNN MLTensor.");
+      return this.mlTensorData;
+    }
+    async getData(r4) {
+      switch (this.ensureValid(), this.dataLocation) {
+        case "cpu":
+        case "cpu-pinned":
+          return this.data;
+        case "texture":
+        case "gpu-buffer":
+        case "ml-tensor": {
+          if (!this.downloader) throw new Error("The current tensor is not created with a specified data downloader.");
+          if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
+          try {
+            this.isDownloading = true;
+            let s3 = await this.downloader();
+            return this.downloader = void 0, this.dataLocation = "cpu", this.cpuData = s3, r4 && this.disposer && (this.disposer(), this.disposer = void 0), s3;
+          } finally {
+            this.isDownloading = false;
+          }
+        }
+        default:
+          throw new Error(`cannot get data from location: ${this.dataLocation}`);
+      }
+    }
+    dispose() {
+      if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
+      this.disposer && (this.disposer(), this.disposer = void 0), this.cpuData = void 0, this.gpuTextureData = void 0, this.gpuBufferData = void 0, this.mlTensorData = void 0, this.downloader = void 0, this.isDownloading = void 0, this.dataLocation = "none";
+    }
+    ensureValid() {
+      if (this.dataLocation === "none") throw new Error("The tensor is disposed.");
+    }
+    reshape(r4) {
+      if (this.ensureValid(), this.downloader || this.disposer) throw new Error("Cannot reshape a tensor that owns GPU resource.");
+      return fs2(this, r4);
+    }
+  };
+});
+var Ie2;
+var fn4 = G7(() => {
+  "use strict";
+  tr4();
+  Ie2 = ie3;
+});
+var rr4;
+var ds2 = G7(() => {
+  "use strict";
+  Qt5();
+  sn4();
+  fn4();
+  er4();
+  rr4 = class a2 {
+    constructor(r4, s3) {
+      this.handler = r4, this.backend = s3;
+    }
+    async run(r4, s3, f3) {
+      xe2(), Ye2("InferenceSession.run");
+      let i3 = {}, p3 = {};
+      if (typeof r4 != "object" || r4 === null || r4 instanceof Ie2 || Array.isArray(r4)) throw new TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");
+      let g3 = true;
+      if (typeof s3 == "object") {
+        if (s3 === null) throw new TypeError("Unexpected argument[1]: cannot be null.");
+        if (s3 instanceof Ie2) throw new TypeError("'fetches' cannot be a Tensor");
+        if (Array.isArray(s3)) {
+          if (s3.length === 0) throw new TypeError("'fetches' cannot be an empty array.");
+          g3 = false;
+          for (let T3 of s3) {
+            if (typeof T3 != "string") throw new TypeError("'fetches' must be a string array or an object.");
+            if (this.outputNames.indexOf(T3) === -1) throw new RangeError(`'fetches' contains invalid output name: ${T3}.`);
+            i3[T3] = null;
+          }
+          if (typeof f3 == "object" && f3 !== null) p3 = f3;
+          else if (typeof f3 < "u") throw new TypeError("'options' must be an object.");
+        } else {
+          let T3 = false, S3 = Object.getOwnPropertyNames(s3);
+          for (let E3 of this.outputNames) if (S3.indexOf(E3) !== -1) {
+            let x3 = s3[E3];
+            (x3 === null || x3 instanceof Ie2) && (T3 = true, g3 = false, i3[E3] = x3);
+          }
+          if (T3) {
+            if (typeof f3 == "object" && f3 !== null) p3 = f3;
+            else if (typeof f3 < "u") throw new TypeError("'options' must be an object.");
+          } else p3 = s3;
+        }
+      } else if (typeof s3 < "u") throw new TypeError("Unexpected argument[1]: must be 'fetches' or 'options'.");
+      for (let T3 of this.inputNames) if (typeof r4[T3] > "u") throw new Error(`input '${T3}' is missing in 'feeds'.`);
+      if (g3) for (let T3 of this.outputNames) i3[T3] = null;
+      let d3;
+      if (p3.activeLoraAdapters !== void 0) {
+        if (!Array.isArray(p3.activeLoraAdapters)) throw new TypeError("'activeLoraAdapters' must be an array.");
+        d3 = p3.activeLoraAdapters.map((T3) => {
+          if (!(T3 instanceof wt4)) throw new TypeError("'activeLoraAdapters' must be an array of LoraAdapter objects.");
+          if (T3.backend !== this.backend) throw new Error("LoRA adapter was created by a different backend than the session.");
+          return T3.handler;
+        });
+      }
+      let b3 = await this.handler.run(r4, i3, p3, d3), v3 = {};
+      for (let T3 in b3) if (Object.hasOwnProperty.call(b3, T3)) {
+        let S3 = b3[T3];
+        S3 instanceof Ie2 ? v3[T3] = S3 : v3[T3] = new Ie2(S3.type, S3.data, S3.dims);
+      }
+      return Je2("InferenceSession.run"), Le2(), v3;
+    }
+    async release() {
+      return this.handler.dispose();
+    }
+    static async create(r4, s3, f3, i3) {
+      xe2(), Ye2("InferenceSession.create");
+      let p3, g3 = {};
+      if (typeof r4 == "string") {
+        if (p3 = r4, typeof s3 == "object" && s3 !== null) g3 = s3;
+        else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
+      } else if (r4 instanceof Uint8Array) {
+        if (p3 = r4, typeof s3 == "object" && s3 !== null) g3 = s3;
+        else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
+      } else if (r4 instanceof ArrayBuffer || typeof SharedArrayBuffer < "u" && r4 instanceof SharedArrayBuffer) {
+        let T3 = r4, S3 = 0, E3 = r4.byteLength;
+        if (typeof s3 == "object" && s3 !== null) g3 = s3;
+        else if (typeof s3 == "number") {
+          if (S3 = s3, !Number.isSafeInteger(S3)) throw new RangeError("'byteOffset' must be an integer.");
+          if (S3 < 0 || S3 >= T3.byteLength) throw new RangeError(`'byteOffset' is out of range [0, ${T3.byteLength}).`);
+          if (E3 = r4.byteLength - S3, typeof f3 == "number") {
+            if (E3 = f3, !Number.isSafeInteger(E3)) throw new RangeError("'byteLength' must be an integer.");
+            if (E3 <= 0 || S3 + E3 > T3.byteLength) throw new RangeError(`'byteLength' is out of range (0, ${T3.byteLength - S3}].`);
+            if (typeof i3 == "object" && i3 !== null) g3 = i3;
+            else if (typeof i3 < "u") throw new TypeError("'options' must be an object.");
+          } else if (typeof f3 < "u") throw new TypeError("'byteLength' must be a number.");
+        } else if (typeof s3 < "u") throw new TypeError("'options' must be an object.");
+        p3 = new Uint8Array(T3, S3, E3);
+      } else throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
+      let [d3, b3] = await Ga2(g3), v3 = await d3.createInferenceSessionHandler(p3, b3);
+      return Je2("InferenceSession.create"), Le2(), new a2(v3, d3);
+    }
+    startProfiling() {
+      this.handler.startProfiling();
+    }
+    endProfiling() {
+      this.handler.endProfiling();
+    }
+    get inputNames() {
+      return this.handler.inputNames;
+    }
+    get outputNames() {
+      return this.handler.outputNames;
+    }
+    get inputMetadata() {
+      return this.handler.inputMetadata;
+    }
+    get outputMetadata() {
+      return this.handler.outputMetadata;
+    }
+  };
+});
+var Pc2;
+var ls2 = G7(() => {
+  "use strict";
+  ds2();
+  Pc2 = rr4;
+});
+var Uc2;
+var ps2 = G7(() => {
+  "use strict";
+  sn4();
+  Uc2 = wt4;
+});
+var ms2 = G7(() => {
+  "use strict";
+});
+var hs2 = G7(() => {
+  "use strict";
+});
+var bs2 = G7(() => {
+  "use strict";
+});
+var gs2 = G7(() => {
+  "use strict";
+});
+var cn4 = {};
+Mt5(cn4, { InferenceSession: () => Pc2, LoraAdapter: () => Uc2, TRACE: () => Ya2, TRACE_EVENT_BEGIN: () => Ye2, TRACE_EVENT_END: () => Je2, TRACE_FUNC_BEGIN: () => xe2, TRACE_FUNC_END: () => Le2, Tensor: () => Ie2, env: () => K7, registerBackend: () => st2 });
+var We2 = G7(() => {
+  "use strict";
+  za2();
+  qa2();
+  ls2();
+  ps2();
+  fn4();
+  ms2();
+  hs2();
+  er4();
+  bs2();
+  gs2();
+});
+var nr4 = G7(() => {
+  "use strict";
+});
+var Ts2 = {};
+Mt5(Ts2, { default: () => _c2 });
+var ws2;
+var vs2;
+var _c2;
+var Es2 = G7(() => {
+  "use strict";
+  dn4();
+  Xe2();
+  or4();
+  ws2 = "ort-wasm-proxy-worker", vs2 = globalThis.self?.name === ws2;
+  vs2 && (self.onmessage = (a2) => {
+    let { type: r4, in: s3 } = a2.data;
+    try {
+      switch (r4) {
+        case "init-wasm":
+          ar4(s3.wasm).then(() => {
+            sr4(s3).then(() => {
+              postMessage({ type: r4 });
+            }, (f3) => {
+              postMessage({ type: r4, err: f3 });
+            });
+          }, (f3) => {
+            postMessage({ type: r4, err: f3 });
+          });
+          break;
+        case "init-ep": {
+          let { epName: f3, env: i3 } = s3;
+          ir4(i3, f3).then(() => {
+            postMessage({ type: r4 });
+          }, (p3) => {
+            postMessage({ type: r4, err: p3 });
+          });
+          break;
+        }
+        case "copy-from": {
+          let { buffer: f3 } = s3, i3 = Pt5(f3);
+          postMessage({ type: r4, out: i3 });
+          break;
+        }
+        case "create": {
+          let { model: f3, options: i3 } = s3;
+          ur4(f3, i3).then((p3) => {
+            postMessage({ type: r4, out: p3 });
+          }, (p3) => {
+            postMessage({ type: r4, err: p3 });
+          });
+          break;
+        }
+        case "release":
+          fr4(s3), postMessage({ type: r4 });
+          break;
+        case "run": {
+          let { sessionId: f3, inputIndices: i3, inputs: p3, outputIndices: g3, options: d3 } = s3;
+          cr4(f3, i3, p3, g3, new Array(g3.length).fill(null), d3).then((b3) => {
+            b3.some((v3) => v3[3] !== "cpu") ? postMessage({ type: r4, err: "Proxy does not support non-cpu tensor location." }) : postMessage({ type: r4, out: b3 }, lr4([...p3, ...b3]));
+          }, (b3) => {
+            postMessage({ type: r4, err: b3 });
+          });
+          break;
+        }
+        case "end-profiling":
+          dr4(s3), postMessage({ type: r4 });
+          break;
+        default:
+      }
+    } catch (f3) {
+      postMessage({ type: r4, err: f3 });
+    }
+  });
+  _c2 = vs2 ? null : (a2) => new Worker(a2 ?? ge2, { type: "module", name: ws2 });
+});
+var As2 = {};
+Mt5(As2, { default: () => Rc2 });
+async function Ss2(a2 = {}) {
+  var r4 = a2, s3 = !!globalThis.window, f3 = !!globalThis.WorkerGlobalScope, i3 = f3 && self.name?.startsWith("em-pthread");
+  r4.mountExternalData = (e14, t) => {
+    e14.startsWith("./") && (e14 = e14.substring(2)), (r4.md || (r4.md = /* @__PURE__ */ new Map())).set(e14, t);
+  }, r4.unmountExternalData = () => {
+    delete r4.md, delete r4.af, delete r4.$e, delete r4.bf;
+  }, globalThis.SharedArrayBuffer ?? new WebAssembly.Memory({ initial: 0, maximum: 0, shared: true }).buffer.constructor;
+  let p3 = () => {
+    let e14 = (t) => (...n3) => {
+      let o3 = Me2;
+      return n3 = t(...n3), Me2 != o3 ? new Promise((u3, c2) => {
+        Wr4 = { resolve: u3, reject: c2 };
+      }) : n3;
+    };
+    ((t) => {
+      for (let n3 of t) r4[n3] = e14(r4[n3]);
+    })("_OrtAppendExecutionProvider _OrtAppendExecutionProviderV2 _OrtCreateSession _OrtRun _OrtRunWithBinding _OrtBindInput".split(" ")), typeof jsepRunAsync < "u" && (r4._OrtRun = jsepRunAsync(r4._OrtRun), r4._OrtRunWithBinding = jsepRunAsync(r4._OrtRunWithBinding)), p3 = void 0;
+  };
+  r4.asyncInit = () => {
+    p3?.();
+  };
+  var g3, d3, b3 = (e14, t) => {
+    throw t;
+  }, v3 = import.meta.url, T3 = "";
+  if (s3 || f3) {
+    try {
+      T3 = new URL(".", v3).href;
+    } catch {
+    }
+    f3 && (d3 = (e14) => {
+      var t = new XMLHttpRequest();
+      return t.open("GET", e14, false), t.responseType = "arraybuffer", t.send(null), new Uint8Array(t.response);
+    }), g3 = async (e14) => {
+      if (J6(e14)) return new Promise((n3, o3) => {
+        var u3 = new XMLHttpRequest();
+        u3.open("GET", e14, true), u3.responseType = "arraybuffer", u3.onload = () => {
+          u3.status == 200 || u3.status == 0 && u3.response ? n3(u3.response) : o3(u3.status);
+        }, u3.onerror = o3, u3.send(null);
+      });
+      var t = await fetch(e14, { credentials: "same-origin" });
+      if (t.ok) return t.arrayBuffer();
+      throw Error(t.status + " : " + t.url);
+    };
+  }
+  var S3, E3, x3, L4, D3, H6, B5 = console.log.bind(console), O3 = console.error.bind(console), Y7 = B5, R4 = O3, V6 = false, J6 = (e14) => e14.startsWith("file://");
+  function l3() {
+    je3.buffer != ee3.buffer && de3();
+  }
+  if (i3) {
+    let e14 = function(t) {
+      try {
+        var n3 = t.data, o3 = n3.gd;
+        if (o3 === "load") {
+          let u3 = [];
+          self.onmessage = (c2) => u3.push(c2), H6 = () => {
+            postMessage({ gd: "loaded" });
+            for (let c2 of u3) e14(c2);
+            self.onmessage = e14;
+          };
+          for (let c2 of n3.Ce) r4[c2] && !r4[c2].proxy || (r4[c2] = (...h3) => {
+            postMessage({ gd: "callHandler", Be: c2, args: h3 });
+          }, c2 == "print" && (Y7 = r4[c2]), c2 == "printErr" && (R4 = r4[c2]));
+          je3 = n3.Ue, de3(), E3 = n3.Ve, pt3(), Zt5();
+        } else if (o3 === "run") {
+          (function(u3) {
+            var c2 = (l3(), w3)[u3 + 52 >>> 2 >>> 0];
+            u3 = (l3(), w3)[u3 + 56 >>> 2 >>> 0], Ho2(c2, c2 - u3), U7(c2);
+          })(n3.cd), Zr3(n3.cd, 0, 0, 1, 0, 0), xn4(), Rr4(n3.cd), Q7 || (Io2(), Q7 = true);
+          try {
+            gi3(n3.He, n3.rd);
+          } catch (u3) {
+            if (u3 != "unwind") throw u3;
+          }
+        } else n3.target !== "setimmediate" && (o3 === "checkMailbox" ? Q7 && Gt5() : o3 && (R4(`worker: received unknown command ${o3}`), R4(n3)));
+      } catch (u3) {
+        throw Go2(), u3;
+      }
+    };
+    var dd2 = e14, Q7 = false;
+    self.onunhandledrejection = (t) => {
+      throw t.reason || t;
+    }, self.onmessage = e14;
+  }
+  var ee3, te3, De2, Be2, M4, w3, ne3, Ee3, P3, ce3, Ke2, X7 = false;
+  function de3() {
+    var e14 = je3.buffer;
+    r4.HEAP8 = ee3 = new Int8Array(e14), De2 = new Int16Array(e14), r4.HEAPU8 = te3 = new Uint8Array(e14), Be2 = new Uint16Array(e14), r4.HEAP32 = M4 = new Int32Array(e14), r4.HEAPU32 = w3 = new Uint32Array(e14), ne3 = new Float32Array(e14), Ee3 = new Float64Array(e14), P3 = new BigInt64Array(e14), ce3 = new BigUint64Array(e14);
+  }
+  function re3() {
+    X7 = true, i3 ? H6() : ke3.ic();
+  }
+  function Z7(e14) {
+    throw R4(e14 = "Aborted(" + e14 + ")"), V6 = true, e14 = new WebAssembly.RuntimeError(e14 + ". Build with -sASSERTIONS for more info."), D3?.(e14), e14;
+  }
+  function Or4() {
+    return { a: { qa: $f, f: yi3, E: wi3, j: vi3, p: Ti3, l: Ei3, fa: Si3, b: Ai3, da: xi3, hc: Cn4, r: Li3, ea: _n4, Wa: Rn4, dc: Nn4, fc: kn4, Xa: Wn4, Ua: Fn4, Na: Gn4, Ta: $n4, oa: zn4, ec: Vn4, bc: jn4, Va: Hn4, cc: qn4, ab: Ii3, Da: Oi3, Yb: Mi3, Wb: Di3, Ca: Ui2, O: _i3, K: Ri3, Xb: Ni3, ka: Vi3, Zb: ji3, Qa: Hi2, $b: Yi2, Ga: Ji2, Ub: Xi2, Ea: Zi2, Pa: Rr4, Za: Ki2, V: ru2, n: iu2, c: Ur4, sb: uu2, w: fu2, N: cu2, B: du2, k: lu2, o: to2, tb: pu2, J: mu2, T: hu2, g: bu2, u: gu2, m: yu2, i: wu2, Ka: vu2, La: Tu2, Ma: Eu2, Ia: ao2, Ja: so2, Vb: io2, cb: Au2, $a: Iu2, U: Bu2, rb: Ou2, Fa: Mu2, _a: xu2, Z: Cu2, Ya: Du2, ac: Pu2, I: Su2, fb: Uu2, $: _u2, pa: Ht5, _b: Nu2, eb: Ru2, db: ku2, nb: Zu2, A: Ku2, sa: Qu2, ra: ef2, pb: tf2, _: rf2, v: nf2, mb: of2, lb: af2, kb: sf2, ob: uf2, ib: ff2, hb: cf2, gb: df2, Ra: wo2, Sa: vo2, gc: Qe2, Y: To2, Ha: Eo2, ma: So2, Oa: Ao2, la: xo2, Hb: Ic2, va: Tc2, Ib: Lc2, wa: vc2, H: ic2, e: Hf2, s: Vf2, x: zf2, D: nc2, Kb: gc2, W: bc2, z: Xf2, xa: yc2, ba: Ec2, ha: hc2, Lb: mc2, Ba: Yf2, za: fc2, Nb: dc2, ya: pc2, Ob: cc2, ua: xc2, ca: wc2, d: jf2, C: Jf2, q: qf2, Gb: Bc2, t: Kf2, y: ac2, F: Zf2, G: Qf2, L: sc2, Pb: uc2, R: Sc2, ia: rc2, aa: Ac2, Rb: tc2, Aa: ec3, Mb: lc2, Qb: oc2, h: pf2, a: je3, bb: ye2, Jb: mf2, X: hf2, M: bf2, na: gf2, Fb: yf2, ja: wf2, S: vf2, Cb: Tf2, Db: Ef2, xb: Sf2, yb: Af2, P: xf2, zb: Lf2, Ab: If2, ta: Bf2, Tb: Of2, qb: Mf2, Q: Cf2, jb: Df2, Eb: Pf2, ub: Uf2, vb: Rf2, wb: Nf2, ga: kf2, Bb: Wf2, Sb: Ff2 } };
+  }
+  async function pt3() {
+    function e14(o3, u3) {
+      var c2 = ke3 = o3.exports;
+      o3 = {};
+      for (let [h3, m3] of Object.entries(c2)) typeof m3 == "function" ? (c2 = Qi2(m3), o3[h3] = c2) : o3[h3] = m3;
+      return ke3 = o3, ke3 = function() {
+        var h3 = ke3, m3 = (A4) => (F4) => A4(F4) >>> 0, y3 = (A4) => () => A4() >>> 0;
+        return (h3 = Object.assign({}, h3)).jc = m3(h3.jc), h3.Uc = y3(h3.Uc), h3.Wc = m3(h3.Wc), h3.Id = /* @__PURE__ */ ((A4) => (F4, j4) => A4(F4, j4) >>> 0)(h3.Id), h3.Nd = m3(h3.Nd), h3.Od = y3(h3.Od), h3.Sd = m3(h3.Sd), h3;
+      }(), Sn4.push(ke3.zd), Lo2 = (o3 = ke3).jc, Io2 = o3.kc, r4._OrtInit = o3.lc, r4._OrtGetLastError = o3.mc, r4._OrtCreateSessionOptions = o3.nc, r4._OrtAppendExecutionProvider = o3.oc, r4._OrtGetEpDevices = o3.pc, r4._OrtEpDevice_EpName = o3.qc, r4._OrtAppendExecutionProviderV2 = o3.rc, r4._OrtAddFreeDimensionOverride = o3.sc, r4._OrtAddSessionConfigEntry = o3.tc, r4._OrtReleaseSessionOptions = o3.uc, r4._OrtCreateSession = o3.vc, r4._OrtReleaseSession = o3.wc, r4._OrtGetInputOutputCount = o3.xc, r4._OrtGetInputOutputMetadata = o3.yc, r4._OrtFree = o3.zc, r4._OrtCreateTensor = o3.Ac, r4._OrtGetTensorData = o3.Bc, r4._OrtReleaseTensor = o3.Cc, r4._OrtCreateLoraAdapter = o3.Dc, r4._OrtReleaseLoraAdapter = o3.Ec, r4._OrtCreateRunOptions = o3.Fc, r4._OrtAddRunConfigEntry = o3.Gc, r4._OrtRunOptionsAddActiveLoraAdapter = o3.Hc, r4._OrtReleaseRunOptions = o3.Ic, r4._OrtCreateBinding = o3.Jc, r4._OrtBindInput = o3.Kc, r4._OrtBindOutput = o3.Lc, r4._OrtClearBoundOutputs = o3.Mc, r4._OrtReleaseBinding = o3.Nc, r4._OrtRunWithBinding = o3.Oc, r4._OrtRun = o3.Pc, r4._OrtEndProfiling = o3.Qc, Bo2 = r4._OrtCreateWebGpuInstance = o3.Rc, r4._wgpuCreateInstance = o3.Sc, jr4 = r4._OrtGetWebGpuDevice = o3.Tc, Jt5 = o3.Uc, ve2 = r4._free = o3.Vc, nt2 = r4._malloc = o3.Wc, Oo2 = r4._wgpuBufferRelease = o3.Xc, Mo2 = o3.Yc, Co2 = o3.Zc, Do2 = o3._c, Po2 = o3.$c, Uo2 = o3.ad, _o2 = o3.dd, Ro2 = o3.ed, No2 = o3.od, ko2 = o3.pd, Wo2 = o3.qd, Hr4 = o3.sd, qr4 = o3.td, Yr3 = o3.ud, Jr4 = o3.vd, Bt5 = o3.wd, Xr3 = o3.xd, Fo2 = o3.yd, Zr3 = o3.Bd, Go2 = o3.Cd, $o2 = o3.Dd, zo2 = o3.Ed, Kr4 = o3.Fd, Vo2 = o3.Gd, jo2 = o3.Hd, Qr3 = o3.Id, W7 = o3.Jd, Ot5 = o3.Kd, Ho2 = o3.Ld, U7 = o3.Md, Xt5 = o3.Nd, _3 = o3.Od, qo2 = o3.Pd, en5 = o3.Qd, Yo2 = o3.Rd, Jo2 = o3.Sd, Xo2 = o3.Td, tn5 = o3.Ud, Zo2 = o3.Vd, Ko2 = o3.Wd, Qo2 = o3.Xd, ea2 = o3.Yd, ta2 = o3.Zd, ra2 = o3._d, na2 = o3.$d, oa2 = o3.ae, aa2 = o3.be, sa2 = o3.ce, ia2 = o3.de, ua2 = o3.ee, fa2 = o3.fe, ca2 = o3.ge, da2 = o3.he, la2 = o3.ie, pa2 = o3.je, ma2 = o3.ke, ha2 = o3.le, ba2 = o3.me, ga2 = o3.oe, ya = o3.pe, wa2 = o3.qe, va2 = o3.re, Ta2 = o3.se, Ea2 = o3.te, Sa2 = o3.ue, Aa2 = o3.Ie, xa2 = o3.Je, La2 = o3.Ke, Ia2 = o3.Le, Ba2 = o3.Me, Oa2 = o3.Ne, Ma2 = o3.Oe, Ca2 = o3.Pe, Da2 = o3.Qe, Pa2 = o3.Re, Ua2 = o3.Te, _a3 = o3.vf, Ra2 = o3.wf, Na2 = o3.xf, ka2 = o3.yf, E3 = u3, ke3;
+    }
+    var t, n3 = Or4();
+    return r4.instantiateWasm ? new Promise((o3) => {
+      r4.instantiateWasm(n3, (u3, c2) => {
+        o3(e14(u3, c2));
+      });
+    }) : i3 ? e14(new WebAssembly.Instance(E3, Or4()), E3) : (Ke2 ??= r4.locateFile ? r4.locateFile ? r4.locateFile("ort-wasm-simd-threaded.asyncify.wasm", T3) : T3 + "ort-wasm-simd-threaded.asyncify.wasm" : new URL("ort-wasm-simd-threaded.asyncify.wasm", import.meta.url).href, t = await async function(o3) {
+      var u3 = Ke2;
+      if (!S3 && !J6(u3)) try {
+        var c2 = fetch(u3, { credentials: "same-origin" });
+        return await WebAssembly.instantiateStreaming(c2, o3);
+      } catch (h3) {
+        R4(`wasm streaming compile failed: ${h3}`), R4("falling back to ArrayBuffer instantiation");
+      }
+      return async function(h3, m3) {
+        try {
+          var y3 = await async function(A4) {
+            if (!S3) try {
+              var F4 = await g3(A4);
+              return new Uint8Array(F4);
+            } catch {
+            }
+            if (A4 == Ke2 && S3) A4 = new Uint8Array(S3);
+            else {
+              if (!d3) throw "both async and sync fetching of the wasm failed";
+              A4 = d3(A4);
+            }
+            return A4;
+          }(h3);
+          return await WebAssembly.instantiate(y3, m3);
+        } catch (A4) {
+          R4(`failed to asynchronously prepare wasm: ${A4}`), Z7(A4);
+        }
+      }(u3, o3);
+    }(n3), e14(t.instance, t.module));
+  }
+  class $e2 {
+    name = "ExitStatus";
+    constructor(t) {
+      this.message = `Program terminated with exit(${t})`, this.status = t;
+    }
+  }
+  var xt4 = (e14) => {
+    e14.terminate(), e14.onmessage = () => {
+    };
+  }, kt5 = [], be2 = 0, he2 = null, ze2 = (e14) => {
+    Pe2.length == 0 && (In4(), Ln4(Pe2[0]));
+    var t = Pe2.pop();
+    if (!t) return 6;
+    Lt5.push(t), et3[e14.cd] = t, t.cd = e14.cd;
+    var n3 = { gd: "run", He: e14.Ge, rd: e14.rd, cd: e14.cd };
+    return t.postMessage(n3, e14.we), 0;
+  }, k3 = 0, N4 = (e14, t, ...n3) => {
+    var o3, u3 = 16 * n3.length, c2 = _3(), h3 = Xt5(u3), m3 = h3 >>> 3;
+    for (o3 of n3) typeof o3 == "bigint" ? ((l3(), P3)[m3++ >>> 0] = 1n, (l3(), P3)[m3++ >>> 0] = o3) : ((l3(), P3)[m3++ >>> 0] = 0n, (l3(), Ee3)[m3++ >>> 0] = o3);
+    return e14 = $o2(e14, 0, u3, h3, t), U7(c2), e14;
+  };
+  function ye2(e14) {
+    if (i3) return N4(0, 1, e14);
+    if (x3 = e14, !(0 < k3)) {
+      for (var t of Lt5) xt4(t);
+      for (t of Pe2) xt4(t);
+      Pe2 = [], Lt5 = [], et3 = {}, V6 = true;
+    }
+    b3(0, new $e2(e14));
+  }
+  function Ve2(e14) {
+    if (i3) return N4(1, 0, e14);
+    Qe2(e14);
+  }
+  var Qe2 = (e14) => {
+    if (x3 = e14, i3) throw Ve2(e14), "unwind";
+    ye2(e14);
+  }, Pe2 = [], Lt5 = [], Sn4 = [], et3 = {}, An4 = (e14) => {
+    var t = e14.cd;
+    delete et3[t], Pe2.push(e14), Lt5.splice(Lt5.indexOf(e14), 1), e14.cd = 0, zo2(t);
+  };
+  function xn4() {
+    Sn4.forEach((e14) => e14());
+  }
+  var Ln4 = (e14) => new Promise((t) => {
+    e14.onmessage = (u3) => {
+      var c2 = u3.data;
+      if (u3 = c2.gd, c2.nd && c2.nd != Jt5()) {
+        var h3 = et3[c2.nd];
+        h3 ? h3.postMessage(c2, c2.we) : R4(`Internal error! Worker sent a message "${u3}" to target pthread ${c2.nd}, but that thread no longer exists!`);
+      } else u3 === "checkMailbox" ? Gt5() : u3 === "spawnThread" ? ze2(c2) : u3 === "cleanupThread" ? le3(() => {
+        An4(et3[c2.Se]);
+      }) : u3 === "loaded" ? (e14.loaded = true, t(e14)) : c2.target === "setimmediate" ? e14.postMessage(c2) : u3 === "uncaughtException" ? e14.onerror(c2.error) : u3 === "callHandler" ? r4[c2.Be](...c2.args) : u3 && R4(`worker sent an unknown command ${u3}`);
+    }, e14.onerror = (u3) => {
+      throw R4(`worker sent an error! ${u3.filename}:${u3.lineno}: ${u3.message}`), u3;
+    };
+    var n3, o3 = [];
+    for (n3 of []) r4.propertyIsEnumerable(n3) && o3.push(n3);
+    e14.postMessage({ gd: "load", Ce: o3, Ue: je3, Ve: E3 });
+  });
+  function In4() {
+    var e14 = new Worker((() => {
+      let t = URL;
+      return import.meta.url > "file:" && import.meta.url < "file;" ? new t("ort.webgpu.bundle.min.mjs", import.meta.url) : new URL(import.meta.url);
+    })(), { type: "module", workerData: "em-pthread", name: "em-pthread" });
+    Pe2.push(e14);
+  }
+  var je3, gi3 = (e14, t) => {
+    k3 = 0, e14 = tn5(e14, t), 0 < k3 ? x3 = e14 : Kr4(e14);
+  }, Wt5 = [], Ft5 = 0, ae3 = (e14) => -9007199254740992 > e14 || 9007199254740992 < e14 ? NaN : Number(e14);
+  function yi3(e14) {
+    var t = new Mr4(e14 >>>= 0);
+    return (l3(), ee3)[t.hd + 12 >>> 0] == 0 && (Bn4(t, true), Ft5--), On4(t, false), Wt5.push(t), Jo2(e14);
+  }
+  var mt3 = 0, wi3 = () => {
+    W7(0, 0);
+    var e14 = Wt5.pop();
+    qo2(e14.Ad), mt3 = 0;
+  };
+  function Bn4(e14, t) {
+    t = t ? 1 : 0, (l3(), ee3)[e14.hd + 12 >>> 0] = t;
+  }
+  function On4(e14, t) {
+    t = t ? 1 : 0, (l3(), ee3)[e14.hd + 13 >>> 0] = t;
+  }
+  class Mr4 {
+    constructor(t) {
+      this.Ad = t, this.hd = t - 24;
+    }
+  }
+  var Cr4 = (e14) => {
+    var t = mt3;
+    if (!t) return Ot5(0), 0;
+    var n3 = new Mr4(t);
+    (l3(), w3)[n3.hd + 16 >>> 2 >>> 0] = t;
+    var o3 = (l3(), w3)[n3.hd + 4 >>> 2 >>> 0];
+    if (!o3) return Ot5(0), t;
+    for (var u3 of e14) {
+      if (u3 === 0 || u3 === o3) break;
+      if (Yo2(u3, o3, n3.hd + 16)) return Ot5(u3), t;
+    }
+    return Ot5(o3), t;
+  };
+  function vi3() {
+    return Cr4([]);
+  }
+  function Ti3(e14) {
+    return Cr4([e14 >>> 0]);
+  }
+  function Ei3(e14, t, n3, o3) {
+    return Cr4([e14 >>> 0, t >>> 0, n3 >>> 0, o3 >>> 0]);
+  }
+  var Si3 = () => {
+    var e14 = Wt5.pop();
+    e14 || Z7("no exception to throw");
+    var t = e14.Ad;
+    throw (l3(), ee3)[e14.hd + 13 >>> 0] == 0 && (Wt5.push(e14), On4(e14, true), Bn4(e14, false), Ft5++), en5(t), mt3 = t;
+  };
+  function Ai3(e14, t, n3) {
+    var o3 = new Mr4(e14 >>>= 0);
+    throw t >>>= 0, n3 >>>= 0, (l3(), w3)[o3.hd + 16 >>> 2 >>> 0] = 0, (l3(), w3)[o3.hd + 4 >>> 2 >>> 0] = t, (l3(), w3)[o3.hd + 8 >>> 2 >>> 0] = n3, en5(e14), Ft5++, mt3 = e14;
+  }
+  var xi3 = () => Ft5;
+  function Mn4(e14, t, n3, o3) {
+    return i3 ? N4(2, 1, e14, t, n3, o3) : Cn4(e14, t, n3, o3);
+  }
+  function Cn4(e14, t, n3, o3) {
+    if (e14 >>>= 0, t >>>= 0, n3 >>>= 0, o3 >>>= 0, !globalThis.SharedArrayBuffer) return 6;
+    var u3 = [];
+    return i3 && u3.length === 0 ? Mn4(e14, t, n3, o3) : (e14 = { Ge: n3, cd: e14, rd: o3, we: u3 }, i3 ? (e14.gd = "spawnThread", postMessage(e14, u3), 0) : ze2(e14));
+  }
+  function Li3(e14) {
+    throw mt3 ||= e14 >>> 0, mt3;
+  }
+  var Dn4 = globalThis.TextDecoder && new TextDecoder(), Pn4 = (e14, t, n3, o3) => {
+    if (n3 = t + n3, o3) return n3;
+    for (; e14[t] && !(t >= n3); ) ++t;
+    return t;
+  }, Un4 = (e14, t = 0, n3, o3) => {
+    if (16 < (n3 = Pn4(e14, t >>>= 0, n3, o3)) - t && e14.buffer && Dn4) return Dn4.decode(e14.buffer instanceof ArrayBuffer ? e14.subarray(t, n3) : e14.slice(t, n3));
+    for (o3 = ""; t < n3; ) {
+      var u3 = e14[t++];
+      if (128 & u3) {
+        var c2 = 63 & e14[t++];
+        if ((224 & u3) == 192) o3 += String.fromCharCode((31 & u3) << 6 | c2);
+        else {
+          var h3 = 63 & e14[t++];
+          65536 > (u3 = (240 & u3) == 224 ? (15 & u3) << 12 | c2 << 6 | h3 : (7 & u3) << 18 | c2 << 12 | h3 << 6 | 63 & e14[t++]) ? o3 += String.fromCharCode(u3) : (u3 -= 65536, o3 += String.fromCharCode(55296 | u3 >> 10, 56320 | 1023 & u3));
+        }
+      } else o3 += String.fromCharCode(u3);
+    }
+    return o3;
+  }, ht3 = (e14, t, n3) => (e14 >>>= 0) ? Un4((l3(), te3), e14, t, n3) : "";
+  function _n4(e14, t, n3) {
+    return i3 ? N4(3, 1, e14, t, n3) : 0;
+  }
+  function Rn4(e14, t) {
+    if (i3) return N4(4, 1, e14, t);
+  }
+  function Nn4(e14, t) {
+    if (i3) return N4(5, 1, e14, t);
+  }
+  function kn4(e14, t, n3) {
+    if (i3) return N4(6, 1, e14, t, n3);
+  }
+  function Wn4(e14, t, n3) {
+    return i3 ? N4(7, 1, e14, t, n3) : 0;
+  }
+  function Fn4(e14, t) {
+    if (i3) return N4(8, 1, e14, t);
+  }
+  function Gn4(e14, t, n3) {
+    if (i3) return N4(9, 1, e14, t, n3);
+  }
+  function $n4(e14, t, n3, o3) {
+    if (i3) return N4(10, 1, e14, t, n3, o3);
+  }
+  function zn4(e14, t, n3, o3) {
+    if (i3) return N4(11, 1, e14, t, n3, o3);
+  }
+  function Vn4(e14, t, n3, o3) {
+    if (i3) return N4(12, 1, e14, t, n3, o3);
+  }
+  function jn4(e14) {
+    if (i3) return N4(13, 1, e14);
+  }
+  function Hn4(e14, t) {
+    if (i3) return N4(14, 1, e14, t);
+  }
+  function qn4(e14, t, n3) {
+    if (i3) return N4(15, 1, e14, t, n3);
+  }
+  var Ii3 = () => Z7(""), Oe3 = (e14) => {
+    e14 >>>= 0;
+    for (var t = ""; ; ) {
+      var n3 = (l3(), te3)[e14++ >>> 0];
+      if (!n3) return t;
+      t += String.fromCharCode(n3);
+    }
+  }, Dr4 = {}, Pr4 = {}, Bi3 = {}, bt4 = class extends Error {
+    constructor(e14) {
+      super(e14), this.name = "BindingError";
+    }
+  };
+  function Ue2(e14, t, n3 = {}) {
+    return function(o3, u3, c2 = {}) {
+      var h3 = u3.name;
+      if (!o3) throw new bt4(`type "${h3}" must have a positive integer typeid pointer`);
+      if (Pr4.hasOwnProperty(o3)) {
+        if (c2.De) return;
+        throw new bt4(`Cannot register type '${h3}' twice`);
+      }
+      Pr4[o3] = u3, delete Bi3[o3], Dr4.hasOwnProperty(o3) && (u3 = Dr4[o3], delete Dr4[o3], u3.forEach((m3) => m3()));
+    }(e14, t, n3);
+  }
+  var Yn4 = (e14, t, n3) => {
+    switch (t) {
+      case 1:
+        return n3 ? (o3) => (l3(), ee3)[o3 >>> 0] : (o3) => (l3(), te3)[o3 >>> 0];
+      case 2:
+        return n3 ? (o3) => (l3(), De2)[o3 >>> 1 >>> 0] : (o3) => (l3(), Be2)[o3 >>> 1 >>> 0];
+      case 4:
+        return n3 ? (o3) => (l3(), M4)[o3 >>> 2 >>> 0] : (o3) => (l3(), w3)[o3 >>> 2 >>> 0];
+      case 8:
+        return n3 ? (o3) => (l3(), P3)[o3 >>> 3 >>> 0] : (o3) => (l3(), ce3)[o3 >>> 3 >>> 0];
+      default:
+        throw new TypeError(`invalid integer width (${t}): ${e14}`);
+    }
+  };
+  function Oi3(e14, t, n3, o3, u3) {
+    e14 >>>= 0, n3 >>>= 0, t = Oe3(t >>> 0);
+    let c2 = (h3) => h3;
+    if (o3 = o3 === 0n) {
+      let h3 = 8 * n3;
+      c2 = (m3) => BigInt.asUintN(h3, m3), u3 = c2(u3);
+    }
+    Ue2(e14, { name: t, bd: c2, kd: (h3, m3) => (typeof m3 == "number" && (m3 = BigInt(m3)), m3), jd: Yn4(t, n3, !o3), ld: null });
+  }
+  function Mi3(e14, t, n3, o3) {
+    Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd: function(u3) {
+      return !!u3;
+    }, kd: function(u3, c2) {
+      return c2 ? n3 : o3;
+    }, jd: function(u3) {
+      return this.bd((l3(), te3)[u3 >>> 0]);
+    }, ld: null });
+  }
+  var Jn4 = [], tt2 = [0, 1, , 1, null, 1, true, 1, false, 1];
+  function Ur4(e14) {
+    9 < (e14 >>>= 0) && --tt2[e14 + 1] === 0 && (tt2[e14] = void 0, Jn4.push(e14));
+  }
+  var we2 = (e14) => {
+    if (!e14) throw new bt4(`Cannot use deleted val. handle = ${e14}`);
+    return tt2[e14];
+  }, Se2 = (e14) => {
+    switch (e14) {
+      case void 0:
+        return 2;
+      case null:
+        return 4;
+      case true:
+        return 6;
+      case false:
+        return 8;
+      default:
+        let t = Jn4.pop() || tt2.length;
+        return tt2[t] = e14, tt2[t + 1] = 1, t;
+    }
+  };
+  function _r4(e14) {
+    return this.bd((l3(), w3)[e14 >>> 2 >>> 0]);
+  }
+  var Ci3 = { name: "emscripten::val", bd: (e14) => {
+    var t = we2(e14);
+    return Ur4(e14), t;
+  }, kd: (e14, t) => Se2(t), jd: _r4, ld: null };
+  function Di3(e14) {
+    return Ue2(e14 >>> 0, Ci3);
+  }
+  var Pi3 = (e14, t) => {
+    switch (t) {
+      case 4:
+        return function(n3) {
+          return this.bd((l3(), ne3)[n3 >>> 2 >>> 0]);
+        };
+      case 8:
+        return function(n3) {
+          return this.bd((l3(), Ee3)[n3 >>> 3 >>> 0]);
+        };
+      default:
+        throw new TypeError(`invalid float width (${t}): ${e14}`);
+    }
+  };
+  function Ui2(e14, t, n3) {
+    n3 >>>= 0, Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd: (o3) => o3, kd: (o3, u3) => u3, jd: Pi3(t, n3), ld: null });
+  }
+  function _i3(e14, t, n3, o3, u3) {
+    e14 >>>= 0, n3 >>>= 0, t = Oe3(t >>> 0);
+    let c2 = (m3) => m3;
+    if (o3 === 0) {
+      var h3 = 32 - 8 * n3;
+      c2 = (m3) => m3 << h3 >>> h3, u3 = c2(u3);
+    }
+    Ue2(e14, { name: t, bd: c2, kd: (m3, y3) => y3, jd: Yn4(t, n3, o3 !== 0), ld: null });
+  }
+  function Ri3(e14, t, n3) {
+    function o3(c2) {
+      var h3 = (l3(), w3)[c2 >>> 2 >>> 0];
+      return c2 = (l3(), w3)[c2 + 4 >>> 2 >>> 0], new u3((l3(), ee3).buffer, c2, h3);
+    }
+    var u3 = [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array][t];
+    Ue2(e14 >>>= 0, { name: n3 = Oe3(n3 >>> 0), bd: o3, jd: o3 }, { De: true });
+  }
+  var _e2 = (e14, t, n3) => {
+    var o3 = (l3(), te3);
+    if (t >>>= 0, 0 < n3) {
+      var u3 = t;
+      n3 = t + n3 - 1;
+      for (var c2 = 0; c2 < e14.length; ++c2) {
+        var h3 = e14.codePointAt(c2);
+        if (127 >= h3) {
+          if (t >= n3) break;
+          o3[t++ >>> 0] = h3;
+        } else if (2047 >= h3) {
+          if (t + 1 >= n3) break;
+          o3[t++ >>> 0] = 192 | h3 >> 6, o3[t++ >>> 0] = 128 | 63 & h3;
+        } else if (65535 >= h3) {
+          if (t + 2 >= n3) break;
+          o3[t++ >>> 0] = 224 | h3 >> 12, o3[t++ >>> 0] = 128 | h3 >> 6 & 63, o3[t++ >>> 0] = 128 | 63 & h3;
+        } else {
+          if (t + 3 >= n3) break;
+          o3[t++ >>> 0] = 240 | h3 >> 18, o3[t++ >>> 0] = 128 | h3 >> 12 & 63, o3[t++ >>> 0] = 128 | h3 >> 6 & 63, o3[t++ >>> 0] = 128 | 63 & h3, c2++;
+        }
+      }
+      o3[t >>> 0] = 0, e14 = t - u3;
+    } else e14 = 0;
+    return e14;
+  }, Re2 = (e14) => {
+    for (var t = 0, n3 = 0; n3 < e14.length; ++n3) {
+      var o3 = e14.charCodeAt(n3);
+      127 >= o3 ? t++ : 2047 >= o3 ? t += 2 : 55296 <= o3 && 57343 >= o3 ? (t += 4, ++n3) : t += 3;
+    }
+    return t;
+  };
+  function Ni3(e14, t) {
+    Ue2(e14 >>>= 0, { name: t = Oe3(t >>> 0), bd(n3) {
+      var o3 = (l3(), w3)[n3 >>> 2 >>> 0];
+      return o3 = ht3(n3 + 4, o3, true), ve2(n3), o3;
+    }, kd(n3, o3) {
+      o3 instanceof ArrayBuffer && (o3 = new Uint8Array(o3));
+      var u3 = typeof o3 == "string";
+      if (!(u3 || ArrayBuffer.isView(o3) && o3.BYTES_PER_ELEMENT == 1)) throw new bt4("Cannot pass non-string to std::string");
+      var c2 = u3 ? Re2(o3) : o3.length, h3 = nt2(4 + c2 + 1), m3 = h3 + 4;
+      return (l3(), w3)[h3 >>> 2 >>> 0] = c2, u3 ? _e2(o3, m3, c2 + 1) : (l3(), te3).set(o3, m3 >>> 0), n3 !== null && n3.push(ve2, h3), h3;
+    }, jd: _r4, ld(n3) {
+      ve2(n3);
+    } });
+  }
+  var Xn4 = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, ki3 = (e14, t, n3) => {
+    if (e14 >>>= 1, 16 < (t = Pn4((l3(), Be2), e14, t / 2, n3)) - e14 && Xn4) return Xn4.decode((l3(), Be2).slice(e14, t));
+    for (n3 = ""; e14 < t; ++e14) {
+      var o3 = (l3(), Be2)[e14 >>> 0];
+      n3 += String.fromCharCode(o3);
+    }
+    return n3;
+  }, Wi2 = (e14, t, n3) => {
+    if (n3 ??= 2147483647, 2 > n3) return 0;
+    var o3 = t;
+    n3 = (n3 -= 2) < 2 * e14.length ? n3 / 2 : e14.length;
+    for (var u3 = 0; u3 < n3; ++u3) {
+      var c2 = e14.charCodeAt(u3);
+      (l3(), De2)[t >>> 1 >>> 0] = c2, t += 2;
+    }
+    return (l3(), De2)[t >>> 1 >>> 0] = 0, t - o3;
+  }, Fi3 = (e14) => 2 * e14.length, Gi2 = (e14, t, n3) => {
+    var o3 = "";
+    e14 >>>= 2;
+    for (var u3 = 0; !(u3 >= t / 4); u3++) {
+      var c2 = (l3(), w3)[e14 + u3 >>> 0];
+      if (!c2 && !n3) break;
+      o3 += String.fromCodePoint(c2);
+    }
+    return o3;
+  }, $i2 = (e14, t, n3) => {
+    if (t >>>= 0, n3 ??= 2147483647, 4 > n3) return 0;
+    var o3 = t;
+    n3 = o3 + n3 - 4;
+    for (var u3 = 0; u3 < e14.length; ++u3) {
+      var c2 = e14.codePointAt(u3);
+      if (65535 < c2 && u3++, (l3(), M4)[t >>> 2 >>> 0] = c2, (t += 4) + 4 > n3) break;
+    }
+    return (l3(), M4)[t >>> 2 >>> 0] = 0, t - o3;
+  }, zi3 = (e14) => {
+    for (var t = 0, n3 = 0; n3 < e14.length; ++n3) 65535 < e14.codePointAt(n3) && n3++, t += 4;
+    return t;
+  };
+  function Vi3(e14, t, n3) {
+    if (e14 >>>= 0, t >>>= 0, n3 = Oe3(n3 >>>= 0), t === 2) var o3 = ki3, u3 = Wi2, c2 = Fi3;
+    else o3 = Gi2, u3 = $i2, c2 = zi3;
+    Ue2(e14, { name: n3, bd: (h3) => {
+      var m3 = (l3(), w3)[h3 >>> 2 >>> 0];
+      return m3 = o3(h3 + 4, m3 * t, true), ve2(h3), m3;
+    }, kd: (h3, m3) => {
+      if (typeof m3 != "string") throw new bt4(`Cannot pass non-string to C++ string type ${n3}`);
+      var y3 = c2(m3), A4 = nt2(4 + y3 + t);
+      return (l3(), w3)[A4 >>> 2 >>> 0] = y3 / t, u3(m3, A4 + 4, y3 + t), h3 !== null && h3.push(ve2, A4), A4;
+    }, jd: _r4, ld(h3) {
+      ve2(h3);
+    } });
+  }
+  function ji3(e14, t) {
+    Ue2(e14 >>>= 0, { Ee: true, name: t = Oe3(t >>> 0), bd: () => {
+    }, kd: () => {
+    } });
+  }
+  function Hi2(e14) {
+    Zr3(e14 >>> 0, !f3, 1, !s3, 131072, false), xn4();
+  }
+  var le3 = (e14) => {
+    if (!V6) try {
+      if (e14(), !(0 < k3)) try {
+        i3 ? Jt5() && Kr4(x3) : Qe2(x3);
+      } catch (t) {
+        t instanceof $e2 || t == "unwind" || b3(0, t);
+      }
+    } catch (t) {
+      t instanceof $e2 || t == "unwind" || b3(0, t);
+    }
+  }, qi2 = !Atomics.waitAsync || globalThis.navigator?.userAgent && 91 > Number((navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./) || [])[2]);
+  function Rr4(e14) {
+    e14 >>>= 0, qi2 || (Atomics.waitAsync((l3(), M4), e14 >>> 2, e14).value.then(Gt5), e14 += 128, Atomics.store((l3(), M4), e14 >>> 2, 1));
+  }
+  var Gt5 = () => le3(() => {
+    var e14 = Jt5();
+    e14 && (Rr4(e14), jo2());
+  });
+  function Yi2(e14, t) {
+    (e14 >>>= 0) == t >>> 0 ? setTimeout(Gt5) : i3 ? postMessage({ nd: e14, gd: "checkMailbox" }) : (e14 = et3[e14]) && e14.postMessage({ gd: "checkMailbox" });
+  }
+  var Nr4 = [];
+  function Ji2(e14, t, n3, o3, u3) {
+    for (t >>>= 0, u3 >>>= 0, Nr4.length = 0, n3 = u3 >>> 3, o3 = u3 + o3 >>> 3; n3 < o3; ) {
+      var c2;
+      c2 = (l3(), P3)[n3++ >>> 0] ? (l3(), P3)[n3++ >>> 0] : (l3(), Ee3)[n3++ >>> 0], Nr4.push(c2);
+    }
+    return (t ? rn5[t] : Gf2[e14])(...Nr4);
+  }
+  var Xi2 = () => {
+    k3 = 0;
+  };
+  function Zi2(e14) {
+    e14 >>>= 0, i3 ? postMessage({ gd: "cleanupThread", Se: e14 }) : An4(et3[e14]);
+  }
+  function Ki2(e14) {
+  }
+  var $t4 = (e14) => {
+    try {
+      e14();
+    } catch (t) {
+      Z7(t);
+    }
+  };
+  function Qi2(e14) {
+    var t = (...n3) => {
+      zt5.push(e14);
+      try {
+        return e14(...n3);
+      } finally {
+        V6 || (zt5.pop(), Me2 && He2 === 1 && zt5.length === 0 && (He2 = 0, k3 += 1, $t4(Ra2), typeof Fibers < "u" && Fibers.df()));
+      }
+    };
+    return Qn4.set(e14, t), t;
+  }
+  var He2 = 0, Me2 = null, Zn4 = 0, zt5 = [], kr4 = /* @__PURE__ */ new Map(), Kn4 = /* @__PURE__ */ new Map(), Qn4 = /* @__PURE__ */ new Map(), eu2 = 0, Wr4 = null, tu2 = [], eo2 = (e14) => function(t) {
+    if (!V6) {
+      if (He2 === 0) {
+        var n3 = false, o3 = false;
+        t((u3 = 0) => {
+          if (!V6 && (Zn4 = u3, n3 = true, o3)) {
+            He2 = 2, $t4(() => Na2(Me2)), typeof MainLoop < "u" && MainLoop.Ae && MainLoop.resume(), u3 = false;
+            try {
+              var c2 = function() {
+                var y3 = (l3(), M4)[Me2 + 8 >>> 2 >>> 0];
+                return y3 = Kn4.get(y3), y3 = Qn4.get(y3), --k3, y3();
+              }();
+            } catch (y3) {
+              c2 = y3, u3 = true;
+            }
+            var h3 = false;
+            if (!Me2) {
+              var m3 = Wr4;
+              m3 && (Wr4 = null, (u3 ? m3.reject : m3.resolve)(c2), h3 = true);
+            }
+            if (u3 && !h3) throw c2;
+          }
+        }), o3 = true, n3 || (He2 = 1, Me2 = function() {
+          var u3 = nt2(65548), c2 = u3 + 12;
+          if ((l3(), w3)[u3 >>> 2 >>> 0] = c2, (l3(), w3)[u3 + 4 >>> 2 >>> 0] = c2 + 65536, c2 = zt5[0], !kr4.has(c2)) {
+            var h3 = eu2++;
+            kr4.set(c2, h3), Kn4.set(h3, c2);
+          }
+          return c2 = kr4.get(c2), (l3(), M4)[u3 + 8 >>> 2 >>> 0] = c2, u3;
+        }(), typeof MainLoop < "u" && MainLoop.Ae && MainLoop.pause(), $t4(() => _a3(Me2)));
+      } else He2 === 2 ? (He2 = 0, $t4(ka2), ve2(Me2), Me2 = null, tu2.forEach(le3)) : Z7(`invalid state: ${He2}`);
+      return Zn4;
+    }
+  }((t) => {
+    e14().then(t);
+  });
+  function ru2(e14) {
+    return e14 >>>= 0, eo2(async () => {
+      var t = await we2(e14);
+      return Se2(t);
+    });
+  }
+  var Fr4 = [], nu2 = (e14) => {
+    var t = Fr4.length;
+    return Fr4.push(e14), t;
+  }, ou2 = (e14, t) => {
+    for (var n3 = Array(e14), o3 = 0; o3 < e14; ++o3) {
+      var u3 = o3, c2 = (l3(), w3)[t + 4 * o3 >>> 2 >>> 0], h3 = Pr4[c2];
+      if (h3 === void 0) throw e14 = `parameter ${o3}`, c2 = Lo2(c2), t = Oe3(c2), ve2(c2), new bt4(`${e14} has unknown type ${t}`);
+      n3[u3] = h3;
+    }
+    return n3;
+  }, au2 = (e14, t, n3) => {
+    var o3 = [];
+    return e14 = e14(o3, n3), o3.length && ((l3(), w3)[t >>> 2 >>> 0] = Se2(o3)), e14;
+  }, su2 = {}, Vt5 = (e14) => {
+    var t = su2[e14];
+    return t === void 0 ? Oe3(e14) : t;
+  };
+  function iu2(e14, t, n3) {
+    var [o3, ...u3] = ou2(e14, t >>> 0);
+    t = o3.kd.bind(o3);
+    var c2 = u3.map((y3) => y3.jd.bind(y3));
+    e14--;
+    var h3 = { toValue: we2 };
+    switch (e14 = c2.map((y3, A4) => {
+      var F4 = `argFromPtr${A4}`;
+      return h3[F4] = y3, `${F4}(args${A4 ? "+" + 8 * A4 : ""})`;
+    }), n3) {
+      case 0:
+        var m3 = "toValue(handle)";
+        break;
+      case 2:
+        m3 = "new (toValue(handle))";
+        break;
+      case 3:
+        m3 = "";
+        break;
+      case 1:
+        h3.getStringOrSymbol = Vt5, m3 = "toValue(handle)[getStringOrSymbol(methodName)]";
+    }
+    return m3 += `(${e14})`, o3.Ee || (h3.toReturnWire = t, h3.emval_returnValue = au2, m3 = `return emval_returnValue(toReturnWire, destructorsRef, ${m3})`), m3 = `return function (handle, methodName, destructorsRef, args) {
+  ${m3}
+  }`, n3 = new Function(Object.keys(h3), m3)(...Object.values(h3)), m3 = `methodCaller<(${u3.map((y3) => y3.name)}) => ${o3.name}>`, nu2(Object.defineProperty(n3, "name", { value: m3 }));
+  }
+  function uu2(e14, t) {
+    return t >>>= 0, (e14 = we2(e14 >>> 0)) == we2(t);
+  }
+  function fu2(e14) {
+    return (e14 >>>= 0) ? (e14 = Vt5(e14), Se2(globalThis[e14])) : Se2(globalThis);
+  }
+  function cu2(e14) {
+    return e14 = Vt5(e14 >>> 0), Se2(r4[e14]);
+  }
+  function du2(e14, t) {
+    return t >>>= 0, e14 = we2(e14 >>> 0), t = we2(t), Se2(e14[t]);
+  }
+  function lu2(e14) {
+    9 < (e14 >>>= 0) && (tt2[e14 + 1] += 1);
+  }
+  function to2(e14, t, n3, o3, u3) {
+    return Fr4[e14 >>> 0](t >>> 0, n3 >>> 0, o3 >>> 0, u3 >>> 0);
+  }
+  function pu2(e14, t, n3, o3, u3) {
+    return to2(e14 >>> 0, t >>> 0, n3 >>> 0, o3 >>> 0, u3 >>> 0);
+  }
+  function mu2() {
+    return Se2([]);
+  }
+  function hu2(e14) {
+    e14 = we2(e14 >>> 0);
+    for (var t = Array(e14.length), n3 = 0; n3 < e14.length; n3++) t[n3] = e14[n3];
+    return Se2(t);
+  }
+  function bu2(e14) {
+    return Se2(Vt5(e14 >>> 0));
+  }
+  function gu2() {
+    return Se2({});
+  }
+  function yu2(e14) {
+    for (var t = we2(e14 >>>= 0); t.length; ) {
+      var n3 = t.pop();
+      t.pop()(n3);
+    }
+    Ur4(e14);
+  }
+  function wu2(e14, t, n3) {
+    t >>>= 0, n3 >>>= 0, e14 = we2(e14 >>> 0), t = we2(t), n3 = we2(n3), e14[t] = n3;
+  }
+  function vu2(e14, t) {
+    e14 = ae3(e14), t >>>= 0, e14 = new Date(1e3 * e14), (l3(), M4)[t >>> 2 >>> 0] = e14.getUTCSeconds(), (l3(), M4)[t + 4 >>> 2 >>> 0] = e14.getUTCMinutes(), (l3(), M4)[t + 8 >>> 2 >>> 0] = e14.getUTCHours(), (l3(), M4)[t + 12 >>> 2 >>> 0] = e14.getUTCDate(), (l3(), M4)[t + 16 >>> 2 >>> 0] = e14.getUTCMonth(), (l3(), M4)[t + 20 >>> 2 >>> 0] = e14.getUTCFullYear() - 1900, (l3(), M4)[t + 24 >>> 2 >>> 0] = e14.getUTCDay(), e14 = (e14.getTime() - Date.UTC(e14.getUTCFullYear(), 0, 1, 0, 0, 0, 0)) / 864e5 | 0, (l3(), M4)[t + 28 >>> 2 >>> 0] = e14;
+  }
+  var ro2 = (e14) => e14 % 4 == 0 && (e14 % 100 != 0 || e14 % 400 == 0), no2 = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335], oo2 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  function Tu2(e14, t) {
+    e14 = ae3(e14), t >>>= 0, e14 = new Date(1e3 * e14), (l3(), M4)[t >>> 2 >>> 0] = e14.getSeconds(), (l3(), M4)[t + 4 >>> 2 >>> 0] = e14.getMinutes(), (l3(), M4)[t + 8 >>> 2 >>> 0] = e14.getHours(), (l3(), M4)[t + 12 >>> 2 >>> 0] = e14.getDate(), (l3(), M4)[t + 16 >>> 2 >>> 0] = e14.getMonth(), (l3(), M4)[t + 20 >>> 2 >>> 0] = e14.getFullYear() - 1900, (l3(), M4)[t + 24 >>> 2 >>> 0] = e14.getDay();
+    var n3 = (ro2(e14.getFullYear()) ? no2 : oo2)[e14.getMonth()] + e14.getDate() - 1 | 0;
+    (l3(), M4)[t + 28 >>> 2 >>> 0] = n3, (l3(), M4)[t + 36 >>> 2 >>> 0] = -60 * e14.getTimezoneOffset(), n3 = new Date(e14.getFullYear(), 6, 1).getTimezoneOffset();
+    var o3 = new Date(e14.getFullYear(), 0, 1).getTimezoneOffset();
+    e14 = 0 | (n3 != o3 && e14.getTimezoneOffset() == Math.min(o3, n3)), (l3(), M4)[t + 32 >>> 2 >>> 0] = e14;
+  }
+  function Eu2(e14) {
+    e14 >>>= 0;
+    var t = new Date((l3(), M4)[e14 + 20 >>> 2 >>> 0] + 1900, (l3(), M4)[e14 + 16 >>> 2 >>> 0], (l3(), M4)[e14 + 12 >>> 2 >>> 0], (l3(), M4)[e14 + 8 >>> 2 >>> 0], (l3(), M4)[e14 + 4 >>> 2 >>> 0], (l3(), M4)[e14 >>> 2 >>> 0], 0), n3 = (l3(), M4)[e14 + 32 >>> 2 >>> 0], o3 = t.getTimezoneOffset(), u3 = new Date(t.getFullYear(), 6, 1).getTimezoneOffset(), c2 = new Date(t.getFullYear(), 0, 1).getTimezoneOffset(), h3 = Math.min(c2, u3);
+    return 0 > n3 ? (l3(), M4)[e14 + 32 >>> 2 >>> 0] = +(u3 != c2 && h3 == o3) : 0 < n3 != (h3 == o3) && (u3 = Math.max(c2, u3), t.setTime(t.getTime() + 6e4 * ((0 < n3 ? h3 : u3) - o3))), (l3(), M4)[e14 + 24 >>> 2 >>> 0] = t.getDay(), n3 = (ro2(t.getFullYear()) ? no2 : oo2)[t.getMonth()] + t.getDate() - 1 | 0, (l3(), M4)[e14 + 28 >>> 2 >>> 0] = n3, (l3(), M4)[e14 >>> 2 >>> 0] = t.getSeconds(), (l3(), M4)[e14 + 4 >>> 2 >>> 0] = t.getMinutes(), (l3(), M4)[e14 + 8 >>> 2 >>> 0] = t.getHours(), (l3(), M4)[e14 + 12 >>> 2 >>> 0] = t.getDate(), (l3(), M4)[e14 + 16 >>> 2 >>> 0] = t.getMonth(), (l3(), M4)[e14 + 20 >>> 2 >>> 0] = t.getYear(), e14 = t.getTime(), BigInt(isNaN(e14) ? -1 : e14 / 1e3);
+  }
+  function ao2(e14, t, n3, o3, u3, c2, h3) {
+    return i3 ? N4(16, 1, e14, t, n3, o3, u3, c2, h3) : -52;
+  }
+  function so2(e14, t, n3, o3, u3, c2) {
+    if (i3) return N4(17, 1, e14, t, n3, o3, u3, c2);
+  }
+  var It5 = {}, Su2 = () => performance.timeOrigin + performance.now();
+  function io2(e14, t) {
+    if (i3) return N4(18, 1, e14, t);
+    if (It5[e14] && (clearTimeout(It5[e14].id), delete It5[e14]), !t) return 0;
+    var n3 = setTimeout(() => {
+      delete It5[e14], le3(() => Vo2(e14, performance.timeOrigin + performance.now()));
+    }, t);
+    return It5[e14] = { id: n3, cf: t }, 0;
+  }
+  function Au2(e14, t, n3, o3) {
+    e14 >>>= 0, t >>>= 0, n3 >>>= 0, o3 >>>= 0;
+    var u3 = (/* @__PURE__ */ new Date()).getFullYear(), c2 = new Date(u3, 0, 1).getTimezoneOffset();
+    u3 = new Date(u3, 6, 1).getTimezoneOffset();
+    var h3 = Math.max(c2, u3);
+    (l3(), w3)[e14 >>> 2 >>> 0] = 60 * h3, (l3(), M4)[t >>> 2 >>> 0] = +(c2 != u3), e14 = (t = (m3) => {
+      var y3 = Math.abs(m3);
+      return `UTC${0 <= m3 ? "-" : "+"}${String(Math.floor(y3 / 60)).padStart(2, "0")}${String(y3 % 60).padStart(2, "0")}`;
+    })(c2), t = t(u3), u3 < c2 ? (_e2(e14, n3, 17), _e2(t, o3, 17)) : (_e2(e14, o3, 17), _e2(t, n3, 17));
+  }
+  var xu2 = () => Date.now(), Lu2 = 1;
+  function Iu2(e14, t, n3) {
+    if (n3 >>>= 0, !(0 <= e14 && 3 >= e14)) return 28;
+    if (e14 === 0) e14 = Date.now();
+    else {
+      if (!Lu2) return 52;
+      e14 = performance.timeOrigin + performance.now();
+    }
+    return e14 = Math.round(1e6 * e14), (l3(), P3)[n3 >>> 3 >>> 0] = BigInt(e14), 0;
+  }
+  var Gr4 = [], uo2 = (e14, t) => {
+    Gr4.length = 0;
+    for (var n3; n3 = (l3(), te3)[e14++ >>> 0]; ) {
+      var o3 = n3 != 105;
+      t += (o3 &= n3 != 112) && t % 8 ? 4 : 0, Gr4.push(n3 == 112 ? (l3(), w3)[t >>> 2 >>> 0] : n3 == 106 ? (l3(), P3)[t >>> 3 >>> 0] : n3 == 105 ? (l3(), M4)[t >>> 2 >>> 0] : (l3(), Ee3)[t >>> 3 >>> 0]), t += o3 ? 8 : 4;
+    }
+    return Gr4;
+  };
+  function Bu2(e14, t, n3) {
+    return e14 >>>= 0, t = uo2(t >>> 0, n3 >>> 0), rn5[e14](...t);
+  }
+  function Ou2(e14, t, n3) {
+    return e14 >>>= 0, t = uo2(t >>> 0, n3 >>> 0), rn5[e14](...t);
+  }
+  var Mu2 = () => {
+  };
+  function Cu2(e14, t) {
+    return R4(ht3(e14 >>> 0, t >>> 0));
+  }
+  var Du2 = () => {
+    throw k3 += 1, "unwind";
+  };
+  function Pu2() {
+    return 4294901760;
+  }
+  var Uu2 = () => 1, _u2 = () => navigator.hardwareConcurrency, rt2 = {}, fo2 = (e14) => {
+    var t = Re2(e14) + 1, n3 = nt2(t);
+    return n3 && _e2(e14, n3, t), n3;
+  }, jt5 = (e14) => {
+    var t;
+    return (t = /\bwasm-function\[\d+\]:(0x[0-9a-f]+)/.exec(e14)) ? +t[1] : (t = /:(\d+):\d+(?:\)|$)/.exec(e14)) ? 2147483648 | +t[1] : 0;
+  }, co2 = (e14) => {
+    for (var t of e14) (e14 = jt5(t)) && (rt2[e14] = t);
+  };
+  function Ru2() {
+    var e14 = Error().stack.toString().split(`
+`);
+    return e14[0] == "Error" && e14.shift(), co2(e14), rt2.ne = jt5(e14[3]), rt2.Fe = e14, rt2.ne;
+  }
+  function Ht5(e14) {
+    if (!(e14 = rt2[e14 >>> 0])) return 0;
+    var t;
+    if (t = /^\s+at .*\.wasm\.(.*) \(.*\)$/.exec(e14)) e14 = t[1];
+    else if (t = /^\s+at (.*) \(.*\)$/.exec(e14)) e14 = t[1];
+    else {
+      if (!(t = /^(.+?)@/.exec(e14))) return 0;
+      e14 = t[1];
+    }
+    return ve2(Ht5.ve ?? 0), Ht5.ve = fo2(e14), Ht5.ve;
+  }
+  function Nu2(e14) {
+    e14 >>>= 0;
+    var t = (l3(), te3).length;
+    if (e14 <= t || 4294901760 < e14) return false;
+    for (var n3 = 1; 4 >= n3; n3 *= 2) {
+      var o3 = t * (1 + 0.2 / n3);
+      o3 = Math.min(o3, e14 + 100663296);
+      e: {
+        o3 = (Math.min(4294901760, 65536 * Math.ceil(Math.max(e14, o3) / 65536)) - je3.buffer.byteLength + 65535) / 65536 | 0;
+        try {
+          je3.grow(o3), de3();
+          var u3 = 1;
+          break e;
+        } catch {
+        }
+        u3 = void 0;
+      }
+      if (u3) return true;
+    }
+    return false;
+  }
+  function ku2(e14, t, n3) {
+    if (e14 >>>= 0, t >>>= 0, rt2.ne == e14) var o3 = rt2.Fe;
+    else (o3 = Error().stack.toString().split(`
+`))[0] == "Error" && o3.shift(), co2(o3);
+    for (var u3 = 3; o3[u3] && jt5(o3[u3]) != e14; ) ++u3;
+    for (e14 = 0; e14 < n3 && o3[e14 + u3]; ++e14) (l3(), M4)[t + 4 * e14 >>> 2 >>> 0] = jt5(o3[e14 + u3]);
+    return e14;
+  }
+  var Ce2 = (e14) => {
+    var t = Re2(e14) + 1, n3 = Xt5(t);
+    return _e2(e14, n3, t), n3;
+  }, gt3 = (e14) => (l3(), w3)[e14 >>> 2 >>> 0] + 4294967296 * (l3(), M4)[e14 + 4 >>> 2 >>> 0], se3 = [], lo2 = (e14, t) => {
+    se3[e14 >>> 0] = t;
+  }, Ne2 = [], qt5 = [], yt4 = (e14, t) => {
+    qt5[e14] = new Promise((n3) => t.finally(() => n3(e14)));
+  }, C3 = (e14) => {
+    if (e14) return se3[e14 >>> 0];
+  }, $r3 = (e14, t) => {
+    for (e14 = (l3(), w3)[e14 >>> 2 >>> 0]; e14; e14 = (l3(), w3)[e14 >>> 2 >>> 0]) t[(l3(), M4)[e14 + 4 >>> 2 >>> 0]](e14);
+  }, Yt5 = (e14, t, n3) => {
+    (l3(), w3)[e14 >>> 2 >>> 0] = t, (l3(), w3)[e14 + 4 >>> 2 >>> 0] = n3;
+  }, po2 = (e14) => {
+    var t = (l3(), w3)[e14 >>> 2 >>> 0];
+    return e14 = (l3(), w3)[e14 + 4 >>> 2 >>> 0], ht3(t, e14);
+  }, Ae3 = (e14) => {
+    var t = (l3(), w3)[e14 >>> 2 >>> 0];
+    return e14 = (l3(), w3)[e14 + 4 >>> 2 >>> 0], t ? ht3(t, e14) : e14 === 0 ? "" : void 0;
+  }, Wu2 = (e14) => {
+    var t = Ae3(e14 + 4), n3 = (n3 = (l3(), w3)[e14 + 12 >>> 2 >>> 0]) ? C3(n3) : "auto";
+    if (e14 += 16) {
+      var o3 = C3((l3(), w3)[e14 + 4 >>> 2 >>> 0]), u3 = (l3(), w3)[e14 + 16 >>> 2 >>> 0], c2 = (l3(), w3)[e14 + 20 >>> 2 >>> 0];
+      if (u3) {
+        for (var h3 = {}, m3 = 0; m3 < u3; ++m3) {
+          var y3 = c2 + 24 * m3;
+          h3[po2(y3 + 4)] = (l3(), Ee3)[y3 + 16 >>> 3 >>> 0];
+        }
+        u3 = h3;
+      } else u3 = void 0;
+      e14 = { module: o3, constants: u3, entryPoint: Ae3(e14 + 8) };
+    } else e14 = void 0;
+    return { label: t, layout: n3, compute: e14 };
+  }, mo2 = (e14, t) => {
+    function n3(c2, h3, m3, y3 = 0) {
+      c2 = e14[c2] ?? y3, (l3(), w3)[h3 + m3 >>> 2 >>> 0] = c2;
+    }
+    function o3(c2, h3, m3, y3 = 0) {
+      h3 += m3, c2 = e14[c2] ?? y3, (l3(), w3)[h3 >>> 2 >>> 0] = c2, y3 = (l3(), w3)[h3 >>> 2 >>> 0], (l3(), w3)[h3 + 4 >>> 2 >>> 0] = (c2 - y3) / 4294967296;
+    }
+    var u3 = (l3(), w3)[t >>> 2 >>> 0];
+    n3("maxTextureDimension1D", t, 4), n3("maxTextureDimension2D", t, 8), n3("maxTextureDimension3D", t, 12), n3("maxTextureArrayLayers", t, 16), n3("maxBindGroups", t, 20), n3("maxBindGroupsPlusVertexBuffers", t, 24), n3("maxBindingsPerBindGroup", t, 28), n3("maxDynamicUniformBuffersPerPipelineLayout", t, 32), n3("maxDynamicStorageBuffersPerPipelineLayout", t, 36), n3("maxSampledTexturesPerShaderStage", t, 40), n3("maxSamplersPerShaderStage", t, 44), n3("maxStorageBuffersPerShaderStage", t, 48), n3("maxStorageTexturesPerShaderStage", t, 52), n3("maxUniformBuffersPerShaderStage", t, 56), n3("minUniformBufferOffsetAlignment", t, 80), n3("minStorageBufferOffsetAlignment", t, 84), o3("maxUniformBufferBindingSize", t, 64), o3("maxStorageBufferBindingSize", t, 72), n3("maxVertexBuffers", t, 88), o3("maxBufferSize", t, 96), n3("maxVertexAttributes", t, 104), n3("maxVertexBufferArrayStride", t, 108), n3("maxInterStageShaderVariables", t, 112), n3("maxColorAttachments", t, 116), n3("maxColorAttachmentBytesPerSample", t, 120), n3("maxComputeWorkgroupStorageSize", t, 124), n3("maxComputeInvocationsPerWorkgroup", t, 128), n3("maxComputeWorkgroupSizeX", t, 132), n3("maxComputeWorkgroupSizeY", t, 136), n3("maxComputeWorkgroupSizeZ", t, 140), n3("maxComputeWorkgroupsPerDimension", t, 144), n3("maxImmediateSize", t, 148), u3 !== 0 && (l3(), n3("maxStorageBuffersInVertexStage", u3, 8, e14.maxStorageBuffersPerShaderStage), n3("maxStorageBuffersInFragmentStage", u3, 16, e14.maxStorageBuffersPerShaderStage), n3("maxStorageTexturesInVertexStage", u3, 12, e14.maxStorageTexturesPerShaderStage), n3("maxStorageTexturesInFragmentStage", u3, 20, e14.maxStorageTexturesPerShaderStage));
+  }, Fu2 = (e14, t) => {
+    (l3(), w3)[t + 52 >>> 2 >>> 0] = e14.subgroupMinSize, (l3(), w3)[t + 56 >>> 2 >>> 0] = e14.subgroupMaxSize;
+    var n3 = fo2(e14.vendor + e14.architecture + e14.device + e14.description), o3 = Re2(e14.vendor);
+    Yt5(t + 4, n3, o3), n3 += o3, o3 = Re2(e14.architecture), Yt5(t + 12, n3, o3), n3 += o3, o3 = Re2(e14.device), Yt5(t + 20, n3, o3), n3 += o3, o3 = Re2(e14.description), Yt5(t + 28, n3, o3), n3 += o3, (l3(), M4)[t + 36 >>> 2 >>> 0] = 2, n3 = e14.isFallbackAdapter ? 3 : 4, (l3(), M4)[t + 40 >>> 2 >>> 0] = n3, (l3(), w3)[t + 44 >>> 2 >>> 0] = 0, (l3(), w3)[t + 48 >>> 2 >>> 0] = 0, $r3(t, { 327739: (u3) => {
+      let c2 = 0, h3 = 0;
+      if (e14.subgroupMatrixConfigs) {
+        c2 = e14.subgroupMatrixConfigs.length, h3 = nt2(20 * c2);
+        for (let [m3, y3] of e14.subgroupMatrixConfigs.entries()) {
+          let A4 = h3 + 20 * m3, F4 = bo2.indexOf(y3.componentType), j4 = bo2.indexOf(y3.resultComponentType);
+          (l3(), M4)[A4 >>> 2 >>> 0] = F4, (l3(), M4)[A4 + 4 >>> 2 >>> 0] = j4, (l3(), w3)[A4 + 8 >>> 2 >>> 0] = y3.M, (l3(), w3)[A4 + 12 >>> 2 >>> 0] = y3.N, (l3(), w3)[A4 + 16 >>> 2 >>> 0] = y3.K;
+        }
+      }
+      (l3(), w3)[u3 + 12 >>> 2 >>> 0] = h3, (l3(), w3)[u3 + 8 >>> 2 >>> 0] = c2;
+    } });
+  }, Gu2 = [, , "uniform", "storage", "read-only-storage"], $u2 = [, "validation", "out-of-memory", "internal"], zu2 = [, "compatibility", "core"], ho2 = { 1: "core-features-and-limits", 2: "depth-clip-control", 3: "depth32float-stencil8", 4: "texture-compression-bc", 5: "texture-compression-bc-sliced-3d", 6: "texture-compression-etc2", 7: "texture-compression-astc", 8: "texture-compression-astc-sliced-3d", 9: "timestamp-query", 10: "indirect-first-instance", 11: "shader-f16", 12: "rg11b10ufloat-renderable", 13: "bgra8unorm-storage", 14: "float32-filterable", 15: "float32-blendable", 16: "clip-distances", 17: "dual-source-blending", 18: "subgroups", 19: "texture-formats-tier1", 20: "texture-formats-tier2", 21: "primitive-index", 22: "texture-component-swizzle", 23: "subgroup-size-control", 327692: "chromium-experimental-unorm16-texture-formats", 327729: "chromium-experimental-multi-draw-indirect", 327732: "chromium-experimental-subgroup-matrix" }, Vu2 = [, "low-power", "high-performance"], ju2 = [, "occlusion", "timestamp"], Hu2 = [, , "filtering", "non-filtering", "comparison"], qu2 = [, , "write-only", "read-only", "read-write"], bo2 = [, "f32", "f16", "u32", "i32", "u8", "i8"], Yu2 = [, "r8unorm", "r8snorm", "r8uint", "r8sint", "r16unorm", "r16snorm", "r16uint", "r16sint", "r16float", "rg8unorm", "rg8snorm", "rg8uint", "rg8sint", "r32float", "r32uint", "r32sint", "rg16unorm", "rg16snorm", "rg16uint", "rg16sint", "rg16float", "rgba8unorm", "rgba8unorm-srgb", "rgba8snorm", "rgba8uint", "rgba8sint", "bgra8unorm", "bgra8unorm-srgb", "rgb10a2uint", "rgb10a2unorm", "rg11b10ufloat", "rgb9e5ufloat", "rg32float", "rg32uint", "rg32sint", "rgba16unorm", "rgba16snorm", "rgba16uint", "rgba16sint", "rgba16float", "rgba32float", "rgba32uint", "rgba32sint", "stencil8", "depth16unorm", "depth24plus", "depth24plus-stencil8", "depth32float", "depth32float-stencil8", "bc1-rgba-unorm", "bc1-rgba-unorm-srgb", "bc2-rgba-unorm", "bc2-rgba-unorm-srgb", "bc3-rgba-unorm", "bc3-rgba-unorm-srgb", "bc4-r-unorm", "bc4-r-snorm", "bc5-rg-unorm", "bc5-rg-snorm", "bc6h-rgb-ufloat", "bc6h-rgb-float", "bc7-rgba-unorm", "bc7-rgba-unorm-srgb", "etc2-rgb8unorm", "etc2-rgb8unorm-srgb", "etc2-rgb8a1unorm", "etc2-rgb8a1unorm-srgb", "etc2-rgba8unorm", "etc2-rgba8unorm-srgb", "eac-r11unorm", "eac-r11snorm", "eac-rg11unorm", "eac-rg11snorm", "astc-4x4-unorm", "astc-4x4-unorm-srgb", "astc-5x4-unorm", "astc-5x4-unorm-srgb", "astc-5x5-unorm", "astc-5x5-unorm-srgb", "astc-6x5-unorm", "astc-6x5-unorm-srgb", "astc-6x6-unorm", "astc-6x6-unorm-srgb", "astc-8x5-unorm", "astc-8x5-unorm-srgb", "astc-8x6-unorm", "astc-8x6-unorm-srgb", "astc-8x8-unorm", "astc-8x8-unorm-srgb", "astc-10x5-unorm", "astc-10x5-unorm-srgb", "astc-10x6-unorm", "astc-10x6-unorm-srgb", "astc-10x8-unorm", "astc-10x8-unorm-srgb", "astc-10x10-unorm", "astc-10x10-unorm-srgb", "astc-12x10-unorm", "astc-12x10-unorm-srgb", "astc-12x12-unorm", "astc-12x12-unorm-srgb"], Ju2 = [, , "float", "unfilterable-float", "depth", "sint", "uint"], go2 = [, "1d", "2d", "2d-array", "cube", "cube-array", "3d"], Xu2 = { undefined: 1, unknown: 1, destroyed: 2 };
+  function Zu2(e14, t, n3, o3, u3, c2) {
+    t = ae3(t), n3 = ae3(n3), o3 >>>= 0, u3 >>>= 0, c2 >>>= 0;
+    var h3 = C3(e14 >>> 0);
+    if (e14 = {}, c2) {
+      var m3 = (l3(), w3)[c2 + 12 >>> 2 >>> 0];
+      if (m3) {
+        var y3 = (l3(), w3)[c2 + 16 >>> 2 >>> 0];
+        e14.requiredFeatures = Array.from((l3(), w3).subarray(y3 >>> 2 >>> 0, y3 + 4 * m3 >>> 2 >>> 0), (I4) => ho2[I4]);
+      }
+      if (m3 = (l3(), w3)[c2 + 20 >>> 2 >>> 0]) {
+        let I4 = function(pe3, ue3, ot2, at2 = false) {
+          ue3 += ot2, (ue3 = (l3(), w3)[ue3 >>> 2 >>> 0]) == 4294967295 || at2 && ue3 == 0 || (A4[pe3] = ue3);
+        }, q7 = function(pe3, ue3, ot2) {
+          ue3 += ot2, ot2 = (l3(), w3)[ue3 >>> 2 >>> 0];
+          var at2 = (l3(), w3)[ue3 + 4 >>> 2 >>> 0];
+          ot2 == 4294967295 && at2 == 4294967295 || (A4[pe3] = gt3(ue3));
+        };
+        var F4 = I4, j4 = q7;
+        y3 = (l3(), w3)[m3 >>> 2 >>> 0];
+        var A4 = {};
+        I4("maxTextureDimension1D", m3, 4), I4("maxTextureDimension2D", m3, 8), I4("maxTextureDimension3D", m3, 12), I4("maxTextureArrayLayers", m3, 16), I4("maxBindGroups", m3, 20), I4("maxBindGroupsPlusVertexBuffers", m3, 24), I4("maxBindingsPerBindGroup", m3, 28), I4("maxDynamicUniformBuffersPerPipelineLayout", m3, 32), I4("maxDynamicStorageBuffersPerPipelineLayout", m3, 36), I4("maxSampledTexturesPerShaderStage", m3, 40), I4("maxSamplersPerShaderStage", m3, 44), I4("maxStorageBuffersPerShaderStage", m3, 48), I4("maxStorageTexturesPerShaderStage", m3, 52), I4("maxUniformBuffersPerShaderStage", m3, 56), I4("minUniformBufferOffsetAlignment", m3, 80), I4("minStorageBufferOffsetAlignment", m3, 84), q7("maxUniformBufferBindingSize", m3, 64), q7("maxStorageBufferBindingSize", m3, 72), I4("maxVertexBuffers", m3, 88), q7("maxBufferSize", m3, 96), I4("maxVertexAttributes", m3, 104), I4("maxVertexBufferArrayStride", m3, 108), I4("maxInterStageShaderVariables", m3, 112), I4("maxColorAttachments", m3, 116), I4("maxColorAttachmentBytesPerSample", m3, 120), I4("maxComputeWorkgroupStorageSize", m3, 124), I4("maxComputeInvocationsPerWorkgroup", m3, 128), I4("maxComputeWorkgroupSizeX", m3, 132), I4("maxComputeWorkgroupSizeY", m3, 136), I4("maxComputeWorkgroupSizeZ", m3, 140), I4("maxComputeWorkgroupsPerDimension", m3, 144), I4("maxImmediateSize", m3, 148, true), y3 !== 0 && (l3(), "maxStorageBuffersInVertexStage" in GPUSupportedLimits.prototype && (I4("maxStorageBuffersInVertexStage", y3, 8), I4("maxStorageTexturesInVertexStage", y3, 12), I4("maxStorageBuffersInFragmentStage", y3, 16), I4("maxStorageTexturesInFragmentStage", y3, 20))), e14.requiredLimits = A4;
+      }
+      (m3 = (l3(), w3)[c2 + 24 >>> 2 >>> 0]) && (m3 = { label: Ae3(m3 + 4) }, e14.defaultQueue = m3), e14.label = Ae3(c2 + 4);
+    }
+    k3 += 1, yt4(t, h3.requestDevice(e14).then((I4) => {
+      --k3, le3(() => {
+        se3[u3 >>> 0] = I4.queue, se3[o3 >>> 0] = I4, k3 += 1, yt4(n3, I4.lost.then((q7) => {
+          le3(() => {
+            I4.onuncapturederror = () => {
+            };
+            var pe3 = _3(), ue3 = Ce2(q7.message);
+            qr4(n3, Xu2[q7.reason], ue3), U7(pe3);
+          }), --k3;
+        })), I4.onuncapturederror = (q7) => {
+          var pe3 = 5;
+          q7.error instanceof GPUValidationError ? pe3 = 2 : q7.error instanceof GPUOutOfMemoryError ? pe3 = 3 : q7.error instanceof GPUInternalError && (pe3 = 4);
+          var ue3 = _3();
+          q7 = Ce2(q7.error.message), Fo2(o3, pe3, q7), U7(ue3);
+        }, "adapterInfo" in I4 || (I4.adapterInfo = h3.info), Xr3(t, 1, o3, 0);
+      });
+    }, (I4) => {
+      --k3, le3(() => {
+        var q7 = _3(), pe3 = Ce2(I4.message);
+        Xr3(t, 3, o3, pe3), n3 && qr4(n3, 4, pe3), U7(q7);
+      });
+    }));
+  }
+  function Ku2(e14) {
+    var t = C3(e14 >>>= 0), n3 = Ne2[e14];
+    if (n3) {
+      for (var o3 = 0; o3 < n3.length; ++o3) n3[o3]();
+      delete Ne2[e14];
+    }
+    t.destroy();
+  }
+  function Qu2(e14, t, n3) {
+    n3 >>>= 0;
+    var o3 = C3(e14 >>>= 0);
+    n3 == 4294967295 && (n3 = void 0);
+    try {
+      var u3 = o3.getMappedRange(t >>> 0, n3);
+    } catch {
+      return 0;
+    }
+    var c2 = Qr3(16, u3.byteLength);
+    return (l3(), te3).set(new Uint8Array(u3), c2 >>> 0), Ne2[e14].push(() => ve2(c2)), c2;
+  }
+  function ef2(e14, t, n3) {
+    n3 >>>= 0;
+    var o3 = C3(e14 >>>= 0);
+    n3 == 4294967295 && (n3 = void 0);
+    try {
+      var u3 = o3.getMappedRange(t >>> 0, n3);
+    } catch {
+      return 0;
+    }
+    var c2 = Qr3(16, u3.byteLength);
+    return (l3(), te3).fill(0, c2, u3.byteLength), Ne2[e14].push(() => {
+      new Uint8Array(u3).set((l3(), te3).subarray(c2 >>> 0, c2 + u3.byteLength >>> 0)), ve2(c2);
+    }), c2;
+  }
+  function tf2(e14, t, n3, o3, u3) {
+    e14 >>>= 0, t = ae3(t), n3 = ae3(n3), u3 >>>= 0;
+    var c2 = C3(e14);
+    Ne2[e14] = [], u3 == 4294967295 && (u3 = void 0), k3 += 1, yt4(t, c2.mapAsync(n3, o3 >>> 0, u3).then(() => {
+      --k3, le3(() => {
+        Yr3(t, 1, 0);
+      });
+    }, (h3) => {
+      --k3, le3(() => {
+        _3();
+        var m3 = Ce2(h3.message);
+        Yr3(t, h3.name === "AbortError" ? 4 : h3.name === "OperationError" ? 3 : 0, m3), delete Ne2[e14];
+      });
+    }));
+  }
+  function rf2(e14) {
+    var t = C3(e14 >>>= 0), n3 = Ne2[e14];
+    if (n3) {
+      for (var o3 = 0; o3 < n3.length; ++o3) n3[o3]();
+      delete Ne2[e14], t.unmap();
+    }
+  }
+  function nf2(e14) {
+    delete se3[e14 >>> 0];
+  }
+  function of2(e14, t, n3) {
+    e14 >>>= 0, t >>>= 0, n3 >>>= 0;
+    var o3 = !!(l3(), w3)[t + 32 >>> 2 >>> 0];
+    t = { label: Ae3(t + 4), usage: (l3(), w3)[t + 16 >>> 2 >>> 0], size: gt3(t + 24), mappedAtCreation: o3 }, e14 = C3(e14);
+    try {
+      var u3 = e14.createBuffer(t);
+    } catch {
+      return false;
+    }
+    return se3[n3 >>> 0] = u3, o3 && (Ne2[n3] = []), true;
+  }
+  function af2(e14, t, n3, o3) {
+    e14 >>>= 0, t = ae3(t), o3 >>>= 0, n3 = Wu2(n3 >>> 0), e14 = C3(e14), k3 += 1, yt4(t, e14.createComputePipelineAsync(n3).then((u3) => {
+      --k3, le3(() => {
+        se3[o3 >>> 0] = u3, Hr4(t, 1, o3, 0);
+      });
+    }, (u3) => {
+      --k3, le3(() => {
+        var c2 = _3(), h3 = Ce2(u3.message);
+        Hr4(t, u3.reason === "validation" ? 3 : u3.reason === "internal" ? 4 : 0, o3, h3), U7(c2);
+      });
+    }));
+  }
+  function sf2(e14, t, n3) {
+    e14 >>>= 0, t >>>= 0, n3 >>>= 0;
+    var o3 = (l3(), w3)[t >>> 2 >>> 0], u3 = (l3(), M4)[o3 + 4 >>> 2 >>> 0];
+    t = { label: Ae3(t + 4), code: "" }, u3 === 2 && (t.code = po2(o3 + 8)), e14 = C3(e14).createShaderModule(t), se3[n3 >>> 0] = e14;
+  }
+  var uf2 = (e14) => {
+    (e14 = C3(e14)).onuncapturederror = null, e14.destroy();
+  };
+  function ff2(e14, t) {
+    t = ae3(t), e14 = C3(e14 >>> 0), k3 += 1, yt4(t, e14.popErrorScope().then((n3) => {
+      --k3, le3(() => {
+        var o3 = 5;
+        n3 ? n3 instanceof GPUValidationError ? o3 = 2 : n3 instanceof GPUOutOfMemoryError ? o3 = 3 : n3 instanceof GPUInternalError && (o3 = 4) : o3 = 1;
+        var u3 = _3(), c2 = n3 ? Ce2(n3.message) : 0;
+        Jr4(t, 1, o3, c2), U7(u3);
+      });
+    }, (n3) => {
+      --k3, le3(() => {
+        var o3 = _3(), u3 = Ce2(n3.message);
+        Jr4(t, 1, 5, u3), U7(o3);
+      });
+    }));
+  }
+  function cf2(e14, t, n3, o3) {
+    if (t = ae3(t), o3 >>>= 0, n3 >>>= 0) {
+      var u3 = { featureLevel: zu2[(l3(), M4)[n3 + 4 >>> 2 >>> 0]], powerPreference: Vu2[(l3(), M4)[n3 + 8 >>> 2 >>> 0]], forceFallbackAdapter: !!(l3(), w3)[n3 + 12 >>> 2 >>> 0] };
+      (e14 = (l3(), w3)[n3 >>> 2 >>> 0]) !== 0 && (l3(), u3.ff = !!(l3(), w3)[e14 + 8 >>> 2 >>> 0]);
+    }
+    "gpu" in navigator ? (k3 += 1, yt4(t, navigator.gpu.requestAdapter(u3).then((c2) => {
+      --k3, le3(() => {
+        if (c2) se3[o3 >>> 0] = c2, Bt5(t, 1, o3, 0);
+        else {
+          var h3 = _3(), m3 = Ce2("WebGPU not available on this browser (requestAdapter returned null)");
+          Bt5(t, 3, o3, m3), U7(h3);
+        }
+      });
+    }, (c2) => {
+      --k3, le3(() => {
+        var h3 = _3(), m3 = Ce2(c2.message);
+        Bt5(t, 4, o3, m3), U7(h3);
+      });
+    }))) : (u3 = _3(), e14 = Ce2("WebGPU not available on this browser (navigator.gpu is not available)"), Bt5(t, 3, o3, e14), U7(u3));
+  }
+  function df2(e14, t, n3) {
+    return e14 >>>= 0, t >>>= 0, n3 >>>= 0, eo2(async () => {
+      var o3 = [];
+      if (n3) {
+        var u3 = (l3(), M4)[n3 >>> 2 >>> 0];
+        o3.length = t + 1, o3[t] = new Promise((m3) => setTimeout(m3, u3, 0));
+      } else o3.length = t;
+      for (var c2 = 0; c2 < t; ++c2) {
+        var h3 = gt3(e14 + 8 * c2);
+        if (!(h3 in qt5)) return h3;
+        o3[c2] = qt5[h3];
+      }
+      return o3 = await Promise.race(o3), delete qt5[o3], o3;
+    });
+  }
+  var zr4, Vr4 = {}, yo2 = () => {
+    if (!zr4) {
+      var e14, t = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8", _: "./this.program" };
+      for (e14 in Vr4) Vr4[e14] === void 0 ? delete t[e14] : t[e14] = Vr4[e14];
+      var n3 = [];
+      for (e14 in t) n3.push(`${e14}=${t[e14]}`);
+      zr4 = n3;
+    }
+    return zr4;
+  };
+  function wo2(e14, t) {
+    if (i3) return N4(19, 1, e14, t);
+    e14 >>>= 0, t >>>= 0;
+    var n3, o3 = 0, u3 = 0;
+    for (n3 of yo2()) {
+      var c2 = t + o3;
+      (l3(), w3)[e14 + u3 >>> 2 >>> 0] = c2, o3 += _e2(n3, c2, 1 / 0) + 1, u3 += 4;
+    }
+    return 0;
+  }
+  function vo2(e14, t) {
+    if (i3) return N4(20, 1, e14, t);
+    e14 >>>= 0, t >>>= 0;
+    var n3 = yo2();
+    for (var o3 of ((l3(), w3)[e14 >>> 2 >>> 0] = n3.length, e14 = 0, n3)) e14 += Re2(o3) + 1;
+    return (l3(), w3)[t >>> 2 >>> 0] = e14, 0;
+  }
+  function To2(e14) {
+    return i3 ? N4(21, 1, e14) : 52;
+  }
+  function Eo2(e14, t, n3, o3, u3) {
+    return i3 ? N4(22, 1, e14, t, n3, o3, u3) : 52;
+  }
+  function So2(e14, t, n3, o3) {
+    return i3 ? N4(23, 1, e14, t, n3, o3) : 52;
+  }
+  function Ao2(e14, t, n3, o3) {
+    return i3 ? N4(24, 1, e14, t, n3, o3) : 70;
+  }
+  var lf2 = [null, [], []];
+  function xo2(e14, t, n3, o3) {
+    if (i3) return N4(25, 1, e14, t, n3, o3);
+    t >>>= 0, n3 >>>= 0, o3 >>>= 0;
+    for (var u3 = 0, c2 = 0; c2 < n3; c2++) {
+      var h3 = (l3(), w3)[t >>> 2 >>> 0], m3 = (l3(), w3)[t + 4 >>> 2 >>> 0];
+      t += 8;
+      for (var y3 = 0; y3 < m3; y3++) {
+        var A4 = e14, F4 = (l3(), te3)[h3 + y3 >>> 0], j4 = lf2[A4];
+        F4 === 0 || F4 === 10 ? ((A4 === 1 ? Y7 : R4)(Un4(j4)), j4.length = 0) : j4.push(F4);
+      }
+      u3 += m3;
+    }
+    return (l3(), w3)[o3 >>> 2 >>> 0] = u3, 0;
+  }
+  function pf2(e14) {
+    return e14 >>> 0;
+  }
+  function mf2(e14, t) {
+    return mo2(C3(e14 >>> 0).limits, t >>> 0), 1;
+  }
+  function hf2(e14, t) {
+    return C3(e14 >>> 0).features.has(ho2[t]);
+  }
+  function bf2(e14) {
+    return BigInt(C3(e14 >>> 0).size);
+  }
+  function gf2(e14) {
+    return BigInt(C3(e14 >>> 0).usage);
+  }
+  function yf2(e14, t) {
+    if (e14 >>>= 0, t >>>= 0) {
+      var n3 = Ae3(t + 4);
+      n3 = { label: n3, timestampWrites: t = (t = (l3(), w3)[t + 12 >>> 2 >>> 0]) !== 0 ? { querySet: C3((l3(), w3)[t + 4 >>> 2 >>> 0]), beginningOfPassWriteIndex: (l3(), w3)[t + 8 >>> 2 >>> 0], endOfPassWriteIndex: (l3(), w3)[t + 12 >>> 2 >>> 0] } : void 0 };
+    }
+    return t = C3(e14), e14 = Uo2(0), n3 = t.beginComputePass(n3), se3[e14 >>> 0] = n3, e14;
+  }
+  function wf2(e14, t, n3, o3) {
+    n3 = ae3(n3), (o3 = ae3(o3)) == -1 && (o3 = void 0), (e14 = C3(e14 >>> 0)).clearBuffer(C3(t >>> 0), n3, o3);
+  }
+  function vf2(e14, t, n3, o3, u3, c2) {
+    n3 = ae3(n3), u3 = ae3(u3), c2 = ae3(c2), C3(e14 >>> 0).copyBufferToBuffer(C3(t >>> 0), n3, C3(o3 >>> 0), u3, c2);
+  }
+  function Tf2(e14) {
+    var t = C3(e14 >>> 0);
+    return e14 = Do2(0), t = t.finish(), se3[e14 >>> 0] = t, e14;
+  }
+  function Ef2(e14, t, n3, o3, u3, c2) {
+    c2 = ae3(c2), C3(e14 >>> 0).resolveQuerySet(C3(t >>> 0), n3, o3, C3(u3 >>> 0), c2);
+  }
+  function Sf2(e14, t, n3, o3) {
+    C3(e14 >>> 0).dispatchWorkgroups(t, n3, o3);
+  }
+  function Af2(e14, t, n3) {
+    n3 = ae3(n3), C3(e14 >>> 0).dispatchWorkgroupsIndirect(C3(t >>> 0), n3);
+  }
+  function xf2(e14) {
+    C3(e14 >>> 0).end();
+  }
+  function Lf2(e14, t, n3, o3, u3) {
+    o3 >>>= 0, u3 >>>= 0, e14 = C3(e14 >>> 0), n3 = C3(n3 >>> 0), o3 == 0 ? e14.setBindGroup(t, n3) : e14.setBindGroup(t, n3, (l3(), w3), u3 >>> 2, o3);
+  }
+  function If2(e14, t) {
+    C3(e14 >>> 0).setPipeline(C3(t >>> 0));
+  }
+  function Bf2(e14, t, n3) {
+    C3(e14 >>> 0).ef(C3(t >>> 0), n3);
+  }
+  function Of2(e14, t) {
+    function n3(u3) {
+      var c2 = (l3(), w3)[u3 + 8 >>> 2 >>> 0], h3 = (l3(), w3)[u3 + 32 >>> 2 >>> 0], m3 = (l3(), w3)[u3 + 36 >>> 2 >>> 0], y3 = 0;
+      return $r3(u3, { 14: (A4) => {
+        y3 = (l3(), w3)[A4 + 8 >>> 2 >>> 0];
+      } }), c2 ? ((h3 = gt3(u3 + 24)) == -1 && (h3 = void 0), c2 = { buffer: C3(c2), offset: gt3(u3 + 16), size: h3 }) : c2 = C3(h3 || m3 || y3), { binding: (l3(), w3)[u3 + 4 >>> 2 >>> 0], resource: c2 };
+    }
+    e14 >>>= 0, t = { label: Ae3((t >>>= 0) + 4), layout: C3((l3(), w3)[t + 12 >>> 2 >>> 0]), entries: function(u3, c2) {
+      for (var h3 = [], m3 = 0; m3 < u3; ++m3) h3.push(n3(c2 + 40 * m3));
+      return h3;
+    }((l3(), w3)[t + 16 >>> 2 >>> 0], (l3(), w3)[t + 20 >>> 2 >>> 0]) }, e14 = C3(e14);
+    var o3 = Mo2(0);
+    return lo2(o3, e14.createBindGroup(t)), o3;
+  }
+  function Mf2(e14, t) {
+    function n3(y3) {
+      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
+      if (A4) return { type: Gu2[A4], hasDynamicOffset: !!(l3(), w3)[y3 + 8 >>> 2 >>> 0], minBindingSize: gt3(y3 + 16) };
+    }
+    function o3(y3) {
+      if (y3 = (l3(), w3)[y3 + 4 >>> 2 >>> 0]) return { type: Hu2[y3] };
+    }
+    function u3(y3) {
+      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
+      if (A4) return { sampleType: Ju2[A4], viewDimension: go2[(l3(), M4)[y3 + 8 >>> 2 >>> 0]], multisampled: !!(l3(), w3)[y3 + 12 >>> 2 >>> 0] };
+    }
+    function c2(y3) {
+      var A4 = (l3(), w3)[y3 + 4 >>> 2 >>> 0];
+      if (A4) return { access: qu2[A4], format: Yu2[(l3(), M4)[y3 + 8 >>> 2 >>> 0]], viewDimension: go2[(l3(), M4)[y3 + 12 >>> 2 >>> 0]] };
+    }
+    function h3(y3) {
+      var A4 = { binding: (l3(), w3)[y3 + 4 >>> 2 >>> 0], visibility: (l3(), w3)[y3 + 8 >>> 2 >>> 0], buffer: n3(y3 + 24), sampler: o3(y3 + 48), texture: u3(y3 + 56), storageTexture: c2(y3 + 72) };
+      return $r3(y3, { 13: () => {
+        A4.externalTexture = {};
+      } }), A4;
+    }
+    e14 >>>= 0, t = { label: Ae3((t >>>= 0) + 4), entries: function(y3, A4) {
+      for (var F4 = [], j4 = 0; j4 < y3; ++j4) F4.push(h3(A4 + 88 * j4));
+      return F4;
+    }((l3(), w3)[t + 12 >>> 2 >>> 0], (l3(), w3)[t + 16 >>> 2 >>> 0]) }, e14 = C3(e14);
+    var m3 = Co2(0);
+    return lo2(m3, e14.createBindGroupLayout(t)), m3;
+  }
+  function Cf2(e14, t) {
+    var n3;
+    return e14 >>>= 0, (t >>>= 0) && (n3 = { label: Ae3(t + 4) }), t = C3(e14), e14 = Po2(0), n3 = t.createCommandEncoder(n3), se3[e14 >>> 0] = n3, e14;
+  }
+  function Df2(e14, t) {
+    e14 >>>= 0, t >>>= 0;
+    for (var n3 = (l3(), w3)[t + 12 >>> 2 >>> 0], o3 = (l3(), w3)[t + 16 >>> 2 >>> 0], u3 = [], c2 = 0; c2 < n3; ++c2) u3.push(C3((l3(), w3)[o3 + 4 * c2 >>> 2 >>> 0]));
+    return t = { label: Ae3(t + 4), bindGroupLayouts: u3, immediateSize: (l3(), w3)[t + 20 >>> 2 >>> 0] }, n3 = C3(e14), e14 = _o2(0), t = n3.createPipelineLayout(t), se3[e14 >>> 0] = t, e14;
+  }
+  function Pf2(e14, t) {
+    e14 >>>= 0, t >>>= 0, t = { type: ju2[(l3(), M4)[t + 12 >>> 2 >>> 0]], count: (l3(), w3)[t + 16 >>> 2 >>> 0] };
+    var n3 = C3(e14);
+    return e14 = Ro2(0), t = n3.createQuerySet(t), se3[e14 >>> 0] = t, e14;
+  }
+  function Uf2(e14, t) {
+    return Fu2(C3(e14 >>> 0).adapterInfo, t >>> 0), 1;
+  }
+  var _f2 = { "core-features-and-limits": 1, "depth-clip-control": 2, "depth32float-stencil8": 3, "texture-compression-bc": 4, "texture-compression-bc-sliced-3d": 5, "texture-compression-etc2": 6, "texture-compression-astc": 7, "texture-compression-astc-sliced-3d": 8, "timestamp-query": 9, "indirect-first-instance": 10, "shader-f16": 11, "rg11b10ufloat-renderable": 12, "bgra8unorm-storage": 13, "float32-filterable": 14, "float32-blendable": 15, "clip-distances": 16, "dual-source-blending": 17, subgroups: 18, "texture-formats-tier1": 19, "texture-formats-tier2": 20, "primitive-index": 21, "texture-component-swizzle": 22, "subgroup-size-control": 23, "chromium-experimental-unorm16-texture-formats": 327692, "chromium-experimental-multi-draw-indirect": 327729, "chromium-experimental-subgroup-matrix": 327732 };
+  function Rf2(e14, t) {
+    t >>>= 0;
+    var n3 = C3(e14 >>> 0);
+    e14 = nt2(4 * n3.features.size);
+    var o3 = 0, u3 = 0;
+    for (let c2 of n3.features) 0 <= (n3 = _f2[c2]) && ((l3(), M4)[e14 + o3 >>> 2 >>> 0] = n3, o3 += 4, u3++);
+    (l3(), w3)[t + 4 >>> 2 >>> 0] = e14, (l3(), w3)[t >>> 2 >>> 0] = u3;
+  }
+  function Nf2(e14, t) {
+    return mo2(C3(e14 >>> 0).limits, t >>> 0), 1;
+  }
+  function kf2(e14, t) {
+    C3(e14 >>> 0).pushErrorScope($u2[t]);
+  }
+  function Wf2(e14, t, n3) {
+    t >>>= 0, n3 >>>= 0, e14 = C3(e14 >>> 0), t = Array.from((l3(), M4).subarray(n3 >>> 2 >>> 0, n3 + 4 * t >>> 2 >>> 0), (o3) => C3(o3)), e14.submit(t);
+  }
+  function Ff2(e14, t, n3, o3, u3) {
+    n3 = ae3(n3), o3 >>>= 0, u3 >>>= 0, e14 = C3(e14 >>> 0), t = C3(t >>> 0), o3 = (l3(), te3).subarray(o3 >>> 0, o3 + u3 >>> 0), e14.writeBuffer(t, n3, o3, 0, u3);
+  }
+  i3 || function() {
+    for (var e14 = r4.numThreads - 1; e14--; ) In4();
+    kt5.push(async () => {
+      var t = async function() {
+        if (!i3) return Promise.all(Pe2.map(Ln4));
+      }();
+      be2++, await t, --be2 == 0 && he2 && (t = he2, he2 = null, t());
+    });
+  }(), i3 || (je3 = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), de3()), r4.wasmBinary && (S3 = r4.wasmBinary), r4.stackSave = () => _3(), r4.stackRestore = (e14) => U7(e14), r4.stackAlloc = (e14) => Xt5(e14), r4.setValue = function(e14, t, n3 = "i8") {
+    switch (n3.endsWith("*") && (n3 = "*"), n3) {
+      case "i1":
+      case "i8":
+        (l3(), ee3)[e14 >>> 0] = t;
+        break;
+      case "i16":
+        (l3(), De2)[e14 >>> 1 >>> 0] = t;
+        break;
+      case "i32":
+        (l3(), M4)[e14 >>> 2 >>> 0] = t;
+        break;
+      case "i64":
+        (l3(), P3)[e14 >>> 3 >>> 0] = BigInt(t);
+        break;
+      case "float":
+        (l3(), ne3)[e14 >>> 2 >>> 0] = t;
+        break;
+      case "double":
+        (l3(), Ee3)[e14 >>> 3 >>> 0] = t;
+        break;
+      case "*":
+        (l3(), w3)[e14 >>> 2 >>> 0] = t;
+        break;
+      default:
+        Z7(`invalid type for setValue: ${n3}`);
+    }
+  }, r4.getValue = function(e14, t = "i8") {
+    switch (t.endsWith("*") && (t = "*"), t) {
+      case "i1":
+      case "i8":
+        return (l3(), ee3)[e14 >>> 0];
+      case "i16":
+        return (l3(), De2)[e14 >>> 1 >>> 0];
+      case "i32":
+        return (l3(), M4)[e14 >>> 2 >>> 0];
+      case "i64":
+        return (l3(), P3)[e14 >>> 3 >>> 0];
+      case "float":
+        return (l3(), ne3)[e14 >>> 2 >>> 0];
+      case "double":
+        return (l3(), Ee3)[e14 >>> 3 >>> 0];
+      case "*":
+        return (l3(), w3)[e14 >>> 2 >>> 0];
+      default:
+        Z7(`invalid type for getValue: ${t}`);
+    }
+  }, r4.UTF8ToString = ht3, r4.stringToUTF8 = _e2, r4.lengthBytesUTF8 = Re2;
+  var Lo2, Io2, Bo2, jr4, Jt5, ve2, nt2, Oo2, Mo2, Co2, Do2, Po2, Uo2, _o2, Ro2, No2, ko2, Wo2, Hr4, qr4, Yr3, Jr4, Bt5, Xr3, Fo2, Zr3, Go2, $o2, zo2, Kr4, Vo2, jo2, Qr3, W7, Ot5, Ho2, U7, Xt5, _3, qo2, en5, Yo2, Jo2, Xo2, tn5, Zo2, Ko2, Qo2, ea2, ta2, ra2, na2, oa2, aa2, sa2, ia2, ua2, fa2, ca2, da2, la2, pa2, ma2, ha2, ba2, ga2, ya, wa2, va2, Ta2, Ea2, Sa2, Aa2, xa2, La2, Ia2, Ba2, Oa2, Ma2, Ca2, Da2, Pa2, Ua2, _a3, Ra2, Na2, ka2, ke3, Gf2 = [ye2, Ve2, Mn4, _n4, Rn4, Nn4, kn4, Wn4, Fn4, Gn4, $n4, zn4, Vn4, jn4, Hn4, qn4, ao2, so2, io2, wo2, vo2, To2, Eo2, So2, Ao2, xo2], rn5 = { 1428092: (e14, t, n3, o3, u3) => {
+    if (r4 === void 0 || !r4.md) return 1;
+    if ((e14 = ht3(Number(e14 >>> 0))).startsWith("./") && (e14 = e14.substring(2)), !(e14 = r4.md.get(e14))) return 2;
+    if (t = Number(t >>> 0), n3 = Number(n3 >>> 0), o3 = Number(o3 >>> 0), t + n3 > e14.byteLength) return 3;
+    try {
+      let c2 = e14.subarray(t, t + n3);
+      switch (u3) {
+        case 0:
+          (l3(), te3).set(c2, o3 >>> 0);
+          break;
+        case 1:
+          r4.xe ? r4.xe(o3, c2) : r4.Ze(o3, c2);
+          break;
+        default:
+          return 4;
+      }
+      return 0;
+    } catch {
+      return 4;
+    }
+  }, 1428916: () => typeof navigator < "u" && navigator.gpu ? 1 : 0, 1428988: (e14, t, n3) => {
+    r4.ze(e14, (l3(), te3).subarray(t >>> 0, t + n3 >>> 0));
+  }, 1429052: () => r4.Xe(), 1429094: (e14) => {
+    r4.ye(e14);
+  }, 1429131: () => typeof wasmOffsetConverter < "u" };
+  function $f() {
+    return typeof wasmOffsetConverter < "u";
+  }
+  function zf2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      return sa2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Vf2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      return oa2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      W7(1, 0);
+    }
+  }
+  function jf2(e14) {
+    var t = _3();
+    try {
+      ta2(e14);
+    } catch (n3) {
+      if (U7(t), n3 !== n3 + 0) throw n3;
+      W7(1, 0);
+    }
+  }
+  function Hf2(e14, t) {
+    var n3 = _3();
+    try {
+      return tn5(e14, t);
+    } catch (o3) {
+      if (U7(n3), o3 !== o3 + 0) throw o3;
+      W7(1, 0);
+    }
+  }
+  function qf2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      Xo2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      W7(1, 0);
+    }
+  }
+  function Yf2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      return da2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Jf2(e14, t) {
+    var n3 = _3();
+    try {
+      ia2(e14, t);
+    } catch (o3) {
+      if (U7(n3), o3 !== o3 + 0) throw o3;
+      W7(1, 0);
+    }
+  }
+  function Xf2(e14, t, n3, o3, u3, c2, h3) {
+    var m3 = _3();
+    try {
+      return na2(e14, t, n3, o3, u3, c2, h3);
+    } catch (y3) {
+      if (U7(m3), y3 !== y3 + 0) throw y3;
+      W7(1, 0);
+    }
+  }
+  function Zf2(e14, t, n3, o3, u3, c2) {
+    var h3 = _3();
+    try {
+      Zo2(e14, t, n3, o3, u3, c2);
+    } catch (m3) {
+      if (U7(h3), m3 !== m3 + 0) throw m3;
+      W7(1, 0);
+    }
+  }
+  function Kf2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      Qo2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Qf2(e14, t, n3, o3, u3, c2, h3) {
+    var m3 = _3();
+    try {
+      fa2(e14, t, n3, o3, u3, c2, h3);
+    } catch (y3) {
+      if (U7(m3), y3 !== y3 + 0) throw y3;
+      W7(1, 0);
+    }
+  }
+  function ec3(e14, t, n3, o3, u3, c2, h3) {
+    var m3 = _3();
+    try {
+      ca2(e14, t, n3, o3, u3, c2, h3);
+    } catch (y3) {
+      if (U7(m3), y3 !== y3 + 0) throw y3;
+      W7(1, 0);
+    }
+  }
+  function tc2(e14, t, n3, o3, u3, c2, h3, m3) {
+    var y3 = _3();
+    try {
+      va2(e14, t, n3, o3, u3, c2, h3, m3);
+    } catch (A4) {
+      if (U7(y3), A4 !== A4 + 0) throw A4;
+      W7(1, 0);
+    }
+  }
+  function rc2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4) {
+    var I4 = _3();
+    try {
+      la2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4);
+    } catch (q7) {
+      if (U7(I4), q7 !== q7 + 0) throw q7;
+      W7(1, 0);
+    }
+  }
+  function nc2(e14, t, n3, o3, u3) {
+    var c2 = _3();
+    try {
+      return ua2(e14, t, n3, o3, u3);
+    } catch (h3) {
+      if (U7(c2), h3 !== h3 + 0) throw h3;
+      W7(1, 0);
+    }
+  }
+  function oc2(e14, t, n3, o3, u3, c2) {
+    var h3 = _3();
+    try {
+      Ta2(e14, t, n3, o3, u3, c2);
+    } catch (m3) {
+      if (U7(h3), m3 !== m3 + 0) throw m3;
+      W7(1, 0);
+    }
+  }
+  function ac2(e14, t, n3, o3, u3) {
+    var c2 = _3();
+    try {
+      ra2(e14, t, n3, o3, u3);
+    } catch (h3) {
+      if (U7(c2), h3 !== h3 + 0) throw h3;
+      W7(1, 0);
+    }
+  }
+  function sc2(e14, t, n3, o3, u3, c2, h3, m3) {
+    var y3 = _3();
+    try {
+      aa2(e14, t, n3, o3, u3, c2, h3, m3);
+    } catch (A4) {
+      if (U7(y3), A4 !== A4 + 0) throw A4;
+      W7(1, 0);
+    }
+  }
+  function ic2(e14) {
+    var t = _3();
+    try {
+      return Ea2(e14);
+    } catch (n3) {
+      if (U7(t), n3 !== n3 + 0) throw n3;
+      W7(1, 0);
+    }
+  }
+  function uc2(e14, t, n3, o3, u3, c2, h3, m3, y3) {
+    var A4 = _3();
+    try {
+      Ko2(e14, t, n3, o3, u3, c2, h3, m3, y3);
+    } catch (F4) {
+      if (U7(A4), F4 !== F4 + 0) throw F4;
+      W7(1, 0);
+    }
+  }
+  function fc2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      return ea2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      W7(1, 0);
+    }
+  }
+  function cc2(e14, t) {
+    var n3 = _3();
+    try {
+      return Pa2(e14, t);
+    } catch (o3) {
+      if (U7(n3), o3 !== o3 + 0) throw o3;
+      return W7(1, 0), 0n;
+    }
+  }
+  function dc2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      return Sa2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function lc2(e14, t, n3, o3, u3, c2, h3) {
+    var m3 = _3();
+    try {
+      Ua2(e14, t, n3, o3, u3, c2, h3);
+    } catch (y3) {
+      if (U7(m3), y3 !== y3 + 0) throw y3;
+      W7(1, 0);
+    }
+  }
+  function pc2(e14) {
+    var t = _3();
+    try {
+      return pa2(e14);
+    } catch (n3) {
+      if (U7(t), n3 !== n3 + 0) throw n3;
+      return W7(1, 0), 0n;
+    }
+  }
+  function mc2(e14, t, n3, o3, u3) {
+    var c2 = _3();
+    try {
+      return Aa2(e14, t, n3, o3, u3);
+    } catch (h3) {
+      if (U7(c2), h3 !== h3 + 0) throw h3;
+      W7(1, 0);
+    }
+  }
+  function hc2(e14, t, n3, o3, u3, c2) {
+    var h3 = _3();
+    try {
+      return xa2(e14, t, n3, o3, u3, c2);
+    } catch (m3) {
+      if (U7(h3), m3 !== m3 + 0) throw m3;
+      W7(1, 0);
+    }
+  }
+  function bc2(e14, t, n3, o3, u3, c2) {
+    var h3 = _3();
+    try {
+      return ya(e14, t, n3, o3, u3, c2);
+    } catch (m3) {
+      if (U7(h3), m3 !== m3 + 0) throw m3;
+      W7(1, 0);
+    }
+  }
+  function gc2(e14, t, n3, o3, u3, c2) {
+    var h3 = _3();
+    try {
+      return La2(e14, t, n3, o3, u3, c2);
+    } catch (m3) {
+      if (U7(h3), m3 !== m3 + 0) throw m3;
+      W7(1, 0);
+    }
+  }
+  function yc2(e14, t, n3, o3, u3, c2, h3, m3) {
+    var y3 = _3();
+    try {
+      return wa2(e14, t, n3, o3, u3, c2, h3, m3);
+    } catch (A4) {
+      if (U7(y3), A4 !== A4 + 0) throw A4;
+      W7(1, 0);
+    }
+  }
+  function wc2(e14, t, n3, o3, u3) {
+    var c2 = _3();
+    try {
+      return Ia2(e14, t, n3, o3, u3);
+    } catch (h3) {
+      if (U7(c2), h3 !== h3 + 0) throw h3;
+      return W7(1, 0), 0n;
+    }
+  }
+  function vc2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      return Ba2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Tc2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      return Oa2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Ec2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4) {
+    var I4 = _3();
+    try {
+      return Ma2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4);
+    } catch (q7) {
+      if (U7(I4), q7 !== q7 + 0) throw q7;
+      W7(1, 0);
+    }
+  }
+  function Sc2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4) {
+    var j4 = _3();
+    try {
+      Ca2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4);
+    } catch (I4) {
+      if (U7(j4), I4 !== I4 + 0) throw I4;
+      W7(1, 0);
+    }
+  }
+  function Ac2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4, I4, q7, pe3, ue3) {
+    var ot2 = _3();
+    try {
+      Da2(e14, t, n3, o3, u3, c2, h3, m3, y3, A4, F4, j4, I4, q7, pe3, ue3);
+    } catch (at2) {
+      if (U7(ot2), at2 !== at2 + 0) throw at2;
+      W7(1, 0);
+    }
+  }
+  function xc2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      return ha2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      return W7(1, 0), 0n;
+    }
+  }
+  function Lc2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      return ma2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      W7(1, 0);
+    }
+  }
+  function Ic2(e14, t, n3) {
+    var o3 = _3();
+    try {
+      return ba2(e14, t, n3);
+    } catch (u3) {
+      if (U7(o3), u3 !== u3 + 0) throw u3;
+      W7(1, 0);
+    }
+  }
+  function Bc2(e14, t, n3, o3) {
+    var u3 = _3();
+    try {
+      ga2(e14, t, n3, o3);
+    } catch (c2) {
+      if (U7(u3), c2 !== c2 + 0) throw c2;
+      W7(1, 0);
+    }
+  }
+  function Zt5() {
+    if (0 < be2) he2 = Zt5;
+    else if (i3) L4?.(r4), re3();
+    else {
+      for (var e14 = kt5; 0 < e14.length; ) e14.shift()(r4);
+      0 < be2 ? he2 = Zt5 : (r4.calledRun = true, V6 || (re3(), L4?.(r4)));
+    }
+  }
+  return i3 || (ke3 = await pt3(), Zt5()), r4.PTR_SIZE = 4, r4.webgpuInit = (e14) => {
+    let t = /* @__PURE__ */ new WeakMap(), n3, o3, u3 = 1;
+    r4.webgpuRegisterDevice = (m3) => {
+      if (o3 !== void 0) throw Error("another WebGPU EP inference session is being created.");
+      if (m3) {
+        var y3 = t.get(m3);
+        if (!y3) {
+          let A4 = ((F4, j4 = 0) => {
+            var I4 = Wo2(j4);
+            return j4 = ko2(j4, I4), se3[I4 >>> 0] = F4.queue, se3[j4 >>> 0] = F4, j4;
+          })(m3, y3 = Bo2());
+          y3 = [u3++, y3, A4], t.set(m3, y3);
+        }
+        return n3 = m3, o3 = y3[0], y3;
+      }
+      n3 = void 0, o3 = 0;
+    };
+    let c2 = /* @__PURE__ */ new Map();
+    r4.webgpuOnCreateSession = (m3) => {
+      if (o3 !== void 0) {
+        var y3 = o3;
+        if (o3 = void 0, m3) {
+          let A4 = jr4(y3);
+          c2.set(m3, A4), y3 === 0 && e14(n3 ?? C3(A4));
+        }
+        n3 = void 0;
+      }
+    }, r4.webgpuOnReleaseSession = (m3) => {
+      c2.delete(m3);
+    };
+    let h3 = Symbol("gpuBufferMetadata");
+    r4.webgpuRegisterBuffer = (m3, y3, A4) => {
+      if (A4) return m3[h3] = [A4, NaN], A4;
+      if (A4 = m3[h3]) return A4[1]++, A4[0];
+      if ((y3 = c2.get(y3)) === void 0) throw Error("Invalid session handle passed to webgpuRegisterBuffer");
+      return y3 = ((F4, j4 = 0) => (F4.mapState === "unmapped" || Z7(), j4 = No2(j4), se3[j4 >>> 0] = F4, j4))(m3, y3), m3[h3] = [y3, 1], y3;
+    }, r4.webgpuUnregisterBuffer = (m3) => {
+      let y3 = m3[h3];
+      if (!y3) throw Error("Buffer is not registered");
+      y3[1]--, y3[1] === 0 && (Oo2(y3[0]), delete m3[h3]);
+    }, r4.webgpuGetBuffer = (m3) => C3(m3), r4.webgpuCreateDownloader = (m3, y3, A4) => {
+      if ((A4 = c2.get(A4)) === void 0) throw Error("Invalid session handle passed to webgpuRegisterBuffer");
+      let F4 = C3(A4), j4 = 16 * Math.ceil(Number(y3) / 16);
+      return async () => {
+        let I4 = F4.createBuffer({ size: j4, usage: 9 });
+        try {
+          let q7 = F4.createCommandEncoder();
+          return q7.copyBufferToBuffer(m3, 0, I4, 0, j4), F4.queue.submit([q7.finish()]), await I4.mapAsync(GPUMapMode.READ), I4.getMappedRange().slice(0, y3);
+        } finally {
+          I4.destroy();
+        }
+      };
+    }, r4.xe = (m3, y3) => {
+      var A4 = y3.buffer;
+      let F4 = y3.byteOffset, j4 = y3.byteLength;
+      if (y3 = 16 * Math.ceil(Number(j4) / 16), m3 = C3(m3), !n3) {
+        var I4 = jr4(o3);
+        n3 = C3(I4);
+      }
+      let q7 = (I4 = n3.createBuffer({ mappedAtCreation: true, size: y3, usage: 6 })).getMappedRange();
+      new Uint8Array(q7).set(new Uint8Array(A4, F4, j4)), I4.unmap(), (A4 = n3.createCommandEncoder()).copyBufferToBuffer(I4, 0, m3, 0, y3), n3.queue.submit([A4.finish()]), I4.destroy();
+    };
+  }, r4.webnnInit = (e14) => {
+    let t = e14[0];
+    [r4.Xe, r4.ye, r4.webnnEnsureTensor, r4.ze, r4.webnnDownloadTensor, r4.We, r4.webnnEnableTraceEvent] = e14.slice(1), r4.webnnReleaseTensorId = r4.ye, r4.webnnUploadTensor = r4.ze, r4.webnnRegisterMLContext = r4.We, r4.webnnOnRunStart = (n3) => t.onRunStart(n3), r4.webnnOnRunEnd = t.onRunEnd.bind(t), r4.webnnOnReleaseSession = (n3) => {
+      t.onReleaseSession(n3);
+    }, r4.webnnCreateMLTensorDownloader = (n3, o3) => t.createMLTensorDownloader(n3, o3), r4.webnnRegisterMLTensor = (n3, o3, u3, c2) => t.registerMLTensor(n3, o3, u3, c2), r4.webnnCreateMLContext = (n3) => t.createMLContext(n3), r4.webnnRegisterGraphInput = t.registerGraphInput.bind(t), r4.webnnIsGraphInput = t.isGraphInput.bind(t), r4.webnnRegisterGraphOutput = t.registerGraphOutput.bind(t), r4.webnnIsGraphOutput = t.isGraphOutput.bind(t), r4.webnnCreateTemporaryTensor = t.createTemporaryTensor.bind(t), r4.webnnIsGraphInputOutputTypeSupported = t.isGraphInputOutputTypeSupported.bind(t);
+  }, X7 ? r4 : new Promise((e14, t) => {
+    L4 = e14, D3 = t;
+  });
+}
+var Rc2;
+var Nc2;
+var xs2 = G7(() => {
+  "use strict";
+  Rc2 = Ss2, Nc2 = globalThis.self?.name?.startsWith("em-pthread");
+  Nc2 && Ss2();
+});
+var Bs2;
+var pn4;
+var kc2;
+var ge2;
+var Os2;
+var ln4;
+var Wc2;
+var Fc2;
+var Ms2;
+var Gc2;
+var Ls2;
+var Cs2;
+var Is2;
+var Ds2;
+var or4 = G7(() => {
+  "use strict";
+  nr4();
+  Bs2 = typeof location > "u" ? void 0 : location.origin, pn4 = import.meta.url > "file:" && import.meta.url < "file;", kc2 = () => {
+    if (true) {
+      if (pn4) {
+        let a2 = URL;
+        return new URL(new a2("ort.webgpu.bundle.min.mjs", import.meta.url).href, Bs2).href;
+      }
+      return import.meta.url;
+    }
+  }, ge2 = kc2(), Os2 = () => {
+    if (ge2 && !ge2.startsWith("blob:")) return ge2.substring(0, ge2.lastIndexOf("/") + 1);
+  }, ln4 = (a2, r4) => {
+    try {
+      let s3 = r4 ?? ge2;
+      return (s3 ? new URL(a2, s3) : new URL(a2)).origin === Bs2;
+    } catch {
+      return false;
+    }
+  }, Wc2 = (a2, r4) => {
+    let s3 = r4 ?? ge2;
+    try {
+      return (s3 ? new URL(a2, s3) : new URL(a2)).href;
+    } catch {
+      return;
+    }
+  }, Fc2 = (a2, r4) => `${r4 ?? "./"}${a2}`, Ms2 = async (a2) => {
+    let s3 = await (await fetch(a2, { credentials: "same-origin" })).blob();
+    return URL.createObjectURL(s3);
+  }, Gc2 = async (a2) => (await import(
+    /*webpackIgnore:true*/
+    /*@vite-ignore*/
+    a2
+  )).default, Ls2 = (Es2(), Kt5(Ts2)).default, Cs2 = async () => {
+    if (!ge2) throw new Error("Failed to load proxy worker: cannot determine the script source URL.");
+    if (ln4(ge2)) return [void 0, Ls2()];
+    let a2 = await Ms2(ge2);
+    return [a2, Ls2(a2)];
+  }, Is2 = (xs2(), Kt5(As2)).default, Ds2 = async (a2, r4, s3, f3) => {
+    let i3 = Is2 && !(a2 || r4);
+    if (i3) if (ge2) i3 = ln4(ge2) || f3 && !s3;
+    else if (f3 && !s3) i3 = true;
+    else throw new Error("cannot determine the script source URL.");
+    if (i3) return [void 0, Is2];
+    {
+      let p3 = "ort-wasm-simd-threaded.asyncify.mjs", g3 = a2 ?? Wc2(p3, r4), d3 = s3 && g3 && !ln4(g3, r4), b3 = d3 ? await Ms2(g3) : g3 ?? Fc2(p3, r4);
+      return [d3 ? b3 : void 0, await Gc2(b3)];
+    }
+  };
+});
+var mn4;
+var hn4;
+var pr4;
+var Ps2;
+var $c2;
+var zc2;
+var Vc2;
+var ar4;
+var $8;
+var Xe2 = G7(() => {
+  "use strict";
+  or4();
+  hn4 = false, pr4 = false, Ps2 = false, $c2 = () => {
+    if (typeof SharedArrayBuffer > "u") return false;
+    try {
+      return typeof MessageChannel < "u" && new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)), WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 5, 4, 1, 3, 1, 1, 10, 11, 1, 9, 0, 65, 0, 254, 16, 2, 0, 26, 11]));
+    } catch {
+      return false;
+    }
+  }, zc2 = () => {
+    try {
+      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11]));
+    } catch {
+      return false;
+    }
+  }, Vc2 = () => {
+    try {
+      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 19, 1, 17, 0, 65, 1, 253, 15, 65, 2, 253, 15, 65, 3, 253, 15, 253, 147, 2, 11]));
+    } catch {
+      return false;
+    }
+  }, ar4 = async (a2) => {
+    if (hn4) return Promise.resolve();
+    if (pr4) throw new Error("multiple calls to 'initializeWebAssembly()' detected.");
+    if (Ps2) throw new Error("previous call to 'initializeWebAssembly()' failed.");
+    pr4 = true;
+    let r4 = a2.initTimeout, s3 = a2.numThreads;
+    if (a2.simd !== false) {
+      if (a2.simd === "relaxed") {
+        if (!Vc2()) throw new Error("Relaxed WebAssembly SIMD is not supported in the current environment.");
+      } else if (!zc2()) throw new Error("WebAssembly SIMD is not supported in the current environment.");
+    }
+    let f3 = $c2();
+    s3 > 1 && !f3 && (typeof self < "u" && !self.crossOriginIsolated && console.warn("env.wasm.numThreads is set to " + s3 + ", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."), console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."), a2.numThreads = s3 = 1);
+    let i3 = a2.wasmPaths, p3 = typeof i3 == "string" ? i3 : void 0, g3 = i3?.mjs, d3 = g3?.href ?? g3, b3 = i3?.wasm, v3 = b3?.href ?? b3, T3 = a2.wasmBinary, [S3, E3] = await Ds2(d3, p3, s3 > 1, !!T3 || !!v3), x3 = false, L4 = [];
+    if (r4 > 0 && L4.push(new Promise((D3) => {
+      setTimeout(() => {
+        x3 = true, D3();
+      }, r4);
+    })), L4.push(new Promise((D3, H6) => {
+      let B5 = { numThreads: s3 };
+      if (T3) B5.wasmBinary = T3, B5.locateFile = (O3) => O3;
+      else if (v3 || p3) B5.locateFile = (O3) => v3 ?? p3 + O3;
+      else if (d3 && d3.indexOf("blob:") !== 0) B5.locateFile = (O3) => new URL(O3, d3).href;
+      else if (S3) {
+        let O3 = Os2();
+        O3 && (B5.locateFile = (Y7) => O3 + Y7);
+      }
+      E3(B5).then((O3) => {
+        pr4 = false, hn4 = true, mn4 = O3, D3(), S3 && URL.revokeObjectURL(S3);
+      }, (O3) => {
+        pr4 = false, Ps2 = true, H6(O3);
+      });
+    })), await Promise.race(L4), x3) throw new Error(`WebAssembly backend initializing failed due to timeout: ${r4}ms`);
+  }, $8 = () => {
+    if (hn4 && mn4) return mn4;
+    throw new Error("WebAssembly is not initialized yet.");
+  };
+});
+var me2;
+var Ut5;
+var z5;
+var mr4 = G7(() => {
+  "use strict";
+  Xe2();
+  me2 = (a2, r4) => {
+    let s3 = $8(), f3 = s3.lengthBytesUTF8(a2) + 1, i3 = s3._malloc(f3);
+    return s3.stringToUTF8(a2, i3, f3), r4.push(i3), i3;
+  }, Ut5 = (a2, r4, s3, f3) => {
+    if (typeof a2 == "object" && a2 !== null) {
+      if (s3.has(a2)) throw new Error("Circular reference in options");
+      s3.add(a2);
+    }
+    Object.entries(a2).forEach(([i3, p3]) => {
+      let g3 = r4 ? r4 + i3 : i3;
+      if (typeof p3 == "object") Ut5(p3, g3 + ".", s3, f3);
+      else if (typeof p3 == "string" || typeof p3 == "number") f3(g3, p3.toString());
+      else if (typeof p3 == "boolean") f3(g3, p3 ? "1" : "0");
+      else throw new Error(`Can't handle extra config type: ${typeof p3}`);
+    });
+  }, z5 = (a2) => {
+    let r4 = $8(), s3 = r4.stackSave();
+    try {
+      let f3 = r4.PTR_SIZE, i3 = r4.stackAlloc(2 * f3);
+      r4._OrtGetLastError(i3, i3 + f3);
+      let p3 = Number(r4.getValue(i3, f3 === 4 ? "i32" : "i64")), g3 = r4.getValue(i3 + f3, "*"), d3 = g3 ? r4.UTF8ToString(g3) : "";
+      throw new Error(`${a2} ERROR_CODE: ${p3}, ERROR_MESSAGE: ${d3}`);
+    } finally {
+      r4.stackRestore(s3);
+    }
+  };
+});
+var Us2;
+var _s2 = G7(() => {
+  "use strict";
+  Xe2();
+  mr4();
+  Us2 = (a2, r4) => {
+    let s3 = $8(), f3 = 0, i3 = [], p3 = a2 || {};
+    try {
+      if (a2?.logSeverityLevel === void 0) p3.logSeverityLevel = 2;
+      else if (typeof a2.logSeverityLevel != "number" || !Number.isInteger(a2.logSeverityLevel) || a2.logSeverityLevel < 0 || a2.logSeverityLevel > 4) throw new Error(`log severity level is not valid: ${a2.logSeverityLevel}`);
+      if (a2?.logVerbosityLevel === void 0) p3.logVerbosityLevel = 0;
+      else if (typeof a2.logVerbosityLevel != "number" || !Number.isInteger(a2.logVerbosityLevel)) throw new Error(`log verbosity level is not valid: ${a2.logVerbosityLevel}`);
+      a2?.terminate === void 0 && (p3.terminate = false);
+      let g3 = 0;
+      a2?.tag !== void 0 && (g3 = me2(a2.tag, i3)), f3 = s3._OrtCreateRunOptions(p3.logSeverityLevel, p3.logVerbosityLevel, !!p3.terminate, g3), f3 === 0 && z5("Can't create run options."), a2?.extra !== void 0 && Ut5(a2.extra, "", /* @__PURE__ */ new WeakSet(), (d3, b3) => {
+        let v3 = me2(d3, i3), T3 = me2(b3, i3);
+        s3._OrtAddRunConfigEntry(f3, v3, T3) !== 0 && z5(`Can't set a run config entry: ${d3} - ${b3}.`);
+      });
+      for (let d3 of r4) s3._OrtRunOptionsAddActiveLoraAdapter(f3, d3) !== 0 && z5("Can't add an active LoRA adapter.");
+      return [f3, i3];
+    } catch (g3) {
+      throw f3 !== 0 && s3._OrtReleaseRunOptions(f3), i3.forEach((d3) => s3._free(d3)), g3;
+    }
+  };
+});
+var jc2;
+var Hc2;
+var qc2;
+var _t4;
+var Fe2;
+var Yc2;
+var Jc2;
+var Xc2;
+var Rs2;
+var Ns2 = G7(() => {
+  "use strict";
+  Xe2();
+  mr4();
+  jc2 = (a2) => {
+    switch (a2) {
+      case "disabled":
+        return 0;
+      case "basic":
+        return 1;
+      case "extended":
+        return 2;
+      case "layout":
+        return 3;
+      case "all":
+        return 99;
+      default:
+        throw new Error(`unsupported graph optimization level: ${a2}`);
+    }
+  }, Hc2 = (a2) => {
+    switch (a2) {
+      case "sequential":
+        return 0;
+      case "parallel":
+        return 1;
+      default:
+        throw new Error(`unsupported execution mode: ${a2}`);
+    }
+  }, qc2 = (a2) => {
+    a2.extra || (a2.extra = {}), a2.extra.session || (a2.extra.session = {});
+    let r4 = a2.extra.session;
+    r4.use_ort_model_bytes_directly || (r4.use_ort_model_bytes_directly = "1"), a2.executionProviders && a2.executionProviders.some((s3) => (typeof s3 == "string" ? s3 : s3.name) === "webgpu") && (a2.enableMemPattern = false);
+  }, _t4 = (a2, r4, s3, f3) => {
+    let i3 = me2(r4, f3), p3 = me2(s3, f3);
+    $8()._OrtAddSessionConfigEntry(a2, i3, p3) !== 0 && z5(`Can't set a session config entry: ${r4} - ${s3}.`);
+  }, Fe2 = (a2, r4, s3, f3) => {
+    let i3 = me2(r4, f3), p3 = me2(s3, f3);
+    a2.push([i3, p3]);
+  }, Yc2 = 9, Jc2 = () => {
+    let a2 = $8(), r4 = a2.stackSave();
+    try {
+      let s3 = a2.stackAlloc(a2.PTR_SIZE), f3 = a2.stackAlloc(a2.PTR_SIZE), i3 = a2._OrtGetEpDevices(s3, f3);
+      if (i3 === Yc2) return;
+      i3 !== 0 && z5("Can't get execution provider devices.");
+      let p3 = Number(a2.getValue(s3, "*")), g3 = Number(a2.getValue(f3, "*")), d3 = /* @__PURE__ */ new Map();
+      for (let b3 = 0; b3 < g3; b3++) {
+        let v3 = Number(a2.getValue(p3 + b3 * a2.PTR_SIZE, "*")), T3 = a2.UTF8ToString(a2._OrtEpDevice_EpName(v3)), S3 = d3.get(T3);
+        S3 ? S3.push(v3) : d3.set(T3, [v3]);
+      }
+      return d3;
+    } finally {
+      a2.stackRestore(r4);
+    }
+  }, Xc2 = async (a2, r4, s3) => {
+    let f3 = r4.executionProviders;
+    for (let i3 of f3) {
+      let p3 = typeof i3 == "string" ? i3 : i3.name, g3 = [], d3;
+      switch (p3) {
+        case "webnn":
+          if (p3 = "WEBNN", _t4(a2, "session.disable_quant_qdq", "1", s3), _t4(a2, "session.disable_qdq_constant_folding", "1", s3), typeof i3 != "string") {
+            let x3 = i3?.deviceType;
+            x3 && _t4(a2, "deviceType", x3, s3);
+          }
+          break;
+        case "webgpu":
+          {
+            p3 = "WebGPU";
+            let E3 = Jc2();
+            if (E3 !== void 0 && (p3 = "WebGpuExecutionProvider", d3 = E3.get(p3), d3 === void 0)) {
+              let D3 = [...E3.keys()].join(", ") || "(none)";
+              throw new Error(`no execution provider device is registered for: ${p3}. registered: ${D3}.`);
+            }
+            let x3;
+            if (typeof i3 != "string") {
+              let D3 = i3;
+              if (D3.device) if (typeof GPUDevice < "u" && D3.device instanceof GPUDevice) x3 = D3.device;
+              else throw new Error("Invalid GPU device set in WebGPU EP options.");
+              let { enableGraphCapture: H6 } = r4;
+              if (typeof H6 == "boolean" && H6 && Fe2(g3, "enableGraphCapture", "1", s3), typeof D3.preferredLayout == "string" && Fe2(g3, "preferredLayout", D3.preferredLayout, s3), D3.forceCpuNodeNames) {
+                let B5 = Array.isArray(D3.forceCpuNodeNames) ? D3.forceCpuNodeNames : [D3.forceCpuNodeNames];
+                Fe2(g3, "forceCpuNodeNames", B5.join(`
+`), s3);
+              }
+              D3.validationMode && Fe2(g3, "validationMode", D3.validationMode, s3), typeof D3.enableMatmulFp32Accumulation == "boolean" && Fe2(g3, "enableMatmulFp32Accumulation", D3.enableMatmulFp32Accumulation ? "1" : "0", s3);
+              for (let B5 of ["storageBufferCacheMode", "uniformBufferCacheMode", "queryResolveBufferCacheMode", "defaultBufferCacheMode"]) {
+                let O3 = D3[B5];
+                if (O3) {
+                  if (O3 !== "disabled" && O3 !== "lazyRelease" && O3 !== "simple" && O3 !== "bucket") throw new Error(`${B5} must be one of 'disabled', 'lazyRelease', 'simple' or 'bucket': ${O3}`);
+                  Fe2(g3, B5, O3, s3);
+                }
+              }
+            }
+            let L4 = $8().webgpuRegisterDevice(x3);
+            if (L4) {
+              let [D3, H6, B5] = L4;
+              Fe2(g3, "deviceId", D3.toString(), s3), Fe2(g3, "webgpuInstance", H6.toString(), s3), Fe2(g3, "webgpuDevice", B5.toString(), s3);
+            }
+          }
+          break;
+        case "wasm":
+        case "cpu":
+          continue;
+        default:
+          throw new Error(`not supported execution provider: ${p3}`);
+      }
+      let b3 = g3.length, v3 = 0, T3 = 0;
+      if (b3 > 0) {
+        v3 = $8()._malloc(b3 * $8().PTR_SIZE), s3.push(v3), T3 = $8()._malloc(b3 * $8().PTR_SIZE), s3.push(T3);
+        for (let E3 = 0; E3 < b3; E3++) $8().setValue(v3 + E3 * $8().PTR_SIZE, g3[E3][0], "*"), $8().setValue(T3 + E3 * $8().PTR_SIZE, g3[E3][1], "*");
+      }
+      let S3;
+      if (d3 !== void 0) {
+        let E3 = $8()._malloc($8().PTR_SIZE);
+        s3.push(E3), $8().setValue(E3, d3[0], "*"), S3 = await $8()._OrtAppendExecutionProviderV2(a2, E3, 1, v3, T3, b3);
+      } else {
+        let E3 = me2(p3, s3);
+        S3 = await $8()._OrtAppendExecutionProvider(a2, E3, v3, T3, b3);
+      }
+      S3 !== 0 && z5(`Can't append execution provider: ${p3}.`);
+    }
+  }, Rs2 = async (a2) => {
+    let r4 = $8(), s3 = 0, f3 = [], i3 = a2 || {};
+    qc2(i3);
+    try {
+      let p3 = jc2(i3.graphOptimizationLevel ?? "all"), g3 = Hc2(i3.executionMode ?? "sequential"), d3 = typeof i3.logId == "string" ? me2(i3.logId, f3) : 0, b3 = i3.logSeverityLevel ?? 2;
+      if (!Number.isInteger(b3) || b3 < 0 || b3 > 4) throw new Error(`log severity level is not valid: ${b3}`);
+      let v3 = i3.logVerbosityLevel ?? 0;
+      if (!Number.isInteger(v3) || v3 < 0 || v3 > 4) throw new Error(`log verbosity level is not valid: ${v3}`);
+      let T3 = typeof i3.optimizedModelFilePath == "string" ? me2(i3.optimizedModelFilePath, f3) : 0;
+      if (s3 = r4._OrtCreateSessionOptions(p3, !!i3.enableCpuMemArena, !!i3.enableMemPattern, g3, !!i3.enableProfiling, 0, d3, b3, v3, T3), s3 === 0 && z5("Can't create session options."), i3.executionProviders && await Xc2(s3, i3, f3), i3.enableGraphCapture !== void 0) {
+        if (typeof i3.enableGraphCapture != "boolean") throw new Error(`enableGraphCapture must be a boolean value: ${i3.enableGraphCapture}`);
+        _t4(s3, "enableGraphCapture", i3.enableGraphCapture.toString(), f3);
+      }
+      if (i3.freeDimensionOverrides) for (let [S3, E3] of Object.entries(i3.freeDimensionOverrides)) {
+        if (typeof S3 != "string") throw new Error(`free dimension override name must be a string: ${S3}`);
+        if (typeof E3 != "number" || !Number.isInteger(E3) || E3 < 0) throw new Error(`free dimension override value must be a non-negative integer: ${E3}`);
+        let x3 = me2(S3, f3);
+        r4._OrtAddFreeDimensionOverride(s3, x3, E3) !== 0 && z5(`Can't set a free dimension override: ${S3} - ${E3}.`);
+      }
+      return i3.extra !== void 0 && Ut5(i3.extra, "", /* @__PURE__ */ new WeakSet(), (S3, E3) => {
+        _t4(s3, S3, E3, f3);
+      }), [s3, f3];
+    } catch (p3) {
+      throw s3 !== 0 && r4._OrtReleaseSessionOptions(s3) !== 0 && z5("Can't release session options."), f3.forEach((g3) => r4._free(g3)), p3;
+    }
+  };
+});
+var Ze2;
+var hr4;
+var vt4;
+var ft3;
+var Rt5;
+var br4;
+var gr4;
+var bn4;
+var ct2 = G7(() => {
+  "use strict";
+  Ze2 = (a2) => {
+    switch (a2) {
+      case "int8":
+        return 3;
+      case "uint8":
+        return 2;
+      case "bool":
+        return 9;
+      case "int16":
+        return 5;
+      case "uint16":
+        return 4;
+      case "int32":
+        return 6;
+      case "uint32":
+        return 12;
+      case "float16":
+        return 10;
+      case "float32":
+        return 1;
+      case "float64":
+        return 11;
+      case "string":
+        return 8;
+      case "int64":
+        return 7;
+      case "uint64":
+        return 13;
+      case "int4":
+        return 22;
+      case "uint4":
+        return 21;
+      default:
+        throw new Error(`unsupported data type: ${a2}`);
+    }
+  }, hr4 = (a2) => {
+    switch (a2) {
+      case 3:
+        return "int8";
+      case 2:
+        return "uint8";
+      case 9:
+        return "bool";
+      case 5:
+        return "int16";
+      case 4:
+        return "uint16";
+      case 6:
+        return "int32";
+      case 12:
+        return "uint32";
+      case 10:
+        return "float16";
+      case 1:
+        return "float32";
+      case 11:
+        return "float64";
+      case 8:
+        return "string";
+      case 7:
+        return "int64";
+      case 13:
+        return "uint64";
+      case 22:
+        return "int4";
+      case 21:
+        return "uint4";
+      default:
+        throw new Error(`unsupported data type: ${a2}`);
+    }
+  }, vt4 = (a2, r4) => {
+    let s3 = [-1, 4, 1, 1, 2, 2, 4, 8, -1, 1, 2, 8, 4, 8, -1, -1, -1, -1, -1, -1, -1, 0.5, 0.5][a2], f3 = typeof r4 == "number" ? r4 : r4.reduce((i3, p3) => i3 * p3, 1);
+    return s3 > 0 ? Math.ceil(f3 * s3) : void 0;
+  }, ft3 = (a2) => {
+    switch (a2) {
+      case "float16":
+        return typeof Float16Array < "u" ? Float16Array : Uint16Array;
+      case "float32":
+        return Float32Array;
+      case "uint8":
+        return Uint8Array;
+      case "int8":
+        return Int8Array;
+      case "uint16":
+        return Uint16Array;
+      case "int16":
+        return Int16Array;
+      case "int32":
+        return Int32Array;
+      case "bool":
+        return Uint8Array;
+      case "float64":
+        return Float64Array;
+      case "uint32":
+        return Uint32Array;
+      case "int64":
+        return BigInt64Array;
+      case "uint64":
+        return BigUint64Array;
+      default:
+        throw new Error(`unsupported type: ${a2}`);
+    }
+  }, Rt5 = (a2) => {
+    switch (a2) {
+      case "verbose":
+        return 0;
+      case "info":
+        return 1;
+      case "warning":
+        return 2;
+      case "error":
+        return 3;
+      case "fatal":
+        return 4;
+      default:
+        throw new Error(`unsupported logging level: ${a2}`);
+    }
+  }, br4 = (a2) => a2 === "float32" || a2 === "float16" || a2 === "int32" || a2 === "int64" || a2 === "uint32" || a2 === "uint8" || a2 === "bool" || a2 === "uint4" || a2 === "int4", gr4 = (a2) => a2 === "float32" || a2 === "float16" || a2 === "int32" || a2 === "int64" || a2 === "uint32" || a2 === "uint64" || a2 === "int8" || a2 === "uint8" || a2 === "bool" || a2 === "uint4" || a2 === "int4", bn4 = (a2) => {
+    switch (a2) {
+      case "none":
+        return 0;
+      case "cpu":
+        return 1;
+      case "cpu-pinned":
+        return 2;
+      case "texture":
+        return 3;
+      case "gpu-buffer":
+        return 4;
+      case "ml-tensor":
+        return 5;
+      default:
+        throw new Error(`unsupported data location: ${a2}`);
+    }
+  };
+});
+var dt3;
+var yr4 = G7(() => {
+  "use strict";
+  nr4();
+  dt3 = async (a2) => {
+    if (typeof a2 == "string") if (false) try {
+      let { readFile: r4 } = on5("node:fs/promises");
+      return new Uint8Array(await r4(a2));
+    } catch (r4) {
+      if (r4.code === "ERR_FS_FILE_TOO_LARGE") {
+        let { createReadStream: s3 } = on5("node:fs"), f3 = s3(a2), i3 = [];
+        for await (let p3 of f3) i3.push(p3);
+        return new Uint8Array(Buffer.concat(i3));
+      }
+      throw r4;
+    }
+    else {
+      let r4 = await fetch(a2);
+      if (!r4.ok) throw new Error(`failed to load external data file: ${a2}`);
+      let s3 = r4.headers.get("Content-Length"), f3 = s3 ? parseInt(s3, 10) : 0;
+      if (f3 < 1073741824) return new Uint8Array(await r4.arrayBuffer());
+      {
+        if (!r4.body) throw new Error(`failed to load external data file: ${a2}, no response body.`);
+        let i3 = r4.body.getReader(), p3;
+        try {
+          p3 = new ArrayBuffer(f3);
+        } catch (d3) {
+          if (d3 instanceof RangeError) {
+            let b3 = Math.ceil(f3 / 65536);
+            p3 = new WebAssembly.Memory({ initial: b3, maximum: b3 }).buffer;
+          } else throw d3;
+        }
+        let g3 = 0;
+        for (; ; ) {
+          let { done: d3, value: b3 } = await i3.read();
+          if (d3) break;
+          let v3 = b3.byteLength;
+          new Uint8Array(p3, g3, v3).set(b3), g3 += v3;
+        }
+        return new Uint8Array(p3, 0, f3);
+      }
+    }
+    else return a2 instanceof Blob ? new Uint8Array(await a2.arrayBuffer()) : a2 instanceof Uint8Array ? a2 : new Uint8Array(a2);
+  };
+});
+var ks2;
+var Ws2 = G7(() => {
+  "use strict";
+  ct2();
+  ks2 = (a2, r4) => new (ft3(r4))(a2);
+});
+var Zc2;
+var Kc2;
+var Fs2;
+var Gs2;
+var $s2;
+var Qc2;
+var fe3;
+var gn4 = G7(() => {
+  "use strict";
+  ct2();
+  Zc2 = ["V", "I", "W", "E", "F"], Kc2 = (a2, r4) => {
+    console.log(`[${Zc2[a2]},${(/* @__PURE__ */ new Date()).toISOString()}]${r4}`);
+  }, $s2 = (a2, r4) => {
+    Fs2 = a2, Gs2 = r4;
+  }, Qc2 = (a2, r4) => {
+    let s3 = Rt5(a2), f3 = Rt5(Fs2);
+    s3 >= f3 && Kc2(s3, typeof r4 == "function" ? r4() : r4);
+  }, fe3 = (...a2) => {
+    Gs2 && Qc2(...a2);
+  };
+});
+var Vs2;
+var ed2;
+var js2;
+var td3;
+var zs2;
+var rd2;
+var Hs2;
+var wr4;
+var vr4;
+var yn4;
+var qs2;
+var Ys2 = G7(() => {
+  "use strict";
+  ct2();
+  gn4();
+  Vs2 = /* @__PURE__ */ new Map([["float32", 32], ["float16", 16], ["int32", 32], ["uint32", 32], ["int64", 64], ["uint64", 64], ["int8", 8], ["uint8", 8], ["int4", 4], ["uint4", 4]]), ed2 = (a2, r4) => {
+    if (r4 === "int32") return a2;
+    let s3 = Vs2.get(r4);
+    if (!s3) throw new Error(`WebNN backend does not support data type: ${r4}`);
+    let f3 = s3 / 8;
+    if (a2.byteLength % f3 !== 0) throw new Error(`Invalid Uint8Array length - must be a multiple of ${f3}.`);
+    let i3 = a2.byteLength / f3, p3 = new (ft3(r4))(a2.buffer, a2.byteOffset, i3);
+    switch (r4) {
+      case "int64":
+      case "uint64": {
+        let g3 = new Int32Array(i3);
+        for (let d3 = 0; d3 < i3; d3++) {
+          let b3 = p3[d3];
+          if (b3 > 2147483647n || b3 < -2147483648n) throw new Error("Can not convert int64 data to int32 - value out of range.");
+          g3[d3] = Number(b3);
+        }
+        return new Uint8Array(g3.buffer);
+      }
+      case "int8":
+      case "uint8":
+      case "uint32": {
+        if (r4 === "uint32" && p3.some((d3) => d3 > 2147483647)) throw new Error("Can not convert uint32 data to int32 - value out of range.");
+        let g3 = Int32Array.from(p3, Number);
+        return new Uint8Array(g3.buffer);
+      }
+      default:
+        throw new Error(`Unsupported data conversion from ${r4} to 'int32'`);
+    }
+  }, js2 = (a2, r4) => {
+    if (r4 === "int32") return a2;
+    if (a2.byteLength % 4 !== 0) throw new Error("Invalid Uint8Array length - must be a multiple of 4 (int32).");
+    let s3 = a2.byteLength / 4, f3 = new Int32Array(a2.buffer, a2.byteOffset, s3);
+    switch (r4) {
+      case "int64": {
+        let i3 = BigInt64Array.from(f3, BigInt);
+        return new Uint8Array(i3.buffer);
+      }
+      case "uint64": {
+        if (f3.some((p3) => p3 < 0)) throw new Error("Can not convert int32 data to uin64 - negative value found.");
+        let i3 = BigUint64Array.from(f3, BigInt);
+        return new Uint8Array(i3.buffer);
+      }
+      case "int8": {
+        if (f3.some((p3) => p3 < -128 || p3 > 127)) throw new Error("Can not convert int32 data to int8 - value out of range.");
+        let i3 = Int8Array.from(f3, Number);
+        return new Uint8Array(i3.buffer);
+      }
+      case "uint8": {
+        if (f3.some((i3) => i3 < 0 || i3 > 255)) throw new Error("Can not convert int32 data to uint8 - value out of range.");
+        return Uint8Array.from(f3, Number);
+      }
+      case "uint32": {
+        if (f3.some((p3) => p3 < 0)) throw new Error("Can not convert int32 data to uint32 - negative value found.");
+        let i3 = Uint32Array.from(f3, Number);
+        return new Uint8Array(i3.buffer);
+      }
+      default:
+        throw new Error(`Unsupported data conversion from 'int32' to ${r4}`);
+    }
+  }, td3 = 1, zs2 = () => td3++, rd2 = /* @__PURE__ */ new Map([["int8", "int32"], ["uint8", "int32"], ["uint32", "int32"], ["int64", "int32"]]), Hs2 = (a2, r4) => {
+    let s3 = Vs2.get(a2);
+    if (!s3) throw new Error(`WebNN backend does not support data type: ${a2}`);
+    return r4.length > 0 ? Math.ceil(r4.reduce((f3, i3) => f3 * i3) * s3 / 8) : 0;
+  }, wr4 = class {
+    constructor(r4) {
+      this.isDataConverted = false;
+      let { sessionId: s3, context: f3, tensor: i3, dataType: p3, shape: g3, fallbackDataType: d3 } = r4;
+      this.sessionId = s3, this.mlContext = f3, this.mlTensor = i3, this.dataType = p3, this.tensorShape = g3, this.fallbackDataType = d3;
+    }
+    get tensor() {
+      return this.mlTensor;
+    }
+    get type() {
+      return this.dataType;
+    }
+    get fallbackType() {
+      return this.fallbackDataType;
+    }
+    get shape() {
+      return this.tensorShape;
+    }
+    get byteLength() {
+      return Hs2(this.dataType, this.tensorShape);
+    }
+    destroy() {
+      fe3("verbose", () => "[WebNN] TensorWrapper.destroy"), this.mlTensor.destroy();
+    }
+    write(r4) {
+      this.mlContext.writeTensor(this.mlTensor, r4);
+    }
+    async read(r4) {
+      if (this.fallbackDataType) {
+        let s3 = await this.mlContext.readTensor(this.mlTensor), f3 = js2(new Uint8Array(s3), this.dataType);
+        if (r4) {
+          (r4 instanceof ArrayBuffer ? new Uint8Array(r4) : new Uint8Array(r4.buffer, r4.byteOffset, r4.byteLength)).set(f3);
+          return;
+        } else return new Uint8Array(f3).buffer;
+      } else return r4 ? this.mlContext.readTensor(this.mlTensor, r4) : this.mlContext.readTensor(this.mlTensor);
+    }
+    canReuseTensor(r4, s3, f3) {
+      return this.mlContext === r4 && this.dataType === s3 && this.tensorShape.length === f3.length && this.tensorShape.every((i3, p3) => i3 === f3[p3]);
+    }
+    setIsDataConverted(r4) {
+      this.isDataConverted = r4;
+    }
+  }, vr4 = class {
+    constructor(r4, s3) {
+      this.tensorManager = r4;
+      this.wrapper = s3;
+    }
+    get tensorWrapper() {
+      return this.wrapper;
+    }
+    releaseTensor() {
+      this.tensorWrapper && (this.tensorManager.releaseTensor(this.tensorWrapper), this.wrapper = void 0);
+    }
+    async ensureTensor(r4, s3, f3, i3) {
+      let p3 = this.tensorManager.getMLContext(r4), g3 = this.tensorManager.getMLOpSupportLimits(r4), d3;
+      if (!g3?.input.dataTypes.includes(s3)) {
+        if (d3 = rd2.get(s3), !d3 || !g3?.input.dataTypes.includes(d3)) throw new Error(`WebNN backend does not support data type: ${s3}`);
+        fe3("verbose", () => `[WebNN] TensorIdTracker.ensureTensor: fallback dataType from ${s3} to ${d3}`);
+      }
+      if (this.wrapper) {
+        if (this.wrapper.canReuseTensor(p3, s3, f3)) return this.wrapper.tensor;
+        if (i3) {
+          if (this.wrapper.byteLength !== Hs2(s3, f3)) throw new Error("Unable to copy data to tensor with different size.");
+          this.activeUpload = new Uint8Array(await this.wrapper.read());
+        }
+        this.tensorManager.releaseTensor(this.wrapper);
+      }
+      let b3 = typeof MLTensorUsage > "u" ? void 0 : MLTensorUsage.READ | MLTensorUsage.WRITE;
+      return this.wrapper = await this.tensorManager.getCachedTensor(r4, s3, f3, b3, true, true, d3), i3 && this.activeUpload && (this.wrapper.write(this.activeUpload), this.activeUpload = void 0), this.wrapper.tensor;
+    }
+    upload(r4) {
+      let s3 = r4;
+      if (this.wrapper) {
+        if (this.wrapper.fallbackType) if (this.wrapper.fallbackType === "int32") s3 = ed2(r4, this.wrapper.type), this.wrapper.setIsDataConverted(true);
+        else throw new Error(`Unsupported fallback data type: ${this.wrapper.fallbackType}`);
+        if (r4.byteLength === this.wrapper.byteLength) {
+          this.wrapper.write(s3);
+          return;
+        } else fe3("verbose", () => "Data size does not match tensor size. Releasing tensor."), this.releaseTensor();
+      }
+      this.activeUpload ? this.activeUpload.set(s3) : this.activeUpload = new Uint8Array(s3);
+    }
+    async download(r4) {
+      if (this.activeUpload) {
+        let s3 = this.wrapper?.isDataConverted ? js2(this.activeUpload, this.wrapper?.type) : this.activeUpload;
+        if (r4) {
+          r4 instanceof ArrayBuffer ? new Uint8Array(r4).set(s3) : new Uint8Array(r4.buffer, r4.byteOffset, r4.byteLength).set(s3);
+          return;
+        } else return s3.buffer;
+      }
+      if (!this.wrapper) throw new Error("Tensor has not been created.");
+      return r4 ? this.wrapper.read(r4) : this.wrapper.read();
+    }
+  }, yn4 = class {
+    constructor(r4) {
+      this.backend = r4;
+      this.tensorTrackersById = /* @__PURE__ */ new Map();
+      this.freeTensors = [];
+      this.externalTensors = /* @__PURE__ */ new Set();
+    }
+    getMLContext(r4) {
+      let s3 = this.backend.getMLContext(r4);
+      if (!s3) throw new Error("MLContext not found for session.");
+      return s3;
+    }
+    getMLOpSupportLimits(r4) {
+      return this.backend.getMLOpSupportLimits(r4);
+    }
+    reserveTensorId() {
+      let r4 = zs2();
+      return this.tensorTrackersById.set(r4, new vr4(this)), r4;
+    }
+    releaseTensorId(r4) {
+      let s3 = this.tensorTrackersById.get(r4);
+      s3 && (this.tensorTrackersById.delete(r4), s3.tensorWrapper && this.releaseTensor(s3.tensorWrapper));
+    }
+    async ensureTensor(r4, s3, f3, i3, p3) {
+      fe3("verbose", () => `[WebNN] TensorManager.ensureTensor {tensorId: ${s3}, dataType: ${f3}, shape: ${i3}, copyOld: ${p3}}`);
+      let g3 = this.tensorTrackersById.get(s3);
+      if (!g3) throw new Error("Tensor not found.");
+      return g3.ensureTensor(r4, f3, i3, p3);
+    }
+    upload(r4, s3) {
+      let f3 = this.tensorTrackersById.get(r4);
+      if (!f3) throw new Error("Tensor not found.");
+      f3.upload(s3);
+    }
+    async download(r4, s3) {
+      fe3("verbose", () => `[WebNN] TensorManager.download {tensorId: ${r4}, dstBuffer: ${s3?.byteLength}}`);
+      let f3 = this.tensorTrackersById.get(r4);
+      if (!f3) throw new Error("Tensor not found.");
+      return f3.download(s3);
+    }
+    releaseTensorsForSession(r4) {
+      for (let s3 of this.freeTensors) s3.sessionId === r4 && s3.destroy();
+      this.freeTensors = this.freeTensors.filter((s3) => s3.sessionId !== r4);
+    }
+    registerTensor(r4, s3, f3, i3) {
+      let p3 = this.getMLContext(r4), g3 = zs2(), d3 = new wr4({ sessionId: r4, context: p3, tensor: s3, dataType: f3, shape: i3 });
+      return this.tensorTrackersById.set(g3, new vr4(this, d3)), this.externalTensors.add(d3), g3;
+    }
+    async getCachedTensor(r4, s3, f3, i3, p3, g3, d3) {
+      let b3 = this.getMLContext(r4);
+      for (let [T3, S3] of this.freeTensors.entries()) if (S3.canReuseTensor(b3, s3, f3)) {
+        fe3("verbose", () => `[WebNN] Reusing tensor {dataType: ${s3}, ${d3 ? `fallbackDataType: ${d3},` : ""} shape: ${f3}`);
+        let E3 = this.freeTensors.splice(T3, 1)[0];
+        return E3.sessionId = r4, E3;
+      }
+      fe3("verbose", () => `[WebNN] MLContext.createTensor {dataType: ${s3}, ${d3 ? `fallbackDataType: ${d3},` : ""} shape: ${f3}}`);
+      let v3 = await b3.createTensor({ dataType: d3 ?? s3, shape: f3, dimensions: f3, usage: i3, writable: p3, readable: g3 });
+      return new wr4({ sessionId: r4, context: b3, tensor: v3, dataType: s3, shape: f3, fallbackDataType: d3 });
+    }
+    releaseTensor(r4) {
+      this.externalTensors.has(r4) && this.externalTensors.delete(r4), this.freeTensors.push(r4);
+    }
+  }, qs2 = (...a2) => new yn4(...a2);
+});
+var Js2 = {};
+Mt5(Js2, { WebNNBackend: () => wn4 });
+var Tr4;
+var nd2;
+var wn4;
+var Xs2 = G7(() => {
+  "use strict";
+  ct2();
+  Xe2();
+  Ws2();
+  Ys2();
+  gn4();
+  Tr4 = /* @__PURE__ */ new Map([[1, "float32"], [10, "float16"], [6, "int32"], [12, "uint32"], [7, "int64"], [13, "uint64"], [22, "int4"], [21, "uint4"], [3, "int8"], [2, "uint8"], [9, "uint8"]]), nd2 = (a2, r4) => {
+    if (a2 === r4) return true;
+    if (a2 === void 0 || r4 === void 0) return false;
+    let s3 = Object.keys(a2).sort(), f3 = Object.keys(r4).sort();
+    return s3.length === f3.length && s3.every((i3, p3) => i3 === f3[p3] && a2[i3] === r4[i3]);
+  }, wn4 = class {
+    constructor(r4) {
+      this.tensorManager = qs2(this);
+      this.mlContextBySessionId = /* @__PURE__ */ new Map();
+      this.sessionIdsByMLContext = /* @__PURE__ */ new Map();
+      this.mlContextCache = [];
+      this.sessionGraphInputs = /* @__PURE__ */ new Map();
+      this.sessionGraphOutputs = /* @__PURE__ */ new Map();
+      this.temporaryGraphInputs = [];
+      this.temporaryGraphOutputs = [];
+      this.temporarySessionTensorIds = /* @__PURE__ */ new Map();
+      this.mlOpSupportLimitsBySessionId = /* @__PURE__ */ new Map();
+      $s2(r4.logLevel, !!r4.debug);
+    }
+    get currentSessionId() {
+      if (this.activeSessionId === void 0) throw new Error("No active session");
+      return this.activeSessionId;
+    }
+    onRunStart(r4) {
+      fe3("verbose", () => `[WebNN] onRunStart {sessionId: ${r4}}`), this.activeSessionId = r4;
+    }
+    onRunEnd(r4) {
+      fe3("verbose", () => `[WebNN] onRunEnd {sessionId: ${r4}}`);
+      let s3 = this.temporarySessionTensorIds.get(r4);
+      if (s3) {
+        for (let f3 of s3) fe3("verbose", () => `[WebNN] releasing temporary tensor {tensorId: ${f3}}`), this.tensorManager.releaseTensorId(f3);
+        this.temporarySessionTensorIds.delete(r4), this.activeSessionId = void 0;
+      }
+    }
+    async createMLContext(r4) {
+      if (r4 instanceof GPUDevice) {
+        let f3 = this.mlContextCache.findIndex((i3) => i3.gpuDevice === r4);
+        if (f3 !== -1) return this.mlContextCache[f3].mlContext;
+        {
+          let i3 = await navigator.ml.createContext(r4);
+          return this.mlContextCache.push({ gpuDevice: r4, mlContext: i3 }), i3;
+        }
+      } else if (r4 === void 0) {
+        let f3 = this.mlContextCache.findIndex((i3) => i3.options === void 0 && i3.gpuDevice === void 0);
+        if (f3 !== -1) return this.mlContextCache[f3].mlContext;
+        {
+          let i3 = await navigator.ml.createContext();
+          return this.mlContextCache.push({ mlContext: i3 }), i3;
+        }
+      }
+      let s3 = this.mlContextCache.findIndex((f3) => nd2(f3.options, r4));
+      if (s3 !== -1) return this.mlContextCache[s3].mlContext;
+      {
+        let f3 = await navigator.ml.createContext(r4);
+        return this.mlContextCache.push({ options: r4, mlContext: f3 }), f3;
+      }
+    }
+    registerMLContext(r4, s3) {
+      this.mlContextBySessionId.set(r4, s3);
+      let f3 = this.sessionIdsByMLContext.get(s3);
+      f3 || (f3 = /* @__PURE__ */ new Set(), this.sessionIdsByMLContext.set(s3, f3)), f3.add(r4), this.mlOpSupportLimitsBySessionId.has(r4) || this.mlOpSupportLimitsBySessionId.set(r4, s3.opSupportLimits()), this.temporaryGraphInputs.length > 0 && (this.sessionGraphInputs.set(r4, this.temporaryGraphInputs), this.temporaryGraphInputs = []), this.temporaryGraphOutputs.length > 0 && (this.sessionGraphOutputs.set(r4, this.temporaryGraphOutputs), this.temporaryGraphOutputs = []);
+    }
+    onReleaseSession(r4) {
+      this.sessionGraphInputs.delete(r4), this.sessionGraphOutputs.delete(r4);
+      let s3 = this.mlContextBySessionId.get(r4);
+      if (!s3) return;
+      this.tensorManager.releaseTensorsForSession(r4), this.mlContextBySessionId.delete(r4), this.mlOpSupportLimitsBySessionId.delete(r4);
+      let f3 = this.sessionIdsByMLContext.get(s3);
+      if (f3.delete(r4), f3.size === 0) {
+        this.sessionIdsByMLContext.delete(s3);
+        let i3 = this.mlContextCache.findIndex((p3) => p3.mlContext === s3);
+        i3 !== -1 && this.mlContextCache.splice(i3, 1);
+      }
+    }
+    getMLContext(r4) {
+      return this.mlContextBySessionId.get(r4);
+    }
+    getMLOpSupportLimits(r4) {
+      return this.mlOpSupportLimitsBySessionId.get(r4);
+    }
+    reserveTensorId() {
+      return this.tensorManager.reserveTensorId();
+    }
+    releaseTensorId(r4) {
+      fe3("verbose", () => `[WebNN] releaseTensorId {tensorId: ${r4}}`), this.tensorManager.releaseTensorId(r4);
+    }
+    async ensureTensor(r4, s3, f3, i3, p3) {
+      let g3 = Tr4.get(f3);
+      if (!g3) throw new Error(`Unsupported ONNX data type: ${f3}`);
+      return this.tensorManager.ensureTensor(r4 ?? this.currentSessionId, s3, g3, i3, p3);
+    }
+    async createTemporaryTensor(r4, s3, f3) {
+      fe3("verbose", () => `[WebNN] createTemporaryTensor {onnxDataType: ${s3}, shape: ${f3}}`);
+      let i3 = Tr4.get(s3);
+      if (!i3) throw new Error(`Unsupported ONNX data type: ${s3}`);
+      let p3 = this.tensorManager.reserveTensorId();
+      await this.tensorManager.ensureTensor(r4, p3, i3, f3, false);
+      let g3 = this.temporarySessionTensorIds.get(r4);
+      return g3 ? g3.push(p3) : this.temporarySessionTensorIds.set(r4, [p3]), p3;
+    }
+    uploadTensor(r4, s3) {
+      if (!$8().shouldTransferToMLTensor) throw new Error("Trying to upload to a MLTensor while shouldTransferToMLTensor is false");
+      fe3("verbose", () => `[WebNN] uploadTensor {tensorId: ${r4}, data: ${s3.byteLength}}`), this.tensorManager.upload(r4, s3);
+    }
+    async downloadTensor(r4, s3) {
+      return this.tensorManager.download(r4, s3);
+    }
+    createMLTensorDownloader(r4, s3) {
+      return async () => {
+        let f3 = await this.tensorManager.download(r4);
+        return ks2(f3, s3);
+      };
+    }
+    registerMLTensor(r4, s3, f3, i3) {
+      let p3 = Tr4.get(f3);
+      if (!p3) throw new Error(`Unsupported ONNX data type: ${f3}`);
+      let g3 = this.tensorManager.registerTensor(r4, s3, p3, i3);
+      return fe3("verbose", () => `[WebNN] registerMLTensor {tensor: ${s3}, dataType: ${p3}, dimensions: ${i3}} -> {tensorId: ${g3}}`), g3;
+    }
+    registerGraphInput(r4) {
+      this.temporaryGraphInputs.push(r4);
+    }
+    registerGraphOutput(r4) {
+      this.temporaryGraphOutputs.push(r4);
+    }
+    isGraphInput(r4, s3) {
+      let f3 = this.sessionGraphInputs.get(r4);
+      return f3 ? f3.includes(s3) : false;
+    }
+    isGraphOutput(r4, s3) {
+      let f3 = this.sessionGraphOutputs.get(r4);
+      return f3 ? f3.includes(s3) : false;
+    }
+    isGraphInputOutputTypeSupported(r4, s3, f3 = true) {
+      let i3 = Tr4.get(Ze2(s3)), p3 = this.mlOpSupportLimitsBySessionId.get(r4);
+      return typeof i3 > "u" ? false : f3 ? !!p3?.input.dataTypes.includes(i3) : !!p3?.output.dataTypes.includes(i3);
+    }
+    flush() {
+    }
+  };
+});
+var od2;
+var sr4;
+var ir4;
+var lt3;
+var ad2;
+var Zs2;
+var Pt5;
+var ur4;
+var fr4;
+var Er4;
+var sd2;
+var Tt4;
+var Qs2;
+var ei4;
+var Ks2;
+var cr4;
+var dr4;
+var lr4;
+var dn4 = G7(() => {
+  "use strict";
+  We2();
+  _s2();
+  Ns2();
+  ct2();
+  Xe2();
+  mr4();
+  yr4();
+  od2 = (a2, r4) => {
+    $8()._OrtInit(a2, r4) !== 0 && z5("Can't initialize onnxruntime.");
+  }, sr4 = async (a2) => {
+    od2(a2.wasm.numThreads, Rt5(a2.logLevel));
+  }, ir4 = async (a2, r4) => {
+    $8().asyncInit?.();
+    let s3 = a2.webgpu.adapter;
+    if (r4 === "webgpu") {
+      if (typeof navigator > "u" || !navigator.gpu) throw new Error("WebGPU is not supported in current environment");
+      if (s3) {
+        if (typeof s3.limits != "object" || typeof s3.features != "object" || typeof s3.requestDevice != "function") throw new Error("Invalid GPU adapter set in `env.webgpu.adapter`. It must be a GPUAdapter object.");
+      } else {
+        let f3 = a2.webgpu.powerPreference;
+        if (f3 !== void 0 && f3 !== "low-power" && f3 !== "high-performance") throw new Error(`Invalid powerPreference setting: "${f3}"`);
+        let i3 = a2.webgpu.forceFallbackAdapter;
+        if (i3 !== void 0 && typeof i3 != "boolean") throw new Error(`Invalid forceFallbackAdapter setting: "${i3}"`);
+        if (s3 = await navigator.gpu.requestAdapter({ powerPreference: f3, forceFallbackAdapter: i3 }), !s3) throw new Error('Failed to get GPU adapter. You may need to enable flag "--enable-unsafe-webgpu" if you are using Chrome.');
+      }
+    }
+    if (r4 === "webnn" && (typeof navigator > "u" || !navigator.ml)) throw new Error("WebNN is not supported in current environment");
+    if (r4 === "webgpu" && $8().webgpuInit((f3) => {
+      a2.webgpu.device = f3;
+    }), r4 === "webnn") {
+      let f3 = new (Xs2(), Kt5(Js2)).WebNNBackend(a2);
+      $8().webnnInit([f3, () => f3.reserveTensorId(), (i3) => f3.releaseTensorId(i3), async (i3, p3, g3, d3, b3) => f3.ensureTensor(i3, p3, g3, d3, b3), (i3, p3) => {
+        f3.uploadTensor(i3, p3);
+      }, async (i3, p3) => f3.downloadTensor(i3, p3), (i3, p3) => f3.registerMLContext(i3, p3), !!a2.trace]);
+    }
+  }, lt3 = /* @__PURE__ */ new Map(), ad2 = (a2) => {
+    let r4 = $8(), s3 = r4.stackSave();
+    try {
+      let f3 = r4.PTR_SIZE, i3 = r4.stackAlloc(2 * f3);
+      r4._OrtGetInputOutputCount(a2, i3, i3 + f3) !== 0 && z5("Can't get session input/output count.");
+      let g3 = f3 === 4 ? "i32" : "i64";
+      return [Number(r4.getValue(i3, g3)), Number(r4.getValue(i3 + f3, g3))];
+    } finally {
+      r4.stackRestore(s3);
+    }
+  }, Zs2 = (a2, r4) => {
+    let s3 = $8(), f3 = s3.stackSave(), i3 = 0;
+    try {
+      let p3 = s3.PTR_SIZE, g3 = s3.stackAlloc(2 * p3);
+      s3._OrtGetInputOutputMetadata(a2, r4, g3, g3 + p3) !== 0 && z5("Can't get session input/output metadata.");
+      let b3 = Number(s3.getValue(g3, "*"));
+      i3 = Number(s3.getValue(g3 + p3, "*"));
+      let v3 = s3.HEAP32[i3 / 4];
+      if (v3 === 0) return [b3, 0];
+      let T3 = s3.HEAPU32[i3 / 4 + 1], S3 = [];
+      for (let E3 = 0; E3 < T3; E3++) {
+        let x3 = Number(s3.getValue(i3 + 8 + E3 * p3, "*"));
+        S3.push(x3 !== 0 ? s3.UTF8ToString(x3) : Number(s3.getValue(i3 + 8 + (E3 + T3) * p3, "*")));
+      }
+      return [b3, v3, S3];
+    } finally {
+      s3.stackRestore(f3), i3 !== 0 && s3._OrtFree(i3);
+    }
+  }, Pt5 = (a2) => {
+    let r4 = $8(), s3 = r4._malloc(a2.byteLength);
+    if (s3 === 0) throw new Error(`Can't create a session. failed to allocate a buffer of size ${a2.byteLength}.`);
+    return r4.HEAPU8.set(a2, s3), [s3, a2.byteLength];
+  }, ur4 = async (a2, r4) => {
+    let s3, f3, i3 = $8();
+    Array.isArray(a2) ? [s3, f3] = a2 : a2.buffer === i3.HEAPU8.buffer ? [s3, f3] = [a2.byteOffset, a2.byteLength] : [s3, f3] = Pt5(a2);
+    let p3 = 0, g3 = 0, d3 = 0, b3 = [], v3 = [], T3 = [];
+    try {
+      if ([g3, b3] = await Rs2(r4), r4?.externalData && i3.mountExternalData) {
+        let R4 = [];
+        for (let V6 of r4.externalData) {
+          let J6 = typeof V6 == "string" ? V6 : V6.path, l3 = typeof V6 == "string" ? V6 : V6.data;
+          R4.push(dt3(l3).then((Q7) => {
+            i3.mountExternalData(J6, Q7);
+          }));
+        }
+        await Promise.all(R4);
+      }
+      for (let R4 of r4?.executionProviders ?? []) if ((typeof R4 == "string" ? R4 : R4.name) === "webnn") {
+        if (i3.shouldTransferToMLTensor = false, typeof R4 != "string") {
+          let J6 = R4, l3 = J6?.context, Q7 = J6?.gpuDevice, ee3 = J6?.deviceType, te3 = J6?.powerPreference;
+          l3 ? i3.currentContext = l3 : Q7 ? i3.currentContext = await i3.webnnCreateMLContext(Q7) : i3.currentContext = await i3.webnnCreateMLContext({ deviceType: ee3, powerPreference: te3 });
+        } else i3.currentContext = await i3.webnnCreateMLContext();
+        break;
+      }
+      p3 = await i3._OrtCreateSession(s3, f3, g3), i3.webgpuOnCreateSession?.(p3), p3 === 0 && z5("Can't create a session."), i3.jsepOnCreateSession?.(), i3.currentContext && (i3.webnnRegisterMLContext(p3, i3.currentContext), i3.currentContext = void 0, i3.shouldTransferToMLTensor = true);
+      let [S3, E3] = ad2(p3), x3 = !!r4?.enableGraphCapture, L4 = [], D3 = [], H6 = [], B5 = [], O3 = [];
+      for (let R4 = 0; R4 < S3; R4++) {
+        let [V6, J6, l3] = Zs2(p3, R4);
+        V6 === 0 && z5("Can't get an input name."), v3.push(V6);
+        let Q7 = i3.UTF8ToString(V6);
+        L4.push(Q7), H6.push(J6 === 0 ? { name: Q7, isTensor: false } : { name: Q7, isTensor: true, type: hr4(J6), shape: l3 });
+      }
+      for (let R4 = 0; R4 < E3; R4++) {
+        let [V6, J6, l3] = Zs2(p3, R4 + S3);
+        V6 === 0 && z5("Can't get an output name."), T3.push(V6);
+        let Q7 = i3.UTF8ToString(V6);
+        D3.push(Q7), B5.push(J6 === 0 ? { name: Q7, isTensor: false } : { name: Q7, isTensor: true, type: hr4(J6), shape: l3 });
+        {
+          if (x3 && r4?.preferredOutputLocation === void 0) {
+            O3.push("gpu-buffer");
+            continue;
+          }
+          let ee3 = typeof r4?.preferredOutputLocation == "string" ? r4.preferredOutputLocation : r4?.preferredOutputLocation?.[Q7] ?? "cpu", te3 = i3.webnnIsGraphOutput;
+          if (ee3 === "cpu" && te3 && te3(p3, Q7)) {
+            O3.push("ml-tensor-cpu-output");
+            continue;
+          }
+          if (ee3 !== "cpu" && ee3 !== "cpu-pinned" && ee3 !== "gpu-buffer" && ee3 !== "ml-tensor") throw new Error(`Not supported preferred output location: ${ee3}.`);
+          if (x3 && ee3 !== "gpu-buffer") throw new Error(`Not supported preferred output location: ${ee3}. Only 'gpu-buffer' location is supported when enableGraphCapture is true.`);
+          O3.push(ee3);
+        }
+      }
+      let Y7 = null;
+      return O3.some((R4) => R4 === "gpu-buffer" || R4 === "ml-tensor" || R4 === "ml-tensor-cpu-output") && (d3 = i3._OrtCreateBinding(p3), d3 === 0 && z5("Can't create IO binding."), Y7 = { handle: d3, outputPreferredLocations: O3, outputPreferredLocationsEncoded: O3.map((R4) => R4 === "ml-tensor-cpu-output" ? "ml-tensor" : R4).map((R4) => bn4(R4)) }), lt3.set(p3, [p3, v3, T3, Y7, x3, false]), [p3, L4, D3, H6, B5];
+    } catch (S3) {
+      throw v3.forEach((E3) => i3._OrtFree(E3)), T3.forEach((E3) => i3._OrtFree(E3)), d3 !== 0 && i3._OrtReleaseBinding(d3) !== 0 && z5("Can't release IO binding."), p3 !== 0 && i3._OrtReleaseSession(p3) !== 0 && z5("Can't release session."), S3;
+    } finally {
+      i3._free(s3), g3 !== 0 && i3._OrtReleaseSessionOptions(g3) !== 0 && z5("Can't release session options."), b3.forEach((S3) => i3._free(S3)), i3.unmountExternalData?.();
+    }
+  }, fr4 = (a2) => {
+    let r4 = $8(), s3 = lt3.get(a2);
+    if (!s3) throw new Error(`cannot release session. invalid session id: ${a2}`);
+    let [f3, i3, p3, g3, d3] = s3;
+    g3 && (d3 && r4._OrtClearBoundOutputs(g3.handle) !== 0 && z5("Can't clear bound outputs."), r4._OrtReleaseBinding(g3.handle) !== 0 && z5("Can't release IO binding.")), r4.jsepOnReleaseSession?.(a2), r4.webnnOnReleaseSession?.(a2), r4.webgpuOnReleaseSession?.(a2), i3.forEach((b3) => r4._OrtFree(b3)), p3.forEach((b3) => r4._OrtFree(b3)), r4._OrtReleaseSession(f3) !== 0 && z5("Can't release session."), lt3.delete(a2);
+  }, Er4 = /* @__PURE__ */ new Map(), sd2 = 1, Tt4 = /* @__PURE__ */ new Map(), Qs2 = (a2) => {
+    let r4 = $8(), s3 = r4._malloc(a2.byteLength);
+    if (s3 === 0) throw new Error(`Can't create a LoRA adapter. failed to allocate a buffer of size ${a2.byteLength}.`);
+    try {
+      r4.HEAPU8.set(a2, s3);
+      let f3 = r4._OrtCreateLoraAdapter(s3, a2.byteLength);
+      f3 === 0 && z5("Can't create a LoRA adapter.");
+      let i3 = sd2++;
+      return Er4.set(i3, f3), i3;
+    } finally {
+      r4._free(s3);
+    }
+  }, ei4 = (a2) => {
+    let r4 = $8(), s3 = Er4.get(a2);
+    if (s3 === void 0) throw new Error(`cannot release LoRA adapter. invalid adapter id: ${a2}`);
+    if (Tt4.has(a2)) throw new Error(`cannot release LoRA adapter. the adapter is used by a run in progress. adapter id: ${a2}`);
+    r4._OrtReleaseLoraAdapter(s3) !== 0 && z5("Can't release LoRA adapter."), Er4.delete(a2);
+  }, Ks2 = async (a2, r4, s3, f3, i3, p3, g3 = false) => {
+    if (!a2) {
+      r4.push(0);
+      return;
+    }
+    let d3 = $8(), b3 = d3.PTR_SIZE, v3 = a2[0], T3 = a2[1], S3 = a2[3], E3 = S3, x3, L4;
+    if (v3 === "string" && (S3 === "gpu-buffer" || S3 === "ml-tensor")) throw new Error("String tensor is not supported on GPU.");
+    if (g3 && S3 !== "gpu-buffer") throw new Error(`External buffer must be provided for input/output index ${p3} when enableGraphCapture is true.`);
+    if (S3 === "gpu-buffer") {
+      let B5 = a2[2].gpuBuffer;
+      L4 = vt4(Ze2(v3), T3);
+      {
+        let O3 = d3.webgpuRegisterBuffer;
+        if (!O3) throw new Error('Tensor location "gpu-buffer" is not supported without using WebGPU.');
+        x3 = O3(B5, f3);
+      }
+    } else if (S3 === "ml-tensor") {
+      let B5 = a2[2].mlTensor;
+      L4 = vt4(Ze2(v3), T3);
+      let O3 = d3.webnnRegisterMLTensor;
+      if (!O3) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
+      x3 = O3(f3, B5, Ze2(v3), T3);
+    } else {
+      let B5 = a2[2];
+      if (Array.isArray(B5)) {
+        L4 = b3 * B5.length, x3 = d3._malloc(L4), s3.push(x3);
+        for (let O3 = 0; O3 < B5.length; O3++) {
+          if (typeof B5[O3] != "string") throw new TypeError(`tensor data at index ${O3} is not a string`);
+          d3.setValue(x3 + O3 * b3, me2(B5[O3], s3), "*");
+        }
+      } else {
+        let O3 = d3.webnnIsGraphInput, Y7 = d3.webnnIsGraphOutput;
+        if (v3 !== "string" && O3 && Y7) {
+          let R4 = d3.UTF8ToString(i3);
+          if (O3(f3, R4) || Y7(f3, R4)) {
+            let V6 = Ze2(v3);
+            L4 = vt4(V6, T3), E3 = "ml-tensor";
+            let J6 = d3.webnnCreateTemporaryTensor, l3 = d3.webnnUploadTensor;
+            if (!J6 || !l3) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
+            let Q7 = await J6(f3, V6, T3);
+            l3(Q7, new Uint8Array(B5.buffer, B5.byteOffset, B5.byteLength)), x3 = Q7;
+          } else L4 = B5.byteLength, x3 = d3._malloc(L4), s3.push(x3), d3.HEAPU8.set(new Uint8Array(B5.buffer, B5.byteOffset, L4), x3);
+        } else L4 = B5.byteLength, x3 = d3._malloc(L4), s3.push(x3), d3.HEAPU8.set(new Uint8Array(B5.buffer, B5.byteOffset, L4), x3);
+      }
+    }
+    let D3 = d3.stackSave(), H6 = d3.stackAlloc(4 * T3.length);
+    try {
+      T3.forEach((O3, Y7) => d3.setValue(H6 + Y7 * b3, O3, b3 === 4 ? "i32" : "i64"));
+      let B5 = d3._OrtCreateTensor(Ze2(v3), x3, L4, H6, T3.length, bn4(E3));
+      B5 === 0 && z5(`Can't create tensor for input/output. session=${f3}, index=${p3}.`), r4.push(B5);
+    } finally {
+      d3.stackRestore(D3);
+    }
+  }, cr4 = async (a2, r4, s3, f3, i3, p3, g3 = []) => {
+    let d3 = $8(), b3 = d3.PTR_SIZE, v3 = lt3.get(a2);
+    if (!v3) throw new Error(`cannot run inference. invalid session id: ${a2}`);
+    let T3 = v3[0], S3 = v3[1], E3 = v3[2], x3 = v3[3], L4 = v3[4], D3 = v3[5], H6 = [];
+    if (g3.length > 0) {
+      if (x3) throw new Error("LoRA adapters are not supported for a session that uses IO binding, e.g. when an output is preferred to be on GPU, or when the WebNN execution provider produces an output.");
+      for (let w3 of g3) {
+        let ne3 = Er4.get(w3);
+        if (ne3 === void 0) throw new Error(`cannot run inference. invalid LoRA adapter id: ${w3}`);
+        H6.push(ne3);
+      }
+    }
+    let B5 = r4.length, O3 = f3.length, Y7 = 0, R4 = [], V6 = [], J6 = [], l3 = [], Q7 = [], ee3 = d3.stackSave(), te3 = d3.stackAlloc(B5 * b3), De2 = d3.stackAlloc(B5 * b3), Be2 = d3.stackAlloc(O3 * b3), M4 = d3.stackAlloc(O3 * b3);
+    try {
+      for (let P3 of g3) Tt4.set(P3, (Tt4.get(P3) ?? 0) + 1);
+      [Y7, R4] = Us2(p3, H6), Ye2("wasm prepareInputOutputTensor");
+      for (let P3 = 0; P3 < B5; P3++) await Ks2(s3[P3], V6, l3, a2, S3[r4[P3]], r4[P3], L4);
+      for (let P3 = 0; P3 < O3; P3++) await Ks2(i3[P3], J6, l3, a2, E3[f3[P3]], B5 + f3[P3], L4);
+      Je2("wasm prepareInputOutputTensor");
+      for (let P3 = 0; P3 < B5; P3++) d3.setValue(te3 + P3 * b3, V6[P3], "*"), d3.setValue(De2 + P3 * b3, S3[r4[P3]], "*");
+      for (let P3 = 0; P3 < O3; P3++) d3.setValue(Be2 + P3 * b3, J6[P3], "*"), d3.setValue(M4 + P3 * b3, E3[f3[P3]], "*");
+      if (x3 && !D3) {
+        let { handle: P3, outputPreferredLocations: ce3, outputPreferredLocationsEncoded: Ke2 } = x3;
+        if (S3.length !== B5) throw new Error(`input count from feeds (${B5}) is expected to be always equal to model's input count (${S3.length}).`);
+        Ye2("wasm bindInputsOutputs");
+        for (let X7 = 0; X7 < B5; X7++) {
+          let de3 = r4[X7];
+          await d3._OrtBindInput(P3, S3[de3], V6[X7]) !== 0 && z5(`Can't bind input[${X7}] for session=${a2}.`);
+        }
+        for (let X7 = 0; X7 < O3; X7++) {
+          let de3 = f3[X7];
+          i3[X7]?.[3] ? (Q7.push(J6[X7]), d3._OrtBindOutput(P3, E3[de3], J6[X7], 0) !== 0 && z5(`Can't bind pre-allocated output[${X7}] for session=${a2}.`)) : d3._OrtBindOutput(P3, E3[de3], 0, Ke2[de3]) !== 0 && z5(`Can't bind output[${X7}] to ${ce3[X7]} for session=${a2}.`);
+        }
+        Je2("wasm bindInputsOutputs"), lt3.set(a2, [T3, S3, E3, x3, L4, true]);
+      }
+      d3.jsepOnRunStart?.(T3), d3.webnnOnRunStart?.(T3);
+      let w3;
+      x3 ? w3 = await d3._OrtRunWithBinding(T3, x3.handle, O3, Be2, Y7) : w3 = await d3._OrtRun(T3, De2, te3, B5, M4, O3, Be2, Y7), w3 !== 0 && z5("failed to call OrtRun().");
+      let ne3 = [], Ee3 = [];
+      Ye2("wasm ProcessOutputTensor");
+      for (let P3 = 0; P3 < O3; P3++) {
+        let ce3 = Number(d3.getValue(Be2 + P3 * b3, "*"));
+        if (ce3 === J6[P3] || Q7.includes(J6[P3])) {
+          ne3.push(i3[P3]), ce3 !== J6[P3] && d3._OrtReleaseTensor(ce3) !== 0 && z5("Can't release tensor.");
+          continue;
+        }
+        let Ke2 = d3.stackSave(), X7 = d3.stackAlloc(4 * b3), de3 = false, re3, Z7 = 0;
+        try {
+          d3._OrtGetTensorData(ce3, X7, X7 + b3, X7 + 2 * b3, X7 + 3 * b3) !== 0 && z5(`Can't access output tensor data on index ${P3}.`);
+          let pt3 = b3 === 4 ? "i32" : "i64", $e2 = Number(d3.getValue(X7, pt3));
+          Z7 = d3.getValue(X7 + b3, "*");
+          let xt4 = d3.getValue(X7 + b3 * 2, "*"), kt5 = Number(d3.getValue(X7 + b3 * 3, pt3)), be2 = [];
+          for (let k3 = 0; k3 < kt5; k3++) be2.push(Number(d3.getValue(xt4 + k3 * b3, pt3)));
+          d3._OrtFree(xt4) !== 0 && z5("Can't free memory for tensor dims.");
+          let he2 = be2.reduce((k3, N4) => k3 * N4, 1);
+          re3 = hr4($e2);
+          let ze2 = x3?.outputPreferredLocations[f3[P3]];
+          if (re3 === "string") {
+            if (ze2 === "gpu-buffer" || ze2 === "ml-tensor") throw new Error("String tensor is not supported on GPU.");
+            let k3 = [];
+            for (let N4 = 0; N4 < he2; N4++) {
+              let ye2 = d3.getValue(Z7 + N4 * b3, "*"), Ve2 = d3.getValue(Z7 + (N4 + 1) * b3, "*"), Qe2 = N4 === he2 - 1 ? void 0 : Ve2 - ye2;
+              k3.push(d3.UTF8ToString(ye2, Qe2));
+            }
+            ne3.push([re3, be2, k3, "cpu"]);
+          } else if (ze2 === "gpu-buffer" && he2 > 0) {
+            let k3 = d3.webgpuGetBuffer;
+            if (!k3) throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');
+            let N4 = k3(Z7), ye2 = vt4($e2, he2);
+            if (ye2 === void 0 || !br4(re3)) throw new Error(`Unsupported data type: ${re3}`);
+            de3 = true;
+            {
+              d3.webgpuRegisterBuffer(N4, a2, Z7);
+              let Ve2 = d3.webgpuCreateDownloader(N4, ye2, a2);
+              ne3.push([re3, be2, { gpuBuffer: N4, download: async () => {
+                let Qe2 = await Ve2();
+                return new (ft3(re3))(Qe2);
+              }, dispose: () => {
+                d3._OrtReleaseTensor(ce3) !== 0 && z5("Can't release tensor.");
+              } }, "gpu-buffer"]);
+            }
+          } else if (ze2 === "ml-tensor" && he2 > 0) {
+            let k3 = d3.webnnEnsureTensor, N4 = d3.webnnIsGraphInputOutputTypeSupported;
+            if (!k3 || !N4) throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');
+            if (vt4($e2, he2) === void 0 || !gr4(re3)) throw new Error(`Unsupported data type: ${re3}`);
+            if (!N4(a2, re3, false)) throw new Error(`preferredLocation "ml-tensor" for ${re3} output is not supported by current WebNN Context.`);
+            let Ve2 = await k3(a2, Z7, $e2, be2, false);
+            de3 = true, ne3.push([re3, be2, { mlTensor: Ve2, download: d3.webnnCreateMLTensorDownloader(Z7, re3), dispose: () => {
+              d3.webnnReleaseTensorId(Z7), d3._OrtReleaseTensor(ce3);
+            } }, "ml-tensor"]);
+          } else if (ze2 === "ml-tensor-cpu-output" && he2 > 0) {
+            let k3 = d3.webnnCreateMLTensorDownloader(Z7, re3)(), N4 = ne3.length;
+            de3 = true, Ee3.push((async () => {
+              let ye2 = [N4, await k3];
+              return d3.webnnReleaseTensorId(Z7), d3._OrtReleaseTensor(ce3), ye2;
+            })()), ne3.push([re3, be2, [], "cpu"]);
+          } else {
+            let k3 = ft3(re3), N4 = new k3(he2);
+            new Uint8Array(N4.buffer, N4.byteOffset, N4.byteLength).set(d3.HEAPU8.subarray(Z7, Z7 + N4.byteLength)), ne3.push([re3, be2, N4, "cpu"]);
+          }
+        } finally {
+          d3.stackRestore(Ke2), re3 === "string" && Z7 && d3._free(Z7), de3 || d3._OrtReleaseTensor(ce3);
+        }
+      }
+      x3 && !L4 && (d3._OrtClearBoundOutputs(x3.handle) !== 0 && z5("Can't clear bound outputs."), lt3.set(a2, [T3, S3, E3, x3, L4, false]));
+      for (let [P3, ce3] of await Promise.all(Ee3)) ne3[P3][2] = ce3;
+      return Je2("wasm ProcessOutputTensor"), ne3;
+    } finally {
+      d3.webnnOnRunEnd?.(T3), d3.stackRestore(ee3), s3.forEach((w3) => {
+        w3 && w3[3] === "gpu-buffer" && d3.webgpuUnregisterBuffer(w3[2].gpuBuffer);
+      }), i3.forEach((w3) => {
+        w3 && w3[3] === "gpu-buffer" && d3.webgpuUnregisterBuffer(w3[2].gpuBuffer);
+      }), V6.forEach((w3) => d3._OrtReleaseTensor(w3)), J6.forEach((w3) => d3._OrtReleaseTensor(w3)), l3.forEach((w3) => d3._free(w3)), Y7 !== 0 && d3._OrtReleaseRunOptions(Y7), R4.forEach((w3) => d3._free(w3));
+      for (let w3 of g3) {
+        let ne3 = Tt4.get(w3) - 1;
+        ne3 === 0 ? Tt4.delete(w3) : Tt4.set(w3, ne3);
+      }
+    }
+  }, dr4 = (a2) => {
+    let r4 = $8(), s3 = lt3.get(a2);
+    if (!s3) throw new Error("invalid session id");
+    let f3 = s3[0], i3 = r4._OrtEndProfiling(f3);
+    i3 === 0 && z5("Can't get an profile file name."), r4._OrtFree(i3);
+  }, lr4 = (a2) => {
+    let r4 = [];
+    for (let s3 of a2) {
+      let f3 = s3[2];
+      !Array.isArray(f3) && "buffer" in f3 && r4.push(f3.buffer);
+    }
+    return r4;
+  };
+});
+var Ge2;
+var Te2;
+var Nt5;
+var Ar4;
+var xr4;
+var Sr4;
+var vn4;
+var Tn4;
+var Et4;
+var St4;
+var ud2;
+var ti4;
+var ri3;
+var ni3;
+var oi3;
+var ai3;
+var si3;
+var ii3;
+var ui3;
+var fi3;
+var Lr4 = G7(() => {
+  "use strict";
+  We2();
+  dn4();
+  Xe2();
+  or4();
+  yr4();
+  Ge2 = () => !!K7.wasm.proxy && typeof document < "u", Nt5 = false, Ar4 = false, xr4 = false, Tn4 = /* @__PURE__ */ new Map(), Et4 = (a2, r4) => {
+    let s3 = Tn4.get(a2);
+    s3 ? s3.push(r4) : Tn4.set(a2, [r4]);
+  }, St4 = () => {
+    if (Nt5 || !Ar4 || xr4 || !Te2) throw new Error("worker not ready");
+  }, ud2 = (a2) => {
+    switch (a2.data.type) {
+      case "init-wasm":
+        Nt5 = false, a2.data.err ? (xr4 = true, vn4[1](a2.data.err)) : (Ar4 = true, vn4[0]()), Sr4 && (URL.revokeObjectURL(Sr4), Sr4 = void 0);
+        break;
+      case "init-ep":
+      case "copy-from":
+      case "create":
+      case "release":
+      case "run":
+      case "end-profiling": {
+        let r4 = Tn4.get(a2.data.type);
+        a2.data.err ? r4.shift()[1](a2.data.err) : r4.shift()[0](a2.data.out);
+        break;
+      }
+      default:
+    }
+  }, ti4 = async () => {
+    if (!Ar4) {
+      if (Nt5) throw new Error("multiple calls to 'initWasm()' detected.");
+      if (xr4) throw new Error("previous call to 'initWasm()' failed.");
+      if (Nt5 = true, Ge2()) return new Promise((a2, r4) => {
+        Te2?.terminate(), Cs2().then(([s3, f3]) => {
+          try {
+            Te2 = f3, Te2.onerror = (p3) => r4(p3), Te2.onmessage = ud2, vn4 = [a2, r4];
+            let i3 = { type: "init-wasm", in: K7 };
+            !i3.in.wasm.wasmPaths && (s3 || pn4) && (i3.in.wasm.wasmPaths = { wasm: new URL("ort-wasm-simd-threaded.asyncify.wasm", import.meta.url).href }), Te2.postMessage(i3), Sr4 = s3;
+          } catch (i3) {
+            r4(i3);
+          }
+        }, r4);
+      });
+      try {
+        await ar4(K7.wasm), await sr4(K7), Ar4 = true;
+      } catch (a2) {
+        throw xr4 = true, a2;
+      } finally {
+        Nt5 = false;
+      }
+    }
+  }, ri3 = async (a2) => {
+    if (Ge2()) return St4(), new Promise((r4, s3) => {
+      Et4("init-ep", [r4, s3]);
+      let f3 = { type: "init-ep", in: { epName: a2, env: K7 } };
+      Te2.postMessage(f3);
+    });
+    await ir4(K7, a2);
+  }, ni3 = async (a2) => Ge2() ? (St4(), new Promise((r4, s3) => {
+    Et4("copy-from", [r4, s3]);
+    let f3 = { type: "copy-from", in: { buffer: a2 } };
+    Te2.postMessage(f3, [a2.buffer]);
+  })) : Pt5(a2), oi3 = async (a2, r4) => {
+    if (Ge2()) {
+      if (r4?.preferredOutputLocation) throw new Error('session option "preferredOutputLocation" is not supported for proxy.');
+      return St4(), new Promise((s3, f3) => {
+        Et4("create", [s3, f3]);
+        let i3 = { type: "create", in: { model: a2, options: { ...r4 } } }, p3 = [];
+        a2 instanceof Uint8Array && p3.push(a2.buffer), Te2.postMessage(i3, p3);
+      });
+    } else return ur4(a2, r4);
+  }, ai3 = async (a2) => {
+    if (Ge2()) return St4(), new Promise((r4, s3) => {
+      Et4("release", [r4, s3]);
+      let f3 = { type: "release", in: a2 };
+      Te2.postMessage(f3);
+    });
+    fr4(a2);
+  }, si3 = async (a2) => {
+    if (Ge2()) throw new Error("LoRA adapter is not supported for proxy.");
+    let r4 = typeof a2 == "string" ? await dt3(a2) : a2;
+    return Qs2(r4);
+  }, ii3 = async (a2) => {
+    if (Ge2()) throw new Error("LoRA adapter is not supported for proxy.");
+    ei4(a2);
+  }, ui3 = async (a2, r4, s3, f3, i3, p3, g3) => {
+    if (Ge2()) {
+      if (g3.length > 0) throw new Error("LoRA adapter is not supported for proxy.");
+      if (s3.some((d3) => d3[3] !== "cpu")) throw new Error("input tensor on GPU is not supported for proxy.");
+      if (i3.some((d3) => d3)) throw new Error("pre-allocated output tensor is not supported for proxy.");
+      return St4(), new Promise((d3, b3) => {
+        Et4("run", [d3, b3]);
+        let v3 = s3, T3 = { type: "run", in: { sessionId: a2, inputIndices: r4, inputs: v3, outputIndices: f3, options: p3 } };
+        Te2.postMessage(T3, lr4(v3));
+      });
+    } else return cr4(a2, r4, s3, f3, i3, p3, g3);
+  }, fi3 = async (a2) => {
+    if (Ge2()) return St4(), new Promise((r4, s3) => {
+      Et4("end-profiling", [r4, s3]);
+      let f3 = { type: "end-profiling", in: a2 };
+      Te2.postMessage(f3);
+    });
+    dr4(a2);
+  };
+});
+var At5;
+var En4 = G7(() => {
+  "use strict";
+  We2();
+  Lr4();
+  At5 = class {
+    async loadAdapter(r4) {
+      xe2(), this.adapterId = await si3(r4), Le2();
+    }
+    async dispose() {
+      return ii3(this.adapterId);
+    }
+  };
+});
+var ci3;
+var fd3;
+var Ir4;
+var di3 = G7(() => {
+  "use strict";
+  We2();
+  En4();
+  Lr4();
+  ct2();
+  nr4();
+  yr4();
+  ci3 = (a2, r4) => {
+    switch (a2.location) {
+      case "cpu":
+        return [a2.type, a2.dims, a2.data, "cpu"];
+      case "gpu-buffer":
+        return [a2.type, a2.dims, { gpuBuffer: a2.gpuBuffer }, "gpu-buffer"];
+      case "ml-tensor":
+        return [a2.type, a2.dims, { mlTensor: a2.mlTensor }, "ml-tensor"];
+      default:
+        throw new Error(`invalid data location: ${a2.location} for ${r4()}`);
+    }
+  }, fd3 = (a2) => {
+    switch (a2[3]) {
+      case "cpu":
+        return new Ie2(a2[0], a2[2], a2[1]);
+      case "gpu-buffer": {
+        let r4 = a2[0];
+        if (!br4(r4)) throw new Error(`not supported data type: ${r4} for deserializing GPU tensor`);
+        let { gpuBuffer: s3, download: f3, dispose: i3 } = a2[2];
+        return Ie2.fromGpuBuffer(s3, { dataType: r4, dims: a2[1], download: f3, dispose: i3 });
+      }
+      case "ml-tensor": {
+        let r4 = a2[0];
+        if (!gr4(r4)) throw new Error(`not supported data type: ${r4} for deserializing MLTensor tensor`);
+        let { mlTensor: s3, download: f3, dispose: i3 } = a2[2];
+        return Ie2.fromMLTensor(s3, { dataType: r4, dims: a2[1], download: f3, dispose: i3 });
+      }
+      default:
+        throw new Error(`invalid data location: ${a2[3]}`);
+    }
+  }, Ir4 = class {
+    async fetchModelAndCopyToWasmMemory(r4) {
+      return ni3(await dt3(r4));
+    }
+    async loadModel(r4, s3) {
+      xe2();
+      let f3;
+      typeof r4 == "string" ? f3 = await this.fetchModelAndCopyToWasmMemory(r4) : f3 = r4, [this.sessionId, this.inputNames, this.outputNames, this.inputMetadata, this.outputMetadata] = await oi3(f3, s3), Le2();
+    }
+    async dispose() {
+      return ai3(this.sessionId);
+    }
+    async run(r4, s3, f3, i3 = []) {
+      xe2();
+      let p3 = i3.map((L4) => {
+        if (!(L4 instanceof At5)) throw new Error("LoRA adapter was not created by the WebAssembly backend.");
+        return L4.adapterId;
+      }), g3 = [], d3 = [];
+      Object.entries(r4).forEach((L4) => {
+        let D3 = L4[0], H6 = L4[1], B5 = this.inputNames.indexOf(D3);
+        if (B5 === -1) throw new Error(`invalid input '${D3}'`);
+        g3.push(H6), d3.push(B5);
+      });
+      let b3 = [], v3 = [];
+      Object.entries(s3).forEach((L4) => {
+        let D3 = L4[0], H6 = L4[1], B5 = this.outputNames.indexOf(D3);
+        if (B5 === -1) throw new Error(`invalid output '${D3}'`);
+        b3.push(H6), v3.push(B5);
+      });
+      let T3 = g3.map((L4, D3) => ci3(L4, () => `input "${this.inputNames[d3[D3]]}"`)), S3 = b3.map((L4, D3) => L4 ? ci3(L4, () => `output "${this.outputNames[v3[D3]]}"`) : null), E3 = await ui3(this.sessionId, d3, T3, v3, S3, f3, p3), x3 = {};
+      for (let L4 = 0; L4 < E3.length; L4++) x3[this.outputNames[v3[L4]]] = b3[L4] ?? fd3(E3[L4]);
+      return Le2(), x3;
+    }
+    startProfiling() {
+    }
+    endProfiling() {
+      fi3(this.sessionId);
+    }
+  };
+});
+var li3;
+var pi3 = G7(() => {
+  "use strict";
+  li3 = (a2) => {
+    if (a2?.epContextDataRead) throw new Error('session option "epContextDataRead" is not supported by ONNX Runtime Web');
+  };
+});
+var hi3 = {};
+Mt5(hi3, { OnnxruntimeWebAssemblyBackend: () => Br4, initializeFlags: () => mi3, wasmBackend: () => cd2 });
+var mi3;
+var Br4;
+var cd2;
+var bi3 = G7(() => {
+  "use strict";
+  We2();
+  En4();
+  Lr4();
+  di3();
+  pi3();
+  mi3 = () => {
+    (typeof K7.wasm.initTimeout != "number" || K7.wasm.initTimeout < 0) && (K7.wasm.initTimeout = 0);
+    let a2 = K7.wasm.simd;
+    if (typeof a2 != "boolean" && a2 !== void 0 && a2 !== "fixed" && a2 !== "relaxed" && (console.warn(`Property "env.wasm.simd" is set to unknown value "${a2}". Reset it to \`false\` and ignore SIMD feature checking.`), K7.wasm.simd = false), typeof K7.wasm.proxy != "boolean" && (K7.wasm.proxy = false), typeof K7.wasm.trace != "boolean" && (K7.wasm.trace = false), typeof K7.wasm.numThreads != "number" || !Number.isInteger(K7.wasm.numThreads) || K7.wasm.numThreads <= 0) if (typeof self < "u" && !self.crossOriginIsolated) K7.wasm.numThreads = 1;
+    else {
+      let r4 = typeof navigator > "u" ? on5("node:os").cpus().length : navigator.hardwareConcurrency;
+      K7.wasm.numThreads = Math.min(4, Math.ceil((r4 || 1) / 2));
+    }
+  }, Br4 = class {
+    async init(r4) {
+      mi3(), await ti4(), await ri3(r4);
+    }
+    async createInferenceSessionHandler(r4, s3) {
+      li3(s3);
+      let f3 = new Ir4();
+      return await f3.loadModel(r4, s3), f3;
+    }
+    async createLoraAdapterHandler(r4) {
+      let s3 = new At5();
+      return await s3.loadAdapter(r4), s3;
+    }
+  }, cd2 = new Br4();
+});
+We2();
+We2();
+We2();
+var ys2 = "1.31.1";
+{
+  let a2 = (bi3(), Kt5(hi3)).wasmBackend;
+  st2("webgpu", a2, 5), st2("webnn", a2, 5), st2("cpu", a2, 10), st2("wasm", a2, 10);
+}
+Object.defineProperty(K7.versions, "web", { value: ys2, enumerable: true });
 
 // src/gpu.ts
 var MAIN = (
@@ -73523,126 +73523,57 @@ fn main(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) group
 }
 `
 );
-function createBuffer(device2, bytes) {
-  const limit = Math.min(device2.limits.maxStorageBufferBindingSize, device2.limits.maxBufferSize);
+function createBuffer(device, bytes) {
+  const limit = Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize);
   if (bytes > limit) throw new Error(`volume needs ${bytes} bytes but this GPU allows ${limit}`);
-  return device2.createBuffer({
+  return device.createBuffer({
     size: bytes,
     usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST
   });
 }
-function upload(device2, volume) {
-  const buffer = createBuffer(device2, volume.data.byteLength);
-  device2.queue.writeBuffer(buffer, 0, volume.data);
+function upload(device, volume) {
+  const buffer = createBuffer(device, volume.data.byteLength);
+  device.queue.writeBuffer(buffer, 0, volume.data);
   return { header: volume.header, buffer };
 }
-async function readback(device2, volume) {
+async function readback(device, volume) {
   const bytes = volume.buffer.size;
-  const readable = device2.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-  const encoder = device2.createCommandEncoder();
+  const readable = device.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const encoder = device.createCommandEncoder();
   encoder.copyBufferToBuffer(volume.buffer, 0, readable, 0, bytes);
-  device2.queue.submit([encoder.finish()]);
+  device.queue.submit([encoder.finish()]);
   await readable.mapAsync(GPUMapMode.READ);
   const data = new Float32Array(readable.getMappedRange().slice(0));
   readable.destroy();
   return { header: volume.header, data };
 }
 var compiled = /* @__PURE__ */ new Map();
-function runKernel(device2, wgsl, settings, buffers, count) {
+function runKernel(device, wgsl, settings, buffers, count) {
   const code = wgsl + MAIN;
   let pipeline = compiled.get(code);
   if (!pipeline) {
-    const shader = device2.createShaderModule({ code });
-    pipeline = device2.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+    const shader = device.createShaderModule({ code });
+    pipeline = device.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
     compiled.set(code, pipeline);
   }
-  const settingsBuffer = device2.createBuffer({
+  const settingsBuffer = device.createBuffer({
     size: Math.ceil(settings.byteLength / 16) * 16,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
   });
-  device2.queue.writeBuffer(settingsBuffer, 0, settings);
+  device.queue.writeBuffer(settingsBuffer, 0, settings);
   const entries = [settingsBuffer, ...buffers].map((buffer, n3) => ({ binding: n3, resource: { buffer } }));
-  const bindGroup = device2.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries });
+  const bindGroup = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries });
   const groups = Math.ceil(count / 64);
   const groupsX = Math.min(groups, 65535);
   const groupsY = Math.ceil(groups / groupsX);
-  const encoder = device2.createCommandEncoder();
+  const encoder = device.createCommandEncoder();
   const pass = encoder.beginComputePass();
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
   pass.dispatchWorkgroups(groupsX, groupsY);
   pass.end();
-  device2.queue.submit([encoder.finish()]);
+  device.queue.submit([encoder.finish()]);
   settingsBuffer.destroy();
-}
-
-// src/nifti.ts
-var nifti = __toESM(require_nifti(), 1);
-var TYPES = {
-  2: Uint8Array,
-  4: Int16Array,
-  8: Int32Array,
-  16: Float32Array,
-  64: Float64Array,
-  256: Int8Array,
-  512: Uint16Array,
-  768: Uint32Array
-};
-function isGzip(bytes) {
-  const start = new Uint8Array(bytes, 0, 2);
-  return start[0] === 31 && start[1] === 139;
-}
-async function gunzip(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Response(stream).arrayBuffer();
-}
-async function loadNifti(file) {
-  const bytes = isGzip(file) ? await gunzip(file) : file;
-  if (!nifti.isNIFTI(bytes)) throw new Error("not a NIfTI file");
-  const header = nifti.readHeader(bytes);
-  if (!header) throw new Error("could not read the NIfTI header");
-  if (header.sform_code < 1) throw new Error("only NIfTI files with an sform are supported for now");
-  if (!header.littleEndian) throw new Error("big endian NIfTI files are not supported");
-  if (header.dims[0] > 3 && header.dims[4] > 1) throw new Error("only 3D volumes are supported");
-  const Type = TYPES[header.datatypeCode];
-  if (!Type) throw new Error(`NIfTI datatype ${header.datatypeCode} is not supported`);
-  const data = Float32Array.from(new Type(nifti.readImage(header, bytes)));
-  const slope = header.scl_slope;
-  if (Number.isFinite(slope) && slope !== 0) {
-    const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
-    for (let n3 = 0; n3 < data.length; n3++) data[n3] = data[n3] * slope + intercept;
-  }
-  const affine = new Float64Array(16);
-  for (let row = 0; row < 3; row++) {
-    for (let column = 0; column < 4; column++) affine[row * 4 + column] = header.affine[row][column];
-  }
-  affine[15] = 1;
-  const shape = [header.dims[1], header.dims[2], header.dims[3]];
-  return { header: { shape, channels: 1, affine }, data };
-}
-
-// src/toNifti.ts
-function toNifti(volume) {
-  const { shape, channels, affine } = volume.header;
-  const file = new ArrayBuffer(352 + volume.data.byteLength);
-  const view = new DataView(file);
-  view.setInt32(0, 348, true);
-  const dims = [channels > 1 ? 4 : 3, shape[0], shape[1], shape[2], channels, 1, 1, 1];
-  dims.forEach((size, n3) => view.setInt16(40 + n3 * 2, size, true));
-  view.setInt16(70, 16, true);
-  view.setInt16(72, 32, true);
-  view.setFloat32(76, 1, true);
-  for (let axis = 0; axis < 3; axis++) {
-    view.setFloat32(80 + axis * 4, Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]), true);
-  }
-  view.setFloat32(108, 352, true);
-  view.setFloat32(112, 1, true);
-  view.setUint8(123, 2);
-  view.setInt16(254, 1, true);
-  for (let n3 = 0; n3 < 12; n3++) view.setFloat32(280 + n3 * 4, affine[n3], true);
-  [110, 43, 49, 0].forEach((code, n3) => view.setUint8(344 + n3, code));
-  new Float32Array(file, 352).set(volume.data);
-  return file;
 }
 
 // src/affine.ts
@@ -73743,7 +73674,7 @@ fn apply(index: u32) {
 }
 `
 );
-function resample(device2, volume, grid, mode) {
+function resample(device, volume, grid, mode) {
   const outputToInput = multiply6(invert3(volume.header.affine), grid.affine);
   const outputShape = grid.shape;
   const axisFor = [0, 0, 0];
@@ -73782,11 +73713,11 @@ function resample(device2, volume, grid, mode) {
     axisFor[2],
     0
   ]);
-  const positionBuffer = createBuffer(device2, positions.byteLength);
-  device2.queue.writeBuffer(positionBuffer, 0, positions);
+  const positionBuffer = createBuffer(device, positions.byteLength);
+  device.queue.writeBuffer(positionBuffer, 0, positions);
   const outputCount = outputX * outputY * outputZ;
-  const result = createBuffer(device2, outputCount * channels * 4);
-  runKernel(device2, WGSL, settings.buffer, [volume.buffer, positionBuffer, result], outputCount);
+  const result = createBuffer(device, outputCount * channels * 4);
+  runKernel(device, WGSL, settings.buffer, [volume.buffer, positionBuffer, result], outputCount);
   positionBuffer.destroy();
   return {
     header: { shape: [outputX, outputY, outputZ], channels, affine: new Float64Array(grid.affine) },
@@ -73815,7 +73746,7 @@ function voxelDirections(affine) {
     return { axis: best, sign: direction[best] < 0 ? -1 : 1 };
   });
 }
-function orient(device2, volume, axcodes) {
+function orient(device, volume, axcodes) {
   const directions = voxelDirections(volume.header.affine);
   const outputToInput = new Float64Array(16);
   outputToInput[15] = 1;
@@ -73830,11 +73761,11 @@ function orient(device2, volume, axcodes) {
     outputToInput[inputAxis * 4 + 3] = flip ? size - 1 : 0;
   }
   const affine = multiply6(volume.header.affine, outputToInput);
-  return resample(device2, volume, { shape, affine }, "nearest");
+  return resample(device, volume, { shape, affine }, "nearest");
 }
 
 // src/spacing.ts
-function spacing(device2, volume, pixdim, mode) {
+function spacing(device, volume, pixdim, mode) {
   const { shape, affine } = volume.header;
   const newShape = [0, 0, 0];
   const newAffine = new Float64Array(affine);
@@ -73843,7 +73774,7 @@ function spacing(device2, volume, pixdim, mode) {
     for (let row = 0; row < 3; row++) newAffine[row * 4 + axis] = affine[row * 4 + axis] / oldSize * pixdim[axis];
     newShape[axis] = roundHalfEven((shape[axis] - 1) * oldSize / pixdim[axis] + 1);
   }
-  return resample(device2, volume, { shape: newShape, affine: newAffine }, mode);
+  return resample(device, volume, { shape: newShape, affine: newAffine }, mode);
 }
 function roundHalfEven(value) {
   const below = Math.floor(value);
@@ -73881,7 +73812,7 @@ fn apply(index: u32) {
 }
 `
 );
-function scaleIntensity(device2, volume, range) {
+function scaleIntensity(device, volume, range) {
   const count = voxelCount(volume.header) * volume.header.channels;
   const settings = new DataView(new ArrayBuffer(24));
   settings.setFloat32(0, range.aMin, true);
@@ -73890,8 +73821,8 @@ function scaleIntensity(device2, volume, range) {
   settings.setFloat32(12, range.bMax, true);
   settings.setUint32(16, range.clip ? 1 : 0, true);
   settings.setUint32(20, count, true);
-  const result = createBuffer(device2, count * 4);
-  runKernel(device2, WGSL2, settings.buffer, [volume.buffer, result], count);
+  const result = createBuffer(device, count * 4);
+  runKernel(device, WGSL2, settings.buffer, [volume.buffer, result], count);
   return { header: volume.header, buffer: result };
 }
 
@@ -73987,7 +73918,7 @@ function cubeStarts(length4, cubeLength, step) {
     if (start + cubeLength >= length4) return starts;
   }
 }
-async function slidingWindow(device2, volume, session2, cubeSize, overlap) {
+async function slidingWindow(device, volume, session, cubeSize, overlap) {
   const shape = volume.header.shape;
   const channels = volume.header.channels;
   const paddedShape = shape.map((size, axis) => Math.max(size, cubeSize[axis]));
@@ -73996,7 +73927,7 @@ async function slidingWindow(device2, volume, session2, cubeSize, overlap) {
   const starts = paddedShape.map((size, axis) => cubeStarts(size, cubeSize[axis], steps[axis]));
   const cubeVoxels = cubeSize[0] * cubeSize[1] * cubeSize[2];
   const volumeVoxels = voxelCount(volume.header);
-  const cube = createBuffer(device2, cubeVoxels * channels * 4);
+  const cube = createBuffer(device, cubeVoxels * channels * 4);
   let sums;
   let counts;
   let classes = 0;
@@ -74021,24 +73952,24 @@ async function slidingWindow(device2, volume, session2, cubeSize, overlap) {
   for (const startX of starts[0]) {
     for (const startY of starts[1]) {
       for (const startZ of starts[2]) {
-        runKernel(device2, CUT, settingsFor(startX, startY, startZ), [volume.buffer, cube], cubeVoxels * channels);
-        const input = Ie.fromGpuBuffer(cube, {
+        runKernel(device, CUT, settingsFor(startX, startY, startZ), [volume.buffer, cube], cubeVoxels * channels);
+        const input = Ie2.fromGpuBuffer(cube, {
           dataType: "float32",
           dims: [1, channels, cubeSize[0], cubeSize[1], cubeSize[2]]
         });
-        const outputs = await session2.run({ [session2.inputNames[0]]: input });
-        const output = outputs[session2.outputNames[0]];
+        const outputs = await session.run({ [session.inputNames[0]]: input });
+        const output = outputs[session.outputNames[0]];
         if (!sums || !counts) {
           classes = output.dims[1];
-          sums = createBuffer(device2, volumeVoxels * classes * 4);
-          counts = createBuffer(device2, volumeVoxels * 4);
+          sums = createBuffer(device, volumeVoxels * classes * 4);
+          counts = createBuffer(device, volumeVoxels * 4);
         }
-        runKernel(device2, ADD, settingsFor(startX, startY, startZ), [output.gpuBuffer, sums, counts], cubeVoxels);
+        runKernel(device, ADD, settingsFor(startX, startY, startZ), [output.gpuBuffer, sums, counts], cubeVoxels);
         output.dispose();
       }
     }
   }
-  runKernel(device2, AVERAGE, new Uint32Array([volumeVoxels, classes]).buffer, [sums, counts], volumeVoxels * classes);
+  runKernel(device, AVERAGE, new Uint32Array([volumeVoxels, classes]).buffer, [sums, counts], volumeVoxels * classes);
   cube.destroy();
   counts.destroy();
   return { header: { ...volume.header, channels: classes }, buffer: sums };
@@ -74070,11 +74001,11 @@ fn apply(voxel: u32) {
 }
 `
 );
-function softmax(device2, volume) {
+function softmax(device, volume) {
   const voxels = voxelCount(volume.header);
   const classes = volume.header.channels;
-  const result = createBuffer(device2, voxels * classes * 4);
-  runKernel(device2, WGSL3, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
+  const result = createBuffer(device, voxels * classes * 4);
+  runKernel(device, WGSL3, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
   return { header: volume.header, buffer: result };
 }
 
@@ -74103,40 +74034,150 @@ fn apply(voxel: u32) {
 }
 `
 );
-function argmax(device2, volume) {
+function argmax(device, volume) {
   const voxels = voxelCount(volume.header);
-  const result = createBuffer(device2, voxels * 4);
-  runKernel(device2, WGSL4, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
+  const result = createBuffer(device, voxels * 4);
+  runKernel(device, WGSL4, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
   return { header: { ...volume.header, channels: 1 }, buffer: result };
 }
 
+// src/contract.ts
+async function runContract(device, session, contract, scan) {
+  let volume = upload(device, scan);
+  for (const step of [...contract.pre, contract.inference, ...contract.post]) {
+    const next = await runStep(device, session, step, volume, scan);
+    volume.buffer.destroy();
+    volume = next;
+  }
+  return volume;
+}
+async function runStep(device, session, s3, volume, scan) {
+  switch (s3.step) {
+    case "orient":
+      return orient(device, volume, s3.axcodes);
+    case "spacing":
+      return spacing(device, volume, s3.pixdim, s3.mode);
+    case "scaleIntensity":
+      return scaleIntensity(device, volume, { aMin: s3.aMin, aMax: s3.aMax, bMin: s3.bMin, bMax: s3.bMax, clip: s3.clip });
+    case "slidingWindow":
+      return slidingWindow(device, volume, session, s3.cubeSize, s3.overlap);
+    case "softmax":
+      return softmax(device, volume);
+    case "resample":
+      if (s3.to !== "original") throw new Error(`resample can only go back to the original scan for now not ${s3.to}`);
+      return resample(device, volume, scan.header, s3.mode);
+    case "argmax":
+      return argmax(device, volume);
+    default:
+      throw new Error(`agate does not know the step ${s3.step}`);
+  }
+}
+
+// src/nifti.ts
+var nifti = __toESM(require_nifti(), 1);
+var TYPES = {
+  2: Uint8Array,
+  4: Int16Array,
+  8: Int32Array,
+  16: Float32Array,
+  64: Float64Array,
+  256: Int8Array,
+  512: Uint16Array,
+  768: Uint32Array
+};
+function isGzip(bytes) {
+  const start = new Uint8Array(bytes, 0, 2);
+  return start[0] === 31 && start[1] === 139;
+}
+async function gunzip(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+async function loadNifti(file) {
+  const bytes = isGzip(file) ? await gunzip(file) : file;
+  if (!nifti.isNIFTI(bytes)) throw new Error("not a NIfTI file");
+  const header = nifti.readHeader(bytes);
+  if (!header) throw new Error("could not read the NIfTI header");
+  if (header.sform_code < 1) throw new Error("only NIfTI files with an sform are supported for now");
+  if (!header.littleEndian) throw new Error("big endian NIfTI files are not supported");
+  if (header.dims[0] > 3 && header.dims[4] > 1) throw new Error("only 3D volumes are supported");
+  const Type = TYPES[header.datatypeCode];
+  if (!Type) throw new Error(`NIfTI datatype ${header.datatypeCode} is not supported`);
+  const data = Float32Array.from(new Type(nifti.readImage(header, bytes)));
+  const slope = header.scl_slope;
+  if (Number.isFinite(slope) && slope !== 0) {
+    const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+    for (let n3 = 0; n3 < data.length; n3++) data[n3] = data[n3] * slope + intercept;
+  }
+  const affine = new Float64Array(16);
+  for (let row = 0; row < 3; row++) {
+    for (let column = 0; column < 4; column++) affine[row * 4 + column] = header.affine[row][column];
+  }
+  affine[15] = 1;
+  const shape = [header.dims[1], header.dims[2], header.dims[3]];
+  return { header: { shape, channels: 1, affine }, data };
+}
+
+// src/segment.ts
+K7.wasm.wasmPaths ??= "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+var models = /* @__PURE__ */ new Map();
+async function loadModel(contractUrl) {
+  const url = new URL(contractUrl, location.href);
+  const contract = await (await fetch(url)).json();
+  const session = await Pc2.create(new URL(contract.model, url).href, {
+    executionProviders: ["webgpu"],
+    preferredOutputLocation: "gpu-buffer"
+  });
+  return { contract, session };
+}
+async function segment(contractUrl, file) {
+  if (!models.has(contractUrl)) models.set(contractUrl, loadModel(contractUrl));
+  const { contract, session } = await models.get(contractUrl);
+  const device = await K7.webgpu.device;
+  const scan = await loadNifti(file instanceof Blob ? await file.arrayBuffer() : file);
+  const volume = await runContract(device, session, contract, scan);
+  const mask = await readback(device, volume);
+  volume.buffer.destroy();
+  return mask;
+}
+
+// src/toNifti.ts
+function toNifti(volume) {
+  const { shape, channels, affine } = volume.header;
+  const file = new ArrayBuffer(352 + volume.data.byteLength);
+  const view = new DataView(file);
+  view.setInt32(0, 348, true);
+  const dims = [channels > 1 ? 4 : 3, shape[0], shape[1], shape[2], channels, 1, 1, 1];
+  dims.forEach((size, n3) => view.setInt16(40 + n3 * 2, size, true));
+  view.setInt16(70, 16, true);
+  view.setInt16(72, 32, true);
+  view.setFloat32(76, 1, true);
+  for (let axis = 0; axis < 3; axis++) {
+    view.setFloat32(80 + axis * 4, Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]), true);
+  }
+  view.setFloat32(108, 352, true);
+  view.setFloat32(112, 1, true);
+  view.setUint8(123, 2);
+  view.setInt16(254, 1, true);
+  for (let n3 = 0; n3 < 12; n3++) view.setFloat32(280 + n3 * 4, affine[n3], true);
+  [110, 43, 49, 0].forEach((code, n3) => view.setUint8(344 + n3, code));
+  new Float32Array(file, 352).set(volume.data);
+  return file;
+}
+
 // examples/niivue/main.ts
+var CONTRACT = "../../models/spleen_ct/contract.json";
 var picker = document.getElementById("scan");
 var status = document.getElementById("status");
 var download = document.getElementById("download");
-K.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-var session = await Pc.create("../../models/spleen_ct/model.onnx", {
-  executionProviders: ["webgpu"],
-  preferredOutputLocation: "gpu-buffer"
-});
-var device = await K.webgpu.device;
-var viewer = new $8({ backend: "webgpu" });
+var viewer = new $7({ backend: "webgpu" });
 await viewer.attachToCanvas(document.getElementById("viewer"));
 status.textContent = "pick a scan";
 picker.onchange = async () => {
   const file = picker.files[0];
   status.textContent = "segmenting";
   const started = performance.now();
-  const scan = await loadNifti(await file.arrayBuffer());
-  let volume = upload(device, scan);
-  volume = orient(device, volume, "RAS");
-  volume = spacing(device, volume, [1.5, 1.5, 2], "bilinear");
-  volume = scaleIntensity(device, volume, { aMin: -57, aMax: 164, bMin: 0, bMax: 1, clip: true });
-  volume = await slidingWindow(device, volume, session, [96, 96, 96], 0.5);
-  volume = softmax(device, volume);
-  volume = resample(device, volume, scan.header, "bilinear");
-  volume = argmax(device, volume);
-  const mask = await readback(device, volume);
+  const mask = await segment(CONTRACT, file);
   const seconds = (performance.now() - started) / 1e3;
   status.textContent = `done in ${seconds.toFixed(1)} s`;
   const maskFile = new File([toNifti(mask)], "mask.nii");

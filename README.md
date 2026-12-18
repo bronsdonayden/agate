@@ -2,7 +2,10 @@
 
 agate runs medical image segmentation models in the browser with WebGPU and ONNX Runtime Web. It gives you simple GPU functions for the usual preprocessing and postprocessing steps, like orient, resample, scale, sliding window and argmax, so you can line them up to match whatever pipeline your model was trained with.
 
-Try the spleen CT example at https://bronsdonayden.github.io/agate/examples/niivue/ or run it yourself with `npm install` then `npm start` and open http://127.0.0.1:8000/examples/niivue/
+There are two spleen CT examples. Try them live or run them yourself with `npm install` then `npm start` and open the same paths on http://127.0.0.1:8000
+
+- [examples/niivue](https://bronsdonayden.github.io/agate/examples/niivue/) segments a scan with one `segment` call and draws the mask over it in NiiVue
+- [examples/byhand](https://bronsdonayden.github.io/agate/examples/byhand/) calls every step by hand in order and prints the spleen volume
 
 As of right now this is a super early version. You can hand agate a contract.json that describes the pipeline, and it calls the steps for you. This is the one for the spleen model in `models/spleen_ct/contract.json`:
 
@@ -34,7 +37,7 @@ const maskFile = new File([toNifti(mask)], 'mask.nii');
 
 `file` is a `.nii` or `.nii.gz` as a File or an ArrayBuffer. The contract and model load on the first call and get reused after. `model` is relative to the contract file, and a step agate doesn't know throws an error with its name.
 
-For more control, `runContract(device, session, contract, scan)` runs a contract with your own ONNX Runtime session, and every step is exported so you can call them yourself like `examples/niivue/main.ts` does.
+For more control, `runContract(device, session, contract, scan)` runs a contract with your own ONNX Runtime session, and every step is exported so you can call them yourself like `examples/byhand/main.ts` does.
 
 ## Testing against MONAI
 
