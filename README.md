@@ -1,3 +1,9 @@
+# agate
+
+agate runs medical image segmentation models in the browser with WebGPU and ONNX Runtime Web. It gives you simple GPU functions for the usual preprocessing and postprocessing steps, like orient, resample, scale, sliding window and argmax, so you can line them up to match whatever pipeline your model was trained with.
+
+Try the spleen CT example at https://bronsdonayden.github.io/agate/examples/niivue/ or run it yourself with `npm install` then `npm start` and open http://127.0.0.1:8000/examples/niivue/
+
 As of right now this is a super early version. You can hand agate a contract.json that describes the pipeline, and it calls the steps for you. This is the one for the spleen model in `models/spleen_ct/contract.json`:
 
 ```json
@@ -44,5 +50,7 @@ python test/monai_masks.py   # MONAI masks into data/monai
 node test/agate_masks.mjs    # opens a browser tab and saves agate masks into data/agate
 python test/check.py         # PASS or FAIL for every scan
 ```
+
+On 30 spleen CT scans (20 originals plus 10 flipped or axis swapped copies) agate matches MONAI voxel for voxel on 29. The last differs by one voxel on the edge of the spleen.
 
 `monai_masks.py` skips scans that already have a mask, so delete `data/monai` after changing the contract. On a machine with CUDA install `onnxruntime-gpu` instead of `onnxruntime` and MONAI's side runs the model on the GPU.

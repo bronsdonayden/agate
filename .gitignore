@@ -1,8 +1,7 @@
 # .gitignore
-# installed packages and test masks stay out of git
+# installed packages and test data stay out of git
 
 node_modules/
 .venv/
-*mask.nii
 data/
 test/bundle.js

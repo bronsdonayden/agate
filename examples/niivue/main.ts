@@ -52,7 +52,7 @@ picker.onchange = async () => {
   status.textContent = `done in ${seconds.toFixed(1)} s`;
 
   const maskFile = new File([toNifti(mask)], 'mask.nii');
-  // lets you save the mask to check it with compare.py
+  // lets you save the mask to open it somewhere else
   download.href = URL.createObjectURL(maskFile);
   download.hidden = false;
   await viewer.loadVolumes([
