@@ -1,0 +1,15 @@
+{
+  "model": "model.onnx",
+  "pre": [
+    { "step": "orient", "axcodes": "RAS" },
+    { "step": "spacing", "pixdim": [0.5, 0.5, 0.5], "mode": "bilinear" },
+    { "step": "minMax", "min": 0, "max": 1 },
+    { "step": "zScore" }
+  ],
+  "inference": { "step": "slidingWindow", "cubeSize": [96, 96, 96], "overlap": 0.5 },
+  "post": [
+    { "step": "argmax" },
+    { "step": "keepLargest", "labels": [1, 2] },
+    { "step": "resample", "to": "original", "mode": "bilinear" }
+  ]
+}

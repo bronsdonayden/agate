@@ -4,6 +4,7 @@
 
 import * as ort from 'onnxruntime-web/webgpu';
 import { argmax, loadNifti, orient, readback, resample, scaleIntensity, slidingWindow, softmax, spacing, upload, type Volume } from '../../src/index.js';
+import { voxelSize } from '../../src/affine.js';
 
 const picker = document.getElementById('scan') as HTMLInputElement;
 const status = document.getElementById('status')!;
@@ -26,10 +27,10 @@ picker.onchange = async () => {
 
   // every step makes a new volume so free the old one each time
   let volume = upload(device, scan);
-  const next = (newer: Volume) => {
+  function next(newer: Volume) {
     volume.buffer.destroy();
     volume = newer;
-  };
+  }
   next(orient(device, volume, 'RAS'));
   next(spacing(device, volume, [1.5, 1.5, 2], 'bilinear'));
   next(scaleIntensity(device, volume, { aMin: -57, aMax: 164, bMin: 0, bMax: 1, clip: true }));
@@ -40,11 +41,10 @@ picker.onchange = async () => {
   const mask = await readback(device, volume);
   volume.buffer.destroy();
 
-  // every voxel labeled 1 is spleen and each voxel's size along an axis is the length of that affine column
+  // every voxel labeled 1 is spleen
   const affine = mask.header.affine;
-  const voxelSize = [0, 1, 2].map((axis) => Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]));
   const spleenVoxels = mask.data.filter((label) => label === 1).length;
-  const milliliters = (spleenVoxels * voxelSize[0] * voxelSize[1] * voxelSize[2]) / 1000;
+  const milliliters = (spleenVoxels * voxelSize(affine, 0) * voxelSize(affine, 1) * voxelSize(affine, 2)) / 1000;
   const seconds = (performance.now() - started) / 1000;
   status.textContent = `spleen is ${milliliters.toFixed(1)} mL and took ${seconds.toFixed(1)} s`;
 };

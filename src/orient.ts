@@ -3,7 +3,7 @@
 // volume = orient(device, volume, 'RAS')
 // it only copies voxels into a new order so no value changes
 
-import { get, multiply, type Matrix } from './affine.js';
+import { column, multiply, type Matrix } from './affine.js';
 import { resample } from './resample.js';
 import type { Volume } from './volume.js';
 
@@ -20,8 +20,8 @@ const LETTERS: Record<string, { axis: number; sign: number }> = {
 // which world axis each voxel axis points along like nibabel io_orientation
 function voxelDirections(affine: Matrix): { axis: number; sign: number }[] {
   const taken = [false, false, false];
-  return [0, 1, 2].map((column) => {
-    const direction = [0, 1, 2].map((row) => get(affine, row, column));
+  return [0, 1, 2].map((axis) => {
+    const direction = column(affine, axis);
     let best = -1;
     for (let row = 0; row < 3; row++) {
       if (!taken[row] && (best < 0 || Math.abs(direction[row]) > Math.abs(direction[best]))) best = row;

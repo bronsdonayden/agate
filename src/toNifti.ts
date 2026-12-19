@@ -2,6 +2,7 @@
 // Writes a volume as a plain NIfTI file so NiiVue or Python can open it
 // const file = new File([toNifti(mask)], 'mask.nii')
 
+import { voxelSize } from './affine.js';
 import type { HostVolume } from './volume.js';
 
 export function toNifti(volume: HostVolume): ArrayBuffer {
@@ -18,11 +19,9 @@ export function toNifti(volume: HostVolume): ArrayBuffer {
   // datatype float32 and bits per voxel
   view.setInt16(70, 16, true);
   view.setInt16(72, 32, true);
-  // voxel size along each axis is the length of that affine column
+  // voxel size along each axis
   view.setFloat32(76, 1, true);
-  for (let axis = 0; axis < 3; axis++) {
-    view.setFloat32(80 + axis * 4, Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]), true);
-  }
+  for (let axis = 0; axis < 3; axis++) view.setFloat32(80 + axis * 4, voxelSize(affine, axis), true);
   // where the voxels start and a slope of 1
   view.setFloat32(108, 352, true);
   view.setFloat32(112, 1, true);

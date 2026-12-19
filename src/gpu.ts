@@ -48,7 +48,8 @@ export async function readback(device: GPUDevice, volume: Volume): Promise<HostV
 const compiled = new Map<string, GPUComputePipeline>();
 
 // settings go to binding 0 and the buffers go to binding 1 and up in order
-export function runKernel(device: GPUDevice, wgsl: string, settings: ArrayBuffer, buffers: GPUBuffer[], count: number): void {
+// pass an encoder to record into it so many kernels reach the GPU in one submit
+export function runKernel(device: GPUDevice, wgsl: string, settings: ArrayBuffer, buffers: GPUBuffer[], count: number, encoder?: GPUCommandEncoder): void {
   const code = wgsl + MAIN;
   let pipeline = compiled.get(code);
   if (!pipeline) {
@@ -70,12 +71,15 @@ export function runKernel(device: GPUDevice, wgsl: string, settings: ArrayBuffer
   const groupsX = Math.min(groups, 65535);
   const groupsY = Math.ceil(groups / groupsX);
 
-  const encoder = device.createCommandEncoder();
-  const pass = encoder.beginComputePass();
+  const commands = encoder ?? device.createCommandEncoder();
+  const pass = commands.beginComputePass();
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
   pass.dispatchWorkgroups(groupsX, groupsY);
   pass.end();
-  device.queue.submit([encoder.finish()]);
-  settingsBuffer.destroy();
+  // a borrowed encoder is submitted later so its settings buffer is left for the garbage collector
+  if (!encoder) {
+    device.queue.submit([commands.finish()]);
+    settingsBuffer.destroy();
+  }
 }

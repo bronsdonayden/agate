@@ -5,3 +5,8 @@ node_modules/
 .venv/
 data/
 test/bundle.js
+__pycache__/
+
+# most exported models are over GitHub's 100 MB limit so only the spleen one is committed
+models/*/model.onnx
+!models/spleen_ct/model.onnx

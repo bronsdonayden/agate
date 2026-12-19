@@ -1,4 +1,11 @@
-monai
+huggingface_hub
+# 1.6.2 made NormalizeIntensity invertible so Invertd would undo it on the prostate labels
+monai==1.6.1
 nibabel
+onnx
 onnxruntime
+pyyaml
+requests
+# MONAI KeepLargestConnectedComponent finds blobs with it
+scikit-image
 torch==2.8.0

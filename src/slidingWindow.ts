@@ -99,10 +99,14 @@ function cubeStarts(length: number, cubeLength: number, step: number): number[] 
   }
 }
 
+// anything that runs a model on GPU buffers the way an ONNX Runtime session does
+// agate's own engine in engine.ts is one
+export type Model = Pick<ort.InferenceSession, 'inputNames' | 'outputNames' | 'run'>;
+
 export async function slidingWindow(
   device: GPUDevice,
   volume: Volume,
-  session: ort.InferenceSession,
+  session: Model,
   cubeSize: [number, number, number],
   overlap: number,
 ): Promise<Volume> {

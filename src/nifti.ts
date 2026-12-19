@@ -41,12 +41,15 @@ export async function loadNifti(file: ArrayBuffer): Promise<HostVolume> {
 
   const Type = TYPES[header.datatypeCode];
   if (!Type) throw new Error(`NIfTI datatype ${header.datatypeCode} is not supported`);
-  const data = Float32Array.from(new Type(nifti.readImage(header, bytes)));
+  // float32 voxels are used as they are and every other type gets converted
+  const image = nifti.readImage(header, bytes);
+  const data = Type === Float32Array ? new Float32Array(image) : new Float32Array(new Type(image));
 
   // some files store values that need a slope and intercept to become real CT numbers
+  // a slope of 0 means no scaling and a slope of 1 with no intercept would change nothing
   const slope = header.scl_slope;
-  if (Number.isFinite(slope) && slope !== 0) {
-    const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  if (Number.isFinite(slope) && slope !== 0 && (slope !== 1 || intercept !== 0)) {
     for (let n = 0; n < data.length; n++) data[n] = data[n] * slope + intercept;
   }
 

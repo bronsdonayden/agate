@@ -1,34 +1,51 @@
 # get_data.py
-# Downloads the MONAI spleen scans and keeps 20 of them in data/scans
-# python test/get_data.py
+# Downloads a Decathlon dataset and keeps 20 of its scans in data/scans/<dataset>
+# python test/get_data.py spleen
+# python test/get_data.py prostate
 # the first 5 also get flipped and swapped copies so orient gets tested
-# it downloads 1.5 GB once and deletes the download after
+# each prostate file holds a T2 and an ADC scan and only the T2 is kept
 
+import shutil
+import sys
 import tarfile
 import urllib.request
 from pathlib import Path
 
 import nibabel as nib
 
-URL = "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task09_Spleen.tar"
+TASKS = {"spleen": "Task09_Spleen", "prostate": "Task05_Prostate"}
+
+name = sys.argv[1] if len(sys.argv) > 1 else ""
+if name not in TASKS:
+    raise SystemExit(f"pick a dataset: {' or '.join(TASKS)}")
+task = TASKS[name]
+url = f"https://msd-for-monai.s3-us-west-2.amazonaws.com/{task}.tar"
 data = Path(__file__).resolve().parent.parent / "data"
-scans = data / "scans"
+scans = data / "scans" / name
 
 if scans.exists():
-    print("data/scans already exists so delete it to start over")
+    print(f"data/scans/{name} already exists so delete it to start over")
     raise SystemExit
 
 data.mkdir(exist_ok=True)
-download = data / "Task09_Spleen.tar"
-print("downloading", URL)
-urllib.request.urlretrieve(URL, download, lambda blocks, size, total: print(f"\r{blocks * size * 100 // total}%", end=""))
+download = data / f"{task}.tar"
+print("downloading", url)
+urllib.request.urlretrieve(url, download, lambda blocks, size, total: print(f"\r{blocks * size * 100 // total}%", end=""))
 print()
 
-scans.mkdir()
+scans.mkdir(parents=True)
 with tarfile.open(download) as tar:
-    members = sorted((m for m in tar.getmembers() if "/imagesTr/spleen_" in m.name), key=lambda m: m.name)[:20]
-    for member in members:
-        (scans / Path(member.name).name).write_bytes(tar.extractfile(member).read())
+    members = sorted((m for m in tar.getmembers() if f"/imagesTr/{name}_" in m.name), key=lambda m: m.name)[:20]
+    tar.extractall(data, members, filter="data")
+for member in members:
+    path = data / member.name
+    image = nib.load(path)
+    if image.ndim == 4:
+        # the last axis is the scan type and 0 is the T2
+        nib.save(nib.Nifti1Image(image.dataobj[..., 0], image.affine, image.header), scans / path.name)
+    else:
+        shutil.move(path, scans / path.name)
+shutil.rmtree(data / task)
 download.unlink()
 
 # the same voxels stored in another order with an affine that says so
@@ -42,4 +59,4 @@ for path in sorted(scans.glob("*.nii.gz"))[:5]:
         change = nib.orientations.ornt_transform(start, nib.orientations.axcodes2ornt(target))
         nib.save(image.as_reoriented(change), path.with_name(path.name.replace(".nii.gz", f"_{label}.nii.gz")))
 
-print(len(list(scans.glob("*.nii.gz"))), "scans in data/scans")
+print(len(list(scans.glob("*.nii.gz"))), f"scans in data/scans/{name}")
