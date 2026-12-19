@@ -1,36 +1,61 @@
 // main.ts
-// Pick a scan and agate segments the spleen in one call then NiiVue draws the mask on top in red
+// Shows a sample spleen CT in NiiVue and the segment button runs agate on it then draws the mask on top in red
+// pick your own scan to show and segment that instead
+// the dropdown picks which engine runs the model so you can compare their times
 // uses segment and toNifti from src and the spleen contract in models/spleen_ct
+// spleen_3.nii.gz is from the Medical Segmentation Decathlon (Task09_Spleen, CC-BY-SA 4.0)
 
 import NiiVue from '@niivue/niivue';
 import { segment, toNifti } from '../../src/index.js';
 
 const CONTRACT = '../../models/spleen_ct/contract.json';
+const SAMPLE = './spleen_3.nii.gz';
 const picker = document.getElementById('scan') as HTMLInputElement;
+const engine = document.getElementById('engine') as HTMLSelectElement;
+const button = document.getElementById('segment') as HTMLButtonElement;
 const status = document.getElementById('status')!;
 const download = document.getElementById('download') as HTMLAnchorElement;
 
 const viewer = new NiiVue({ backend: 'webgpu' });
 await viewer.attachToCanvas(document.getElementById('viewer') as HTMLCanvasElement);
-status.textContent = 'pick a scan';
 
-picker.onchange = async () => {
-  const file = picker.files![0];
-  status.textContent = 'segmenting';
+// the scan being shown which starts as the sample
+let scan: File;
+
+async function show(file: File) {
+  scan = file;
+  download.hidden = true;
+  await viewer.loadVolumes([{ url: scan, name: scan.name }]);
+  status.textContent = `${scan.name} ready to segment`;
+  button.disabled = false;
+}
+
+async function run() {
+  const chosen = engine.value as 'agate' | 'onnxruntime';
+  const name = engine.selectedOptions[0].text;
+  button.disabled = true;
+  status.textContent = `segmenting ${scan.name} with ${name}`;
   const started = performance.now();
 
-  // the first scan also loads the model so it takes a bit longer
-  const mask = await segment(CONTRACT, file);
+  // the first scan on each engine also loads the model so it takes a bit longer
+  const mask = await segment(CONTRACT, scan, { engine: chosen });
 
   const seconds = (performance.now() - started) / 1000;
-  status.textContent = `done in ${seconds.toFixed(1)} s`;
+  status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
 
   const maskFile = new File([toNifti(mask)], 'mask.nii');
   // lets you save the mask to open it somewhere else
   download.href = URL.createObjectURL(maskFile);
   download.hidden = false;
   await viewer.loadVolumes([
-    { url: file, name: file.name },
+    { url: scan, name: scan.name },
     { url: maskFile, name: maskFile.name, colormap: 'red', opacity: 0.5 },
   ]);
-};
+  button.disabled = false;
+}
+
+picker.onchange = () => show(picker.files![0]);
+button.onclick = run;
+
+status.textContent = 'loading the sample scan';
+await show(new File([await (await fetch(SAMPLE)).blob()], 'spleen_3.nii.gz'));
