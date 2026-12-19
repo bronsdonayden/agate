@@ -75043,6 +75043,11 @@ picker.onchange = () => show(picker.files[0]);
 button.onclick = run;
 status.textContent = "loading the sample scan";
 await show(new File([await (await fetch(SAMPLE)).blob()], "spleen_3.nii.gz"));
+button.disabled = true;
+status.textContent = "getting the agate engine ready";
+await segment(CONTRACT, scan, { engine: "agate" });
+status.textContent = `${scan.name} ready to segment`;
+button.disabled = false;
 /*! Bundled license information:
 
 onnxruntime-web/dist/ort.webgpu.bundle.min.mjs:

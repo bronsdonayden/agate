@@ -37,7 +37,7 @@ async function run() {
   status.textContent = `segmenting ${scan.name} with ${name}`;
   const started = performance.now();
 
-  // the first scan on each engine also loads the model so it takes a bit longer
+  // agate is warmed up when the page opens but the first ONNX Runtime run also loads its model so it takes longer
   const mask = await segment(CONTRACT, scan, { engine: chosen });
 
   const seconds = (performance.now() - started) / 1000;
@@ -59,3 +59,11 @@ button.onclick = run;
 
 status.textContent = 'loading the sample scan';
 await show(new File([await (await fetch(SAMPLE)).blob()], 'spleen_3.nii.gz'));
+
+// segment the sample once in the background and throw the mask away
+// this downloads the model and builds its GPU shaders so the first click is as fast as the rest
+button.disabled = true;
+status.textContent = 'getting the agate engine ready';
+await segment(CONTRACT, scan, { engine: 'agate' });
+status.textContent = `${scan.name} ready to segment`;
+button.disabled = false;
