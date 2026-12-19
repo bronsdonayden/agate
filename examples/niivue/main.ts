@@ -58,12 +58,13 @@ picker.onchange = () => show(picker.files![0]);
 button.onclick = run;
 
 status.textContent = 'loading the sample scan';
-await show(new File([await (await fetch(SAMPLE)).blob()], 'spleen_3.nii.gz'));
+const sample = new File([await (await fetch(SAMPLE)).blob()], 'spleen_3.nii.gz');
+await show(sample);
 
 // segment the sample once in the background and throw the mask away
 // this downloads the model and builds its GPU shaders so the first click is as fast as the rest
 button.disabled = true;
 status.textContent = 'getting the agate engine ready';
-await segment(CONTRACT, scan, { engine: 'agate' });
-status.textContent = `${scan.name} ready to segment`;
+await segment(CONTRACT, sample, { engine: 'agate' });
+status.textContent = `${sample.name} ready to segment`;
 button.disabled = false;
