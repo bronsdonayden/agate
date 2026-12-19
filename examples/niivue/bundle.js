@@ -73548,7 +73548,7 @@ async function readback(device, volume) {
   return { header: volume.header, data };
 }
 var compiled = /* @__PURE__ */ new Map();
-function runKernel(device, wgsl, settings, buffers, count) {
+function runKernel(device, wgsl, settings, buffers, count, encoder) {
   const code = wgsl + MAIN;
   let pipeline = compiled.get(code);
   if (!pipeline) {
@@ -73566,27 +73566,35 @@ function runKernel(device, wgsl, settings, buffers, count) {
   const groups = Math.ceil(count / 64);
   const groupsX = Math.min(groups, 65535);
   const groupsY = Math.ceil(groups / groupsX);
-  const encoder = device.createCommandEncoder();
-  const pass = encoder.beginComputePass();
+  const commands = encoder ?? device.createCommandEncoder();
+  const pass = commands.beginComputePass();
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
   pass.dispatchWorkgroups(groupsX, groupsY);
   pass.end();
-  device.queue.submit([encoder.finish()]);
-  settingsBuffer.destroy();
+  if (!encoder) {
+    device.queue.submit([commands.finish()]);
+    settingsBuffer.destroy();
+  }
 }
 
 // src/affine.ts
-function get(matrix, row, column) {
-  return matrix[row * 4 + column];
+function get(matrix, row, column2) {
+  return matrix[row * 4 + column2];
+}
+function column(matrix, n3) {
+  return [get(matrix, 0, n3), get(matrix, 1, n3), get(matrix, 2, n3)];
+}
+function voxelSize(matrix, axis) {
+  return Math.hypot(...column(matrix, axis));
 }
 function multiply6(left, right) {
   const result = new Float64Array(16);
   for (let row = 0; row < 4; row++) {
-    for (let column = 0; column < 4; column++) {
+    for (let column2 = 0; column2 < 4; column2++) {
       let sum = 0;
-      for (let k3 = 0; k3 < 4; k3++) sum += left[row * 4 + k3] * right[k3 * 4 + column];
-      result[row * 4 + column] = sum;
+      for (let k3 = 0; k3 < 4; k3++) sum += left[row * 4 + k3] * right[k3 * 4 + column2];
+      result[row * 4 + column2] = sum;
     }
   }
   return result;
@@ -73598,8 +73606,7 @@ function dot4(u3, v3) {
   return u3[0] * v3[0] + u3[1] * v3[1] + u3[2] * v3[2];
 }
 function invert3(affine) {
-  const column = (n3) => [0, 1, 2].map((row) => get(affine, row, n3));
-  const [x3, y3, z6, move] = [column(0), column(1), column(2), column(3)];
+  const [x3, y3, z6, move] = [0, 1, 2, 3].map((n3) => column(affine, n3));
   const rows = [cross4(y3, z6), cross4(z6, x3), cross4(x3, y3)];
   const scale6 = dot4(x3, rows[0]);
   const result = new Float64Array(16);
@@ -73736,8 +73743,8 @@ var LETTERS = {
 };
 function voxelDirections(affine) {
   const taken = [false, false, false];
-  return [0, 1, 2].map((column) => {
-    const direction = [0, 1, 2].map((row) => get(affine, row, column));
+  return [0, 1, 2].map((axis) => {
+    const direction = column(affine, axis);
     let best = -1;
     for (let row = 0; row < 3; row++) {
       if (!taken[row] && (best < 0 || Math.abs(direction[row]) > Math.abs(direction[best]))) best = row;
@@ -73765,16 +73772,18 @@ function orient(device, volume, axcodes) {
 }
 
 // src/spacing.ts
-function spacing(device, volume, pixdim, mode) {
-  const { shape, affine } = volume.header;
-  const newShape = [0, 0, 0];
-  const newAffine = new Float64Array(affine);
-  for (let axis = 0; axis < 3; axis++) {
-    const oldSize = Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]);
-    for (let row = 0; row < 3; row++) newAffine[row * 4 + axis] = affine[row * 4 + axis] / oldSize * pixdim[axis];
-    newShape[axis] = roundHalfEven((shape[axis] - 1) * oldSize / pixdim[axis] + 1);
+function perpendicular(axes) {
+  const result = [];
+  for (const axis of axes) {
+    let straight = [...axis];
+    for (const done of result) {
+      const lean = dot4(straight, done);
+      straight = straight.map((value, n3) => value - lean * done[n3]);
+    }
+    const length4 = Math.hypot(...straight);
+    result.push(straight.map((value) => value / length4));
   }
-  return resample(device, volume, { shape: newShape, affine: newAffine }, mode);
+  return result;
 }
 function roundHalfEven(value) {
   const below = Math.floor(value);
@@ -73782,6 +73791,34 @@ function roundHalfEven(value) {
   if (fraction > 0.5) return below + 1;
   if (fraction < 0.5) return below;
   return below % 2 === 0 ? below : below + 1;
+}
+function spacingGrid(shape, affine, pixdim) {
+  const axes = [0, 1, 2].map((n3) => column(affine, n3));
+  const origin = column(affine, 3);
+  const straight = perpendicular(axes);
+  const world = (voxel) => origin.map((start2, row) => start2 + axes[0][row] * voxel[0] + axes[1][row] * voxel[1] + axes[2][row] * voxel[2]);
+  const onNewGrid = (voxel) => straight.map((axis, n3) => dot4(axis, world(voxel)) / pixdim[n3]);
+  const corners = [];
+  for (const x3 of [0, shape[0] - 1]) for (const y3 of [0, shape[1] - 1]) for (const z6 of [0, shape[2] - 1]) corners.push([x3, y3, z6]);
+  const landed = corners.map(onNewGrid);
+  const newShape = [0, 1, 2].map((n3) => {
+    const values = landed.map((point) => point[n3]);
+    return roundHalfEven(Math.max(...values) - Math.min(...values) + 1);
+  });
+  const first = landed.findIndex((point) => landed.every((other) => [0, 1, 2].every((n3) => other[n3] - point[n3] >= -1e-8)));
+  const half = [0, 1, 2].map((n3) => pixdim[n3] * newShape[n3] / 2);
+  const centered = world(shape.map((size) => size / 2)).map((value, row) => value - dot4([straight[0][row], straight[1][row], straight[2][row]], half));
+  const start = first >= 0 ? world(corners[first]) : centered;
+  const newAffine = new Float64Array(affine);
+  for (let n3 = 0; n3 < 3; n3++) {
+    const size = voxelSize(affine, n3);
+    for (let row = 0; row < 3; row++) newAffine[row * 4 + n3] = axes[n3][row] / size * pixdim[n3];
+  }
+  for (let row = 0; row < 3; row++) newAffine[row * 4 + 3] = start[row];
+  return { shape: newShape, affine: newAffine };
+}
+function spacing(device, volume, pixdim, mode) {
+  return resample(device, volume, spacingGrid(volume.header.shape, volume.header.affine, pixdim), mode);
 }
 
 // src/volume.ts
@@ -73823,6 +73860,122 @@ function scaleIntensity(device, volume, range) {
   settings.setUint32(20, count, true);
   const result = createBuffer(device, count * 4);
   runKernel(device, WGSL2, settings.buffer, [volume.buffer, result], count);
+  return { header: volume.header, buffer: result };
+}
+
+// src/reduce.ts
+var CHUNK = 256;
+var WGSL3 = (
+  /* wgsl */
+  `
+struct Settings { count: u32, center: f32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read_write> chunks: array<f32>;
+
+fn apply(chunk: u32) {
+  let start = chunk * ${CHUNK}u;
+  if (start >= settings.count) { return; }
+  let end = min(start + ${CHUNK}u, settings.count);
+  var low = source[start];
+  var high = low;
+  var sum = 0.0;
+  var squares = 0.0;
+  for (var index = start; index < end; index++) {
+    let value = source[index];
+    low = min(low, value);
+    high = max(high, value);
+    sum += value;
+    let away = value - settings.center;
+    squares += away * away;
+  }
+  chunks[chunk * 4u] = low;
+  chunks[chunk * 4u + 1u] = high;
+  chunks[chunk * 4u + 2u] = sum;
+  chunks[chunk * 4u + 3u] = squares;
+}
+`
+);
+async function reduce(device, volume, center) {
+  const count = voxelCount(volume.header) * volume.header.channels;
+  const chunkCount = Math.ceil(count / CHUNK);
+  const settings = new DataView(new ArrayBuffer(8));
+  settings.setUint32(0, count, true);
+  settings.setFloat32(4, center, true);
+  const chunks = createBuffer(device, chunkCount * 16);
+  runKernel(device, WGSL3, settings.buffer, [volume.buffer, chunks], chunkCount);
+  const data = (await readback(device, { header: volume.header, buffer: chunks })).data;
+  chunks.destroy();
+  const totals = { count, min: Infinity, max: -Infinity, sum: 0, squares: 0 };
+  for (let chunk = 0; chunk < chunkCount; chunk++) {
+    totals.min = Math.min(totals.min, data[chunk * 4]);
+    totals.max = Math.max(totals.max, data[chunk * 4 + 1]);
+    totals.sum += data[chunk * 4 + 2];
+    totals.squares += data[chunk * 4 + 3];
+  }
+  return totals;
+}
+
+// src/minMax.ts
+var WGSL4 = (
+  /* wgsl */
+  `
+struct Settings { smallest: f32, largest: f32, min: f32, max: f32, count: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read_write> result: array<f32>;
+
+// same order as MONAI so the numbers match
+fn apply(index: u32) {
+  if (index >= settings.count) { return; }
+  // a volume with one value everywhere gets multiplied by min like MONAI does
+  if (settings.smallest == settings.largest) {
+    result[index] = source[index] * settings.min;
+    return;
+  }
+  let stretched = (source[index] - settings.smallest) / (settings.largest - settings.smallest);
+  result[index] = stretched * (settings.max - settings.min) + settings.min;
+}
+`
+);
+async function minMax(device, volume, min4, max5) {
+  const totals = await reduce(device, volume, 0);
+  const settings = new DataView(new ArrayBuffer(20));
+  settings.setFloat32(0, totals.min, true);
+  settings.setFloat32(4, totals.max, true);
+  settings.setFloat32(8, min4, true);
+  settings.setFloat32(12, max5, true);
+  settings.setUint32(16, totals.count, true);
+  const result = createBuffer(device, totals.count * 4);
+  runKernel(device, WGSL4, settings.buffer, [volume.buffer, result], totals.count);
+  return { header: volume.header, buffer: result };
+}
+
+// src/zScore.ts
+var WGSL5 = (
+  /* wgsl */
+  `
+struct Settings { mean: f32, spread: f32, count: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read_write> result: array<f32>;
+
+fn apply(index: u32) {
+  if (index >= settings.count) { return; }
+  result[index] = (source[index] - settings.mean) / settings.spread;
+}
+`
+);
+async function zScore(device, volume) {
+  const mean = Math.fround((await reduce(device, volume, 0)).sum / (voxelCount(volume.header) * volume.header.channels));
+  const totals = await reduce(device, volume, mean);
+  const spread = Math.sqrt(totals.squares / totals.count) || 1;
+  const settings = new DataView(new ArrayBuffer(12));
+  settings.setFloat32(0, mean, true);
+  settings.setFloat32(4, spread, true);
+  settings.setUint32(8, totals.count, true);
+  const result = createBuffer(device, totals.count * 4);
+  runKernel(device, WGSL5, settings.buffer, [volume.buffer, result], totals.count);
   return { header: volume.header, buffer: result };
 }
 
@@ -73976,7 +74129,7 @@ async function slidingWindow(device, volume, session, cubeSize, overlap) {
 }
 
 // src/softmax.ts
-var WGSL3 = (
+var WGSL6 = (
   /* wgsl */
   `
 struct Settings { voxelCount: u32, classes: u32 }
@@ -74005,12 +74158,12 @@ function softmax(device, volume) {
   const voxels = voxelCount(volume.header);
   const classes = volume.header.channels;
   const result = createBuffer(device, voxels * classes * 4);
-  runKernel(device, WGSL3, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
+  runKernel(device, WGSL6, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
   return { header: volume.header, buffer: result };
 }
 
 // src/argmax.ts
-var WGSL4 = (
+var WGSL7 = (
   /* wgsl */
   `
 struct Settings { voxelCount: u32, classes: u32 }
@@ -74037,21 +74190,80 @@ fn apply(voxel: u32) {
 function argmax(device, volume) {
   const voxels = voxelCount(volume.header);
   const result = createBuffer(device, voxels * 4);
-  runKernel(device, WGSL4, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
+  runKernel(device, WGSL7, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
   return { header: { ...volume.header, channels: 1 }, buffer: result };
 }
 
+// src/keepLargest.ts
+function rootOf(parent, voxel) {
+  while (parent[voxel] !== voxel) {
+    parent[voxel] = parent[parent[voxel]];
+    voxel = parent[voxel];
+  }
+  return voxel;
+}
+async function keepLargest(device, volume, labels) {
+  if (volume.header.channels !== 1) throw new Error("keepLargest needs a label map so run argmax first");
+  const mask = await readback(device, volume);
+  const data = mask.data;
+  const [sizeX, sizeY] = volume.header.shape;
+  const keep = new Set(labels);
+  const voxels = [];
+  for (let voxel = 0; voxel < data.length; voxel++) {
+    if (data[voxel] !== 0 && keep.has(data[voxel])) voxels.push(voxel);
+  }
+  const parent = new Int32Array(data.length);
+  for (const voxel of voxels) {
+    parent[voxel] = voxel;
+    const x3 = voxel % sizeX;
+    const y3 = Math.floor(voxel / sizeX) % sizeY;
+    const z6 = Math.floor(voxel / (sizeX * sizeY));
+    for (let dz = -1; dz <= 0; dz++) {
+      for (let dy2 = -1; dy2 <= 1; dy2++) {
+        for (let dx2 = -1; dx2 <= 1; dx2++) {
+          if (dz === 0 && (dy2 > 0 || dy2 === 0 && dx2 >= 0)) continue;
+          if (x3 + dx2 < 0 || y3 + dy2 < 0 || z6 + dz < 0 || x3 + dx2 >= sizeX || y3 + dy2 >= sizeY) continue;
+          const neighbor = voxel + dx2 + sizeX * (dy2 + sizeY * dz);
+          if (data[neighbor] !== data[voxel]) continue;
+          const mine = rootOf(parent, voxel);
+          const theirs = rootOf(parent, neighbor);
+          if (mine !== theirs) parent[Math.max(mine, theirs)] = Math.min(mine, theirs);
+        }
+      }
+    }
+  }
+  const blobSize = /* @__PURE__ */ new Map();
+  for (const voxel of voxels) {
+    const root = rootOf(parent, voxel);
+    blobSize.set(root, (blobSize.get(root) ?? 0) + 1);
+  }
+  const biggest = /* @__PURE__ */ new Map();
+  for (const [root, size] of blobSize) {
+    const best = biggest.get(data[root]);
+    if (best === void 0 || size > blobSize.get(best)) biggest.set(data[root], root);
+  }
+  for (const [root, size] of blobSize) {
+    const best = biggest.get(data[root]);
+    if (root !== best && size === blobSize.get(best)) console.warn(`keepLargest found two biggest blobs of label ${data[root]} and kept the first`);
+  }
+  for (const voxel of voxels) {
+    if (rootOf(parent, voxel) !== biggest.get(data[voxel])) data[voxel] = 0;
+  }
+  return upload(device, mask);
+}
+
 // src/contract.ts
-async function runContract(device, session, contract, scan) {
-  let volume = upload(device, scan);
+async function runContract(device, session, contract, scan2, onStep) {
+  let volume = upload(device, scan2);
   for (const step of [...contract.pre, contract.inference, ...contract.post]) {
-    const next = await runStep(device, session, step, volume, scan);
+    const next = await runStep(device, session, step, volume, scan2);
     volume.buffer.destroy();
     volume = next;
+    if (onStep) await onStep(step, volume, device);
   }
   return volume;
 }
-async function runStep(device, session, s3, volume, scan) {
+async function runStep(device, session, s3, volume, scan2) {
   switch (s3.step) {
     case "orient":
       return orient(device, volume, s3.axcodes);
@@ -74059,18 +74271,637 @@ async function runStep(device, session, s3, volume, scan) {
       return spacing(device, volume, s3.pixdim, s3.mode);
     case "scaleIntensity":
       return scaleIntensity(device, volume, { aMin: s3.aMin, aMax: s3.aMax, bMin: s3.bMin, bMax: s3.bMax, clip: s3.clip });
+    case "minMax":
+      return minMax(device, volume, s3.min, s3.max);
+    case "zScore":
+      return zScore(device, volume);
     case "slidingWindow":
       return slidingWindow(device, volume, session, s3.cubeSize, s3.overlap);
     case "softmax":
       return softmax(device, volume);
     case "resample":
       if (s3.to !== "original") throw new Error(`resample can only go back to the original scan for now not ${s3.to}`);
-      return resample(device, volume, scan.header, s3.mode);
+      return resample(device, volume, scan2.header, s3.mode);
     case "argmax":
       return argmax(device, volume);
+    case "keepLargest":
+      return keepLargest(device, volume, s3.labels);
     default:
       throw new Error(`agate does not know the step ${s3.step}`);
   }
+}
+
+// src/engine/conv3d.ts
+var commonCode = (layer) => (
+  /* wgsl */
+  `
+const TRANSPOSED = ${Boolean(layer.transposed)};
+const KERNEL_SIZE = ${layer.kernelSize}u;
+const STRIDE = ${layer.stride}u;
+const PAD = ${layer.pad}u;
+struct Shape {
+  inChannels: u32, outChannels: u32, inZ: u32, inY: u32,
+  inX: u32, outZ: u32, outY: u32, outX: u32,
+  kernelSize: u32, stride: u32, pad: u32, pieces: u32,
+  outVoxels: u32, unused0: u32, unused1: u32, unused2: u32,
+}
+@group(0) @binding(0) var<uniform> shape: Shape;
+@group(0) @binding(1) var<storage, read> input: array<f32>;
+@group(0) @binding(2) var<storage, read> weights: array<f32>;
+@group(0) @binding(3) var<storage, read> bias: array<f32>;
+@group(0) @binding(4) var<storage, read_write> output: array<f32>;
+@group(0) @binding(5) var<storage, read_write> pieceSums: array<f32>;
+
+// every vec3 here holds z y x in that order
+// a normal convolution has one part that is the whole output
+// a stride 2 transposed one has 8 parts one for each even or odd pattern of z y x
+struct Part {
+  firstOffset: vec3u,
+  offsetCount: vec3u,
+  firstVoxel: vec3u,
+  voxelCount: vec3u,
+  spacing: u32,
+  termCount: u32,
+  voxelTotal: u32,
+}
+
+fn makePart(index: u32) -> Part {
+  var part: Part;
+  let outSize = vec3u(shape.outZ, shape.outY, shape.outX);
+  if (!TRANSPOSED) {
+    part.firstOffset = vec3u(0u);
+    part.offsetCount = vec3u(KERNEL_SIZE);
+    part.firstVoxel = vec3u(0u);
+    part.voxelCount = outSize;
+    part.spacing = 1u;
+  } else {
+    let s = STRIDE;
+    // which voxels this part covers then which kernel offsets land on them
+    part.firstVoxel = vec3u(index / (s * s), (index / s) % s, index % s);
+    part.firstOffset = (part.firstVoxel + vec3u(PAD)) % vec3u(s);
+    let kernel = vec3u(KERNEL_SIZE);
+    part.offsetCount = select(vec3u(0u), (kernel - part.firstOffset + vec3u(s - 1u)) / vec3u(s), part.firstOffset < kernel);
+    part.voxelCount = select(vec3u(0u), (outSize - part.firstVoxel + vec3u(s - 1u)) / vec3u(s), part.firstVoxel < outSize);
+    part.spacing = s;
+  }
+  part.termCount = shape.inChannels * part.offsetCount.x * part.offsetCount.y * part.offsetCount.z;
+  part.voxelTotal = part.voxelCount.x * part.voxelCount.y * part.voxelCount.z;
+  return part;
+}
+
+// which input channel and kernel offset z y x a term uses
+fn channelAndOffset(part: Part, term: u32) -> vec4u {
+  if (!TRANSPOSED) {
+    let k = KERNEL_SIZE;
+    let rest = term % (k * k * k);
+    return vec4u(term / (k * k * k), rest / (k * k), (rest / k) % k, rest % k);
+  }
+  let perChannel = part.offsetCount.x * part.offsetCount.y * part.offsetCount.z;
+  let rest = term % perChannel;
+  let grid = vec3u(rest / (part.offsetCount.y * part.offsetCount.z), (rest / part.offsetCount.z) % part.offsetCount.y, rest % part.offsetCount.z);
+  return vec4u(term / perChannel, part.firstOffset + grid * part.spacing);
+}
+
+// z y x of a part's voxel in the output volume
+fn voxelPosition(part: Part, voxel: u32) -> vec3u {
+  let grid = vec3u(voxel / (part.voxelCount.y * part.voxelCount.z), (voxel / part.voxelCount.z) % part.voxelCount.y, voxel % part.voxelCount.z);
+  return part.firstVoxel + grid * part.spacing;
+}
+
+fn loadWeight(part: Part, outChannel: u32, term: u32) -> f32 {
+  if (outChannel >= shape.outChannels || term >= part.termCount) { return 0.0; }
+  // a normal convolution stores each filter's terms in the same order the terms are counted
+  if (!TRANSPOSED) { return weights[outChannel * part.termCount + term]; }
+  let source = channelAndOffset(part, term);
+  let k = KERNEL_SIZE;
+  return weights[(source.x * shape.outChannels + outChannel) * k * k * k + (source.y * k + source.z) * k + source.w];
+}
+
+// the input value a term needs for the output voxel at position or zero in the padding
+fn loadInput(part: Part, term: u32, position: vec3i) -> f32 {
+  if (term >= part.termCount) { return 0.0; }
+  let source = channelAndOffset(part, term);
+  let offset = vec3i(source.yzw);
+  var at: vec3i;
+  if (!TRANSPOSED) {
+    at = position * i32(STRIDE) + offset - i32(PAD);
+  } else {
+    // the parts are chosen so this always divides exactly
+    at = (position + i32(PAD) - offset) / i32(STRIDE);
+  }
+  if (any(at < vec3i(0)) || any(at >= vec3i(i32(shape.inZ), i32(shape.inY), i32(shape.inX)))) { return 0.0; }
+  return input[((source.x * shape.inZ + u32(at.x)) * shape.inY + u32(at.y)) * shape.inX + u32(at.z)];
+}
+`
+);
+function tiledShader(rows, columns, layer) {
+  return (
+    /* wgsl */
+    `
+${commonCode(layer)}
+const FILTERS_PER_THREAD = 4u;
+const VOXELS_PER_THREAD = 4u;
+const THREAD_ROWS = ${rows}u;
+const THREAD_COLUMNS = ${columns}u;
+const THREADS = ${rows * columns}u;
+const TILE_FILTERS = ${4 * rows}u;
+const TILE_VOXELS = ${4 * columns}u;
+const SLAB_TERMS = 16u;
+var<workgroup> slabWeights: array<f32, ${16 * 4 * rows}>;
+var<workgroup> slabInputs: array<f32, ${16 * 4 * columns}>;
+
+@compute @workgroup_size(${columns}, ${rows})
+fn main(@builtin(workgroup_id) workgroup: vec3u, @builtin(local_invocation_id) thread: vec3u, @builtin(local_invocation_index) threadIndex: u32) {
+  let part = makePart(workgroup.z / shape.pieces);
+  let piece = workgroup.z % shape.pieces;
+  let tileFirstVoxel = workgroup.x * TILE_VOXELS;
+  let tileFirstFilter = workgroup.y * TILE_FILTERS;
+
+  // the terms this workgroup adds up which is all of them unless the layer is split into pieces
+  let slabCount = (part.termCount + SLAB_TERMS - 1u) / SLAB_TERMS;
+  let slabsPerPiece = (slabCount + shape.pieces - 1u) / shape.pieces;
+  let termBegin = piece * slabsPerPiece * SLAB_TERMS;
+  let termEnd = min(part.termCount, termBegin + slabsPerPiece * SLAB_TERMS);
+
+  // which slab entries this thread loads never changes so work them out once
+  // neighbor threads load neighbor terms of a filter and neighbor voxels along a row of the volume
+  let weightTerm = threadIndex % SLAB_TERMS;
+  let weightFilter = threadIndex / SLAB_TERMS;
+  let inputVoxel = threadIndex % TILE_VOXELS;
+  let inputTerm = threadIndex / TILE_VOXELS;
+  let loadVoxel = tileFirstVoxel + inputVoxel;
+  let hasVoxel = loadVoxel < part.voxelTotal;
+  let loadPosition = vec3i(voxelPosition(part, min(loadVoxel, part.voxelTotal - 1u)));
+
+  // one running sum for each filter and voxel this thread makes
+  var sums: array<array<f32, VOXELS_PER_THREAD>, FILTERS_PER_THREAD>;
+  for (var slabStart = termBegin; slabStart < termEnd; slabStart += SLAB_TERMS) {
+    // everyone loads a slab into the fast memory together
+    for (var i = 0u; i < TILE_FILTERS * SLAB_TERMS / THREADS; i++) {
+      let filterInTile = weightFilter + i * (THREADS / SLAB_TERMS);
+      slabWeights[weightTerm * TILE_FILTERS + filterInTile] = loadWeight(part, tileFirstFilter + filterInTile, slabStart + weightTerm);
+    }
+    for (var i = 0u; i < TILE_VOXELS * SLAB_TERMS / THREADS; i++) {
+      let termInSlab = inputTerm + i * (THREADS / TILE_VOXELS);
+      var value = 0.0;
+      if (hasVoxel) { value = loadInput(part, slabStart + termInSlab, loadPosition); }
+      slabInputs[termInSlab * TILE_VOXELS + inputVoxel] = value;
+    }
+    workgroupBarrier();
+
+    // then every thread does its math from the fast memory
+    // a thread takes every THREAD_ROWS-th filter and THREAD_COLUMNS-th voxel so neighbor threads read neighbor addresses
+    for (var term = 0u; term < SLAB_TERMS; term++) {
+      var termWeights: array<f32, FILTERS_PER_THREAD>;
+      var termInputs: array<f32, VOXELS_PER_THREAD>;
+      for (var i = 0u; i < FILTERS_PER_THREAD; i++) { termWeights[i] = slabWeights[term * TILE_FILTERS + thread.y + i * THREAD_ROWS]; }
+      for (var j = 0u; j < VOXELS_PER_THREAD; j++) { termInputs[j] = slabInputs[term * TILE_VOXELS + thread.x + j * THREAD_COLUMNS]; }
+      for (var i = 0u; i < FILTERS_PER_THREAD; i++) {
+        for (var j = 0u; j < VOXELS_PER_THREAD; j++) {
+          sums[i][j] = fma(termWeights[i], termInputs[j], sums[i][j]);
+        }
+      }
+    }
+    workgroupBarrier();
+  }
+
+  // workgroups with no terms in their piece still write zeros so the adding pass can trust every piece
+  for (var i = 0u; i < FILTERS_PER_THREAD; i++) {
+    let outChannel = tileFirstFilter + thread.y + i * THREAD_ROWS;
+    if (outChannel >= shape.outChannels) { continue; }
+    for (var j = 0u; j < VOXELS_PER_THREAD; j++) {
+      let voxel = tileFirstVoxel + thread.x + j * THREAD_COLUMNS;
+      if (voxel >= part.voxelTotal) { continue; }
+      let position = voxelPosition(part, voxel);
+      let index = outChannel * shape.outVoxels + (position.x * shape.outY + position.y) * shape.outX + position.z;
+      if (shape.pieces == 1u) {
+        output[index] = sums[i][j] + bias[outChannel];
+      } else {
+        pieceSums[piece * shape.outChannels * shape.outVoxels + index] = sums[i][j];
+      }
+    }
+  }
+}
+`
+  );
+}
+function directShader(outChannels, weightCount, layer) {
+  return (
+    /* wgsl */
+    `
+${commonCode(layer)}
+const OUT_CHANNELS = ${outChannels}u;
+var<workgroup> partWeights: array<f32, ${weightCount}>;
+
+@compute @workgroup_size(256)
+fn main(@builtin(workgroup_id) workgroup: vec3u, @builtin(local_invocation_index) threadIndex: u32) {
+  let part = makePart(workgroup.y);
+  for (var i = threadIndex; i < part.termCount * OUT_CHANNELS; i += 256u) {
+    partWeights[i] = loadWeight(part, i % OUT_CHANNELS, i / OUT_CHANNELS);
+  }
+  workgroupBarrier();
+
+  let voxel = workgroup.x * 256u + threadIndex;
+  if (voxel >= part.voxelTotal) { return; }
+  let position = vec3i(voxelPosition(part, voxel));
+  let inSize = vec3i(i32(shape.inZ), i32(shape.inY), i32(shape.inX));
+
+  // plain loops in the same order the terms are counted so there is no dividing inside the loop
+  var sums: array<f32, OUT_CHANNELS>;
+  var term = 0u;
+  for (var channel = 0u; channel < shape.inChannels; channel++) {
+    for (var z = 0u; z < part.offsetCount.x; z++) {
+      for (var y = 0u; y < part.offsetCount.y; y++) {
+        for (var x = 0u; x < part.offsetCount.z; x++) {
+          let offset = vec3i(part.firstOffset + vec3u(z, y, x) * part.spacing);
+          var at: vec3i;
+          if (!TRANSPOSED) {
+            at = position * i32(STRIDE) + offset - i32(PAD);
+          } else {
+            at = (position + i32(PAD) - offset) / i32(STRIDE);
+          }
+          var value = 0.0;
+          if (all(at >= vec3i(0)) && all(at < inSize)) {
+            value = input[((channel * shape.inZ + u32(at.x)) * shape.inY + u32(at.y)) * shape.inX + u32(at.z)];
+          }
+          for (var c = 0u; c < OUT_CHANNELS; c++) { sums[c] = fma(partWeights[term * OUT_CHANNELS + c], value, sums[c]); }
+          term++;
+        }
+      }
+    }
+  }
+  let at = (u32(position.x) * shape.outY + u32(position.y)) * shape.outX + u32(position.z);
+  for (var c = 0u; c < OUT_CHANNELS; c++) { output[c * shape.outVoxels + at] = sums[c] + bias[c]; }
+}
+`
+  );
+}
+var ADD_PIECES = (
+  /* wgsl */
+  `
+struct Settings { count: u32, outVoxels: u32, pieces: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> pieceSums: array<f32>;
+@group(0) @binding(2) var<storage, read> bias: array<f32>;
+@group(0) @binding(3) var<storage, read_write> output: array<f32>;
+
+fn apply(i: u32) {
+  if (i >= settings.count) { return; }
+  var sum = bias[i / settings.outVoxels];
+  for (var piece = 0u; piece < settings.pieces; piece++) { sum += pieceSums[piece * settings.count + i]; }
+  output[i] = sum;
+}
+`
+);
+var ENOUGH_WORKGROUPS = 240;
+function outputSize(size, shape) {
+  const { kernelSize, stride, pad } = shape;
+  if (shape.transposed) return (size - 1) * stride - 2 * pad + kernelSize + (shape.outputPadding ?? 0);
+  return Math.floor((size + 2 * pad - kernelSize) / stride) + 1;
+}
+function createConv3d(device, shape) {
+  const { inChannels, outChannels, z: z6, y: y3, x: x3, kernelSize, stride, pad } = shape;
+  const transposed = Boolean(shape.transposed);
+  const outSize = [outputSize(z6, shape), outputSize(y3, shape), outputSize(x3, shape)];
+  const outVoxels = outSize[0] * outSize[1] * outSize[2];
+  const count = outChannels * outVoxels;
+  const spacing2 = transposed ? stride : 1;
+  const parts = transposed ? stride ** 3 : 1;
+  const partVoxels = outSize.map((size) => Math.ceil(size / spacing2)).reduce((a2, b3) => a2 * b3);
+  const offsetsPerChannel = Math.ceil(kernelSize / spacing2) ** 3;
+  const weightCount = inChannels * offsetsPerChannel * outChannels;
+  const direct = outChannels <= 4 && weightCount <= 4096;
+  const [rows, columns] = outChannels <= 16 ? [4, 32] : outChannels <= 32 ? [8, 32] : [16, 16];
+  const [tileFilters, tileVoxels] = [4 * rows, 4 * columns];
+  const workgroups = parts * Math.ceil(partVoxels / tileVoxels) * Math.ceil(outChannels / tileFilters);
+  const slabs = Math.ceil(inChannels * offsetsPerChannel / 16);
+  let pieces = direct || workgroups >= ENOUGH_WORKGROUPS ? 1 : Math.max(1, Math.min(32, slabs, Math.floor(ENOUGH_WORKGROUPS / workgroups)));
+  while (pieces > 1 && pieces * count * 4 > 128 * 1024 * 1024) pieces--;
+  const settings = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  device.queue.writeBuffer(settings, 0, new Uint32Array([inChannels, outChannels, z6, y3, x3, ...outSize, kernelSize, stride, pad, pieces, outVoxels, 0, 0, 0]));
+  const pieceSums = createBuffer(device, pieces > 1 ? pieces * count * 4 : 16);
+  const code = direct ? directShader(outChannels, weightCount, shape) : tiledShader(rows, columns, shape);
+  const pipeline = device.createComputePipeline({ layout: "auto", compute: { module: device.createShaderModule({ code }), entryPoint: "main" } });
+  const dispatch = direct ? [Math.ceil(partVoxels / 256), parts, 1] : [Math.ceil(partVoxels / tileVoxels), Math.ceil(outChannels / tileFilters), parts * pieces];
+  function run2(encoder, input, weights, bias, output) {
+    const buffers = direct ? [settings, input, weights, bias, output] : [settings, input, weights, bias, output, pieceSums];
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })) }));
+    pass.dispatchWorkgroups(dispatch[0], dispatch[1], dispatch[2]);
+    pass.end();
+    if (pieces > 1) runKernel(device, ADD_PIECES, new Uint32Array([count, outVoxels, pieces]).buffer, [pieceSums, bias, output], count, encoder);
+  }
+  return { outSize, count, run: run2 };
+}
+
+// src/engine/onnxModel.ts
+var MODEL = { graph: 7 };
+var GRAPH = { node: 1, weight: 5, input: 11, output: 12 };
+var NODE = { input: 1, output: 2, op: 4, setting: 5 };
+var SETTING = { name: 1, float: 2, int: 3, floats: 7, ints: 8 };
+var WEIGHT = { dims: 1, type: 2, floats: 4, name: 8, bytes: 9 };
+var FLOAT32 = 1;
+var text = new TextDecoder();
+var readText = (value) => text.decode(value);
+function eachField(bytes, visit) {
+  let at2 = 0;
+  function readNumber() {
+    let value = 0;
+    let scale6 = 1;
+    while (true) {
+      const byte = bytes[at2++];
+      value += (byte & 127) * scale6;
+      if (byte < 128) return value;
+      scale6 *= 128;
+    }
+  }
+  while (at2 < bytes.length) {
+    const key = readNumber();
+    const field = Math.floor(key / 8);
+    const kind = key % 8;
+    if (kind === 0) {
+      visit(field, readNumber());
+    } else if (kind === 2) {
+      const length4 = readNumber();
+      visit(field, bytes.subarray(at2, at2 + length4));
+      at2 += length4;
+    } else if (kind === 5) {
+      visit(field, new DataView(bytes.buffer, bytes.byteOffset + at2, 4).getFloat32(0, true));
+      at2 += 4;
+    } else if (kind === 1) {
+      at2 += 8;
+    } else {
+      throw new Error(`onnx file has a protobuf value kind agate does not read ${kind}`);
+    }
+  }
+}
+function addNumbers(list, value) {
+  if (typeof value === "number") {
+    list.push(value);
+    return;
+  }
+  let at2 = 0;
+  while (at2 < value.length) {
+    let number = 0;
+    let scale6 = 1;
+    while (value[at2] >= 128) {
+      number += (value[at2++] & 127) * scale6;
+      scale6 *= 128;
+    }
+    list.push(number + value[at2++] * scale6);
+  }
+}
+function readWeight(bytes) {
+  const dims = [];
+  let name = "";
+  let type = 0;
+  let data = new Float32Array(0);
+  eachField(bytes, (field, value) => {
+    if (field === WEIGHT.dims) addNumbers(dims, value);
+    else if (field === WEIGHT.type) type = value;
+    else if (field === WEIGHT.name) name = readText(value);
+    else if (field === WEIGHT.bytes || field === WEIGHT.floats) data = new Float32Array(value.slice().buffer);
+  });
+  if (type !== FLOAT32) throw new Error(`weight ${name} is not float32 and agate only reads float32 weights`);
+  return { name, dims, data };
+}
+function readSetting(bytes) {
+  let name = "";
+  let single;
+  const list = [];
+  eachField(bytes, (field, value) => {
+    if (field === SETTING.name) name = readText(value);
+    else if (field === SETTING.float || field === SETTING.int) single = value;
+    else if (field === SETTING.floats || field === SETTING.ints) addNumbers(list, value);
+  });
+  return [name, single ?? list];
+}
+function readNode(bytes) {
+  const node = { op: "", inputs: [], outputs: [], settings: /* @__PURE__ */ new Map() };
+  eachField(bytes, (field, value) => {
+    if (field === NODE.input) node.inputs.push(readText(value));
+    else if (field === NODE.output) node.outputs.push(readText(value));
+    else if (field === NODE.op) node.op = readText(value);
+    else if (field === NODE.setting) node.settings.set(...readSetting(value));
+  });
+  return node;
+}
+function readName(bytes) {
+  let name = "";
+  eachField(bytes, (field, value) => {
+    if (field === 1) name = readText(value);
+  });
+  return name;
+}
+function readOnnx(bytes) {
+  const model = { nodes: [], weights: /* @__PURE__ */ new Map(), inputs: [], outputs: [] };
+  eachField(bytes, (field, value) => {
+    if (field !== MODEL.graph) return;
+    eachField(value, (graphField, item) => {
+      const part = item;
+      if (graphField === GRAPH.node) model.nodes.push(readNode(part));
+      else if (graphField === GRAPH.weight) {
+        const { name, dims, data } = readWeight(part);
+        model.weights.set(name, { dims, data });
+      } else if (graphField === GRAPH.input) model.inputs.push(readName(part));
+      else if (graphField === GRAPH.output) model.outputs.push(readName(part));
+    });
+  });
+  model.inputs = model.inputs.filter((name) => !model.weights.has(name));
+  return model;
+}
+
+// src/engine/engine.ts
+var voxelsIn = (layer) => layer.size[0] * layer.size[1] * layer.size[2];
+var PRELU = (
+  /* wgsl */
+  `
+struct Settings { count: u32, voxels: u32, slopes: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read> slope: array<f32>;
+@group(0) @binding(3) var<storage, read_write> result: array<f32>;
+
+fn apply(i: u32) {
+  if (i >= settings.count) { return; }
+  let value = source[i];
+  // one slope for every channel or one slope each
+  let channelSlope = slope[select(0u, i / settings.voxels, settings.slopes > 1u)];
+  result[i] = select(channelSlope * value, value, value > 0.0);
+}
+`
+);
+var BATCH_NORM = (
+  /* wgsl */
+  `
+struct Settings { count: u32, voxels: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read> scale: array<f32>;
+@group(0) @binding(3) var<storage, read> shift: array<f32>;
+@group(0) @binding(4) var<storage, read_write> result: array<f32>;
+
+fn apply(i: u32) {
+  if (i >= settings.count) { return; }
+  let channel = i / settings.voxels;
+  result[i] = source[i] * scale[channel] + shift[channel];
+}
+`
+);
+var ADD2 = (
+  /* wgsl */
+  `
+struct Settings { count: u32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> a: array<f32>;
+@group(0) @binding(2) var<storage, read> b: array<f32>;
+@group(0) @binding(3) var<storage, read_write> result: array<f32>;
+
+fn apply(i: u32) {
+  if (i >= settings.count) { return; }
+  result[i] = a[i] + b[i];
+}
+`
+);
+async function requestDevice() {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw new Error("this browser has no WebGPU");
+  return adapter.requestDevice({
+    requiredLimits: {
+      maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
+      maxBufferSize: adapter.limits.maxBufferSize
+    }
+  });
+}
+function upload2(device, data) {
+  const buffer = createBuffer(device, Math.max(16, data.byteLength));
+  device.queue.writeBuffer(buffer, 0, data);
+  return buffer;
+}
+async function createEngine(device, bytes) {
+  const onnx = readOnnx(new Uint8Array(bytes));
+  const weightsNamed = (name) => {
+    const found = onnx.weights.get(name);
+    if (!found) throw new Error(`model is missing the weights ${name}`);
+    return found;
+  };
+  const gpuWeights = /* @__PURE__ */ new Map();
+  for (const [name, found] of onnx.weights) gpuWeights.set(name, upload2(device, found.data));
+  const batchNorms = /* @__PURE__ */ new Map();
+  for (const node of onnx.nodes) {
+    if (node.op !== "BatchNormalization") continue;
+    const [gamma, beta, mean, variance] = node.inputs.slice(1).map((name) => weightsNamed(name).data);
+    const epsilon = Math.fround(node.settings.get("epsilon") ?? 1e-5);
+    const scale6 = gamma.map((g3, c2) => Math.fround(g3 / Math.fround(Math.sqrt(Math.fround(variance[c2] + epsilon)))));
+    const shift = beta.map((b3, c2) => Math.fround(b3 - Math.fround(mean[c2] * scale6[c2])));
+    batchNorms.set(node, { scale: upload2(device, scale6), shift: upload2(device, shift) });
+  }
+  const readerCount = /* @__PURE__ */ new Map();
+  for (const node of onnx.nodes) for (const name of node.inputs) readerCount.set(name, (readerCount.get(name) ?? 0) + 1);
+  const spare = /* @__PURE__ */ new Map();
+  const take = (bytes2) => spare.get(bytes2)?.pop() ?? createBuffer(device, bytes2);
+  const give = (buffer) => spare.set(buffer.size, [...spare.get(buffer.size) ?? [], buffer]);
+  const convs = /* @__PURE__ */ new Map();
+  const zeroBias = /* @__PURE__ */ new Map();
+  const inputName = onnx.inputs[0];
+  const outputName = onnx.outputs[0];
+  function runConv(node, input, encoder) {
+    const transposed = node.op === "ConvTranspose";
+    const filters = weightsNamed(node.inputs[1]);
+    const perAxis = (name, fallback) => node.settings.get(name) ?? [fallback, fallback, fallback];
+    const kernelSize = filters.dims[2];
+    const [stride] = perAxis("strides", 1);
+    const [pad] = perAxis("pads", 0);
+    const [outputPadding] = perAxis("output_padding", 0);
+    if (filters.dims.slice(2).some((n3) => n3 !== kernelSize) || perAxis("strides", 1).some((n3) => n3 !== stride) || perAxis("pads", 0).some((n3) => n3 !== pad)) {
+      throw new Error("agate only runs convolutions with the same kernel size stride and padding on every axis");
+    }
+    if ((node.settings.get("group") ?? 1) !== 1 || perAxis("dilations", 1).some((n3) => n3 !== 1)) {
+      throw new Error("agate only runs convolutions without groups or dilation");
+    }
+    const inChannels = transposed ? filters.dims[0] : filters.dims[1];
+    const outChannels = transposed ? filters.dims[1] : filters.dims[0];
+    const [z6, y3, x3] = input.size;
+    const shape = { inChannels, outChannels, z: z6, y: y3, x: x3, kernelSize, stride, pad, transposed, outputPadding };
+    let bias = node.inputs[2] ? gpuWeights.get(node.inputs[2]) : void 0;
+    if (!bias) {
+      if (!zeroBias.has(outChannels)) zeroBias.set(outChannels, upload2(device, new Float32Array(outChannels)));
+      bias = zeroBias.get(outChannels);
+    }
+    const key = JSON.stringify(shape);
+    if (!convs.has(key)) convs.set(key, createConv3d(device, shape));
+    const conv = convs.get(key);
+    const output = take(conv.count * 4);
+    conv.run(encoder, input.buffer, gpuWeights.get(node.inputs[1]), bias, output);
+    return { buffer: output, channels: outChannels, size: conv.outSize };
+  }
+  function runNode(node, inputs, encoder) {
+    const [first] = inputs;
+    const count = first.channels * voxelsIn(first);
+    switch (node.op) {
+      case "Conv":
+      case "ConvTranspose":
+        return runConv(node, first, encoder);
+      case "BatchNormalization": {
+        const { scale: scale6, shift } = batchNorms.get(node);
+        const result = take(count * 4);
+        runKernel(device, BATCH_NORM, new Uint32Array([count, voxelsIn(first)]).buffer, [first.buffer, scale6, shift, result], count, encoder);
+        return { ...first, buffer: result };
+      }
+      case "PRelu": {
+        const slopes = weightsNamed(node.inputs[1]).data.length;
+        const result = take(count * 4);
+        runKernel(device, PRELU, new Uint32Array([count, voxelsIn(first), slopes]).buffer, [first.buffer, gpuWeights.get(node.inputs[1]), result], count, encoder);
+        return { ...first, buffer: result };
+      }
+      case "Add": {
+        const result = take(count * 4);
+        runKernel(device, ADD2, new Uint32Array([count]).buffer, [first.buffer, inputs[1].buffer, result], count, encoder);
+        return { ...first, buffer: result };
+      }
+      case "Concat": {
+        const channels = inputs.reduce((sum, layer) => sum + layer.channels, 0);
+        const result = take(channels * voxelsIn(first) * 4);
+        let at2 = 0;
+        for (const layer of inputs) {
+          const bytes2 = layer.channels * voxelsIn(layer) * 4;
+          encoder.copyBufferToBuffer(layer.buffer, 0, result, at2, bytes2);
+          at2 += bytes2;
+        }
+        return { buffer: result, channels, size: first.size };
+      }
+      default:
+        throw new Error(`agate's engine does not know the ONNX op ${node.op}`);
+    }
+  }
+  async function run2(feeds) {
+    const cube = feeds[inputName];
+    const [, channels, z6, y3, x3] = cube.dims;
+    const layers = /* @__PURE__ */ new Map([[inputName, { buffer: cube.gpuBuffer, channels, size: [z6, y3, x3] }]]);
+    const readersLeft = new Map(readerCount);
+    const encoder = device.createCommandEncoder();
+    for (const node of onnx.nodes) {
+      const names = node.inputs.filter((name) => name && !onnx.weights.has(name));
+      layers.set(node.outputs[0], runNode(node, names.map((name) => layers.get(name)), encoder));
+      for (const name of names) {
+        readersLeft.set(name, readersLeft.get(name) - 1);
+        if (readersLeft.get(name) === 0 && name !== inputName) {
+          give(layers.get(name).buffer);
+          layers.delete(name);
+        }
+      }
+    }
+    device.queue.submit([encoder.finish()]);
+    const result = layers.get(outputName);
+    const tensor = Ie2.fromGpuBuffer(result.buffer, {
+      dataType: "float32",
+      dims: [1, result.channels, ...result.size],
+      dispose: () => give(result.buffer)
+    });
+    return { [outputName]: tensor };
+  }
+  return { inputNames: [inputName], outputNames: [outputName], run: run2 };
 }
 
 // src/nifti.ts
@@ -74103,15 +74934,16 @@ async function loadNifti(file) {
   if (header.dims[0] > 3 && header.dims[4] > 1) throw new Error("only 3D volumes are supported");
   const Type = TYPES[header.datatypeCode];
   if (!Type) throw new Error(`NIfTI datatype ${header.datatypeCode} is not supported`);
-  const data = Float32Array.from(new Type(nifti.readImage(header, bytes)));
+  const image = nifti.readImage(header, bytes);
+  const data = Type === Float32Array ? new Float32Array(image) : new Float32Array(new Type(image));
   const slope = header.scl_slope;
-  if (Number.isFinite(slope) && slope !== 0) {
-    const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  if (Number.isFinite(slope) && slope !== 0 && (slope !== 1 || intercept !== 0)) {
     for (let n3 = 0; n3 < data.length; n3++) data[n3] = data[n3] * slope + intercept;
   }
   const affine = new Float64Array(16);
   for (let row = 0; row < 3; row++) {
-    for (let column = 0; column < 4; column++) affine[row * 4 + column] = header.affine[row][column];
+    for (let column2 = 0; column2 < 4; column2++) affine[row * 4 + column2] = header.affine[row][column2];
   }
   affine[15] = 1;
   const shape = [header.dims[1], header.dims[2], header.dims[3]];
@@ -74120,22 +74952,30 @@ async function loadNifti(file) {
 
 // src/segment.ts
 K7.wasm.wasmPaths ??= "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-var models = /* @__PURE__ */ new Map();
-async function loadModel(contractUrl) {
+var loaded = /* @__PURE__ */ new Map();
+async function load(contractUrl, engine2) {
   const url = new URL(contractUrl, location.href);
   const contract = await (await fetch(url)).json();
-  const session = await Pc2.create(new URL(contract.model, url).href, {
+  const modelUrl = new URL(contract.model, url).href;
+  if (engine2 === "agate") {
+    const device2 = await requestDevice();
+    const model = await createEngine(device2, await (await fetch(modelUrl)).arrayBuffer());
+    return { contract, model, device: device2 };
+  }
+  const session = await Pc2.create(modelUrl, {
     executionProviders: ["webgpu"],
     preferredOutputLocation: "gpu-buffer"
   });
-  return { contract, session };
-}
-async function segment(contractUrl, file) {
-  if (!models.has(contractUrl)) models.set(contractUrl, loadModel(contractUrl));
-  const { contract, session } = await models.get(contractUrl);
   const device = await K7.webgpu.device;
-  const scan = await loadNifti(file instanceof Blob ? await file.arrayBuffer() : file);
-  const volume = await runContract(device, session, contract, scan);
+  return { contract, model: session, device };
+}
+async function segment(contractUrl, file, options = {}) {
+  const engine2 = options.engine ?? "onnxruntime";
+  const key = `${engine2} ${contractUrl}`;
+  if (!loaded.has(key)) loaded.set(key, load(contractUrl, engine2));
+  const { contract, model, device } = await loaded.get(key);
+  const scan2 = await loadNifti(file instanceof Blob ? await file.arrayBuffer() : file);
+  const volume = await runContract(device, model, contract, scan2, options.onStep);
   const mask = await readback(device, volume);
   volume.buffer.destroy();
   return mask;
@@ -74152,9 +74992,7 @@ function toNifti(volume) {
   view.setInt16(70, 16, true);
   view.setInt16(72, 32, true);
   view.setFloat32(76, 1, true);
-  for (let axis = 0; axis < 3; axis++) {
-    view.setFloat32(80 + axis * 4, Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]), true);
-  }
+  for (let axis = 0; axis < 3; axis++) view.setFloat32(80 + axis * 4, voxelSize(affine, axis), true);
   view.setFloat32(108, 352, true);
   view.setFloat32(112, 1, true);
   view.setUint8(123, 2);
@@ -74167,27 +75005,44 @@ function toNifti(volume) {
 
 // examples/niivue/main.ts
 var CONTRACT = "../../models/spleen_ct/contract.json";
+var SAMPLE = "./spleen_3.nii.gz";
 var picker = document.getElementById("scan");
+var engine = document.getElementById("engine");
+var button = document.getElementById("segment");
 var status = document.getElementById("status");
 var download = document.getElementById("download");
 var viewer = new $7({ backend: "webgpu" });
 await viewer.attachToCanvas(document.getElementById("viewer"));
-status.textContent = "pick a scan";
-picker.onchange = async () => {
-  const file = picker.files[0];
-  status.textContent = "segmenting";
+var scan;
+async function show(file) {
+  scan = file;
+  download.hidden = true;
+  await viewer.loadVolumes([{ url: scan, name: scan.name }]);
+  status.textContent = `${scan.name} ready to segment`;
+  button.disabled = false;
+}
+async function run() {
+  const chosen = engine.value;
+  const name = engine.selectedOptions[0].text;
+  button.disabled = true;
+  status.textContent = `segmenting ${scan.name} with ${name}`;
   const started = performance.now();
-  const mask = await segment(CONTRACT, file);
+  const mask = await segment(CONTRACT, scan, { engine: chosen });
   const seconds = (performance.now() - started) / 1e3;
-  status.textContent = `done in ${seconds.toFixed(1)} s`;
+  status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
   const maskFile = new File([toNifti(mask)], "mask.nii");
   download.href = URL.createObjectURL(maskFile);
   download.hidden = false;
   await viewer.loadVolumes([
-    { url: file, name: file.name },
+    { url: scan, name: scan.name },
     { url: maskFile, name: maskFile.name, colormap: "red", opacity: 0.5 }
   ]);
-};
+  button.disabled = false;
+}
+picker.onchange = () => show(picker.files[0]);
+button.onclick = run;
+status.textContent = "loading the sample scan";
+await show(new File([await (await fetch(SAMPLE)).blob()], "spleen_3.nii.gz"));
 /*! Bundled license information:
 
 onnxruntime-web/dist/ort.webgpu.bundle.min.mjs:

@@ -8068,7 +8068,7 @@ async function readback(device2, volume) {
   return { header: volume.header, data };
 }
 var compiled = /* @__PURE__ */ new Map();
-function runKernel(device2, wgsl, settings, buffers, count) {
+function runKernel(device2, wgsl, settings, buffers, count, encoder) {
   const code = wgsl + MAIN;
   let pipeline = compiled.get(code);
   if (!pipeline) {
@@ -8086,27 +8086,35 @@ function runKernel(device2, wgsl, settings, buffers, count) {
   const groups = Math.ceil(count / 64);
   const groupsX = Math.min(groups, 65535);
   const groupsY = Math.ceil(groups / groupsX);
-  const encoder = device2.createCommandEncoder();
-  const pass = encoder.beginComputePass();
+  const commands = encoder ?? device2.createCommandEncoder();
+  const pass = commands.beginComputePass();
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
   pass.dispatchWorkgroups(groupsX, groupsY);
   pass.end();
-  device2.queue.submit([encoder.finish()]);
-  settingsBuffer.destroy();
+  if (!encoder) {
+    device2.queue.submit([commands.finish()]);
+    settingsBuffer.destroy();
+  }
 }
 
 // src/affine.ts
-function get(matrix, row, column) {
-  return matrix[row * 4 + column];
+function get(matrix, row, column2) {
+  return matrix[row * 4 + column2];
+}
+function column(matrix, n) {
+  return [get(matrix, 0, n), get(matrix, 1, n), get(matrix, 2, n)];
+}
+function voxelSize(matrix, axis) {
+  return Math.hypot(...column(matrix, axis));
 }
 function multiply(left, right) {
   const result = new Float64Array(16);
   for (let row = 0; row < 4; row++) {
-    for (let column = 0; column < 4; column++) {
+    for (let column2 = 0; column2 < 4; column2++) {
       let sum = 0;
-      for (let k = 0; k < 4; k++) sum += left[row * 4 + k] * right[k * 4 + column];
-      result[row * 4 + column] = sum;
+      for (let k = 0; k < 4; k++) sum += left[row * 4 + k] * right[k * 4 + column2];
+      result[row * 4 + column2] = sum;
     }
   }
   return result;
@@ -8118,8 +8126,7 @@ function dot(u, v) {
   return u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 }
 function invert(affine) {
-  const column = (n) => [0, 1, 2].map((row) => get(affine, row, n));
-  const [x, y, z2, move] = [column(0), column(1), column(2), column(3)];
+  const [x, y, z2, move] = [0, 1, 2, 3].map((n) => column(affine, n));
   const rows = [cross(y, z2), cross(z2, x), cross(x, y)];
   const scale = dot(x, rows[0]);
   const result = new Float64Array(16);
@@ -8256,8 +8263,8 @@ var LETTERS = {
 };
 function voxelDirections(affine) {
   const taken = [false, false, false];
-  return [0, 1, 2].map((column) => {
-    const direction = [0, 1, 2].map((row) => get(affine, row, column));
+  return [0, 1, 2].map((axis) => {
+    const direction = column(affine, axis);
     let best = -1;
     for (let row = 0; row < 3; row++) {
       if (!taken[row] && (best < 0 || Math.abs(direction[row]) > Math.abs(direction[best]))) best = row;
@@ -8285,16 +8292,18 @@ function orient(device2, volume, axcodes) {
 }
 
 // src/spacing.ts
-function spacing(device2, volume, pixdim, mode) {
-  const { shape, affine } = volume.header;
-  const newShape = [0, 0, 0];
-  const newAffine = new Float64Array(affine);
-  for (let axis = 0; axis < 3; axis++) {
-    const oldSize = Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]);
-    for (let row = 0; row < 3; row++) newAffine[row * 4 + axis] = affine[row * 4 + axis] / oldSize * pixdim[axis];
-    newShape[axis] = roundHalfEven((shape[axis] - 1) * oldSize / pixdim[axis] + 1);
+function perpendicular(axes) {
+  const result = [];
+  for (const axis of axes) {
+    let straight = [...axis];
+    for (const done of result) {
+      const lean = dot(straight, done);
+      straight = straight.map((value, n) => value - lean * done[n]);
+    }
+    const length = Math.hypot(...straight);
+    result.push(straight.map((value) => value / length));
   }
-  return resample(device2, volume, { shape: newShape, affine: newAffine }, mode);
+  return result;
 }
 function roundHalfEven(value) {
   const below = Math.floor(value);
@@ -8302,6 +8311,34 @@ function roundHalfEven(value) {
   if (fraction > 0.5) return below + 1;
   if (fraction < 0.5) return below;
   return below % 2 === 0 ? below : below + 1;
+}
+function spacingGrid(shape, affine, pixdim) {
+  const axes = [0, 1, 2].map((n) => column(affine, n));
+  const origin = column(affine, 3);
+  const straight = perpendicular(axes);
+  const world = (voxel) => origin.map((start2, row) => start2 + axes[0][row] * voxel[0] + axes[1][row] * voxel[1] + axes[2][row] * voxel[2]);
+  const onNewGrid = (voxel) => straight.map((axis, n) => dot(axis, world(voxel)) / pixdim[n]);
+  const corners = [];
+  for (const x of [0, shape[0] - 1]) for (const y of [0, shape[1] - 1]) for (const z2 of [0, shape[2] - 1]) corners.push([x, y, z2]);
+  const landed = corners.map(onNewGrid);
+  const newShape = [0, 1, 2].map((n) => {
+    const values = landed.map((point) => point[n]);
+    return roundHalfEven(Math.max(...values) - Math.min(...values) + 1);
+  });
+  const first = landed.findIndex((point) => landed.every((other) => [0, 1, 2].every((n) => other[n] - point[n] >= -1e-8)));
+  const half = [0, 1, 2].map((n) => pixdim[n] * newShape[n] / 2);
+  const centered = world(shape.map((size) => size / 2)).map((value, row) => value - dot([straight[0][row], straight[1][row], straight[2][row]], half));
+  const start = first >= 0 ? world(corners[first]) : centered;
+  const newAffine = new Float64Array(affine);
+  for (let n = 0; n < 3; n++) {
+    const size = voxelSize(affine, n);
+    for (let row = 0; row < 3; row++) newAffine[row * 4 + n] = axes[n][row] / size * pixdim[n];
+  }
+  for (let row = 0; row < 3; row++) newAffine[row * 4 + 3] = start[row];
+  return { shape: newShape, affine: newAffine };
+}
+function spacing(device2, volume, pixdim, mode) {
+  return resample(device2, volume, spacingGrid(volume.header.shape, volume.header.affine, pixdim), mode);
 }
 
 // src/volume.ts
@@ -8345,6 +8382,40 @@ function scaleIntensity(device2, volume, range) {
   runKernel(device2, WGSL2, settings.buffer, [volume.buffer, result], count);
   return { header: volume.header, buffer: result };
 }
+
+// src/reduce.ts
+var CHUNK = 256;
+var WGSL3 = (
+  /* wgsl */
+  `
+struct Settings { count: u32, center: f32 }
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> source: array<f32>;
+@group(0) @binding(2) var<storage, read_write> chunks: array<f32>;
+
+fn apply(chunk: u32) {
+  let start = chunk * ${CHUNK}u;
+  if (start >= settings.count) { return; }
+  let end = min(start + ${CHUNK}u, settings.count);
+  var low = source[start];
+  var high = low;
+  var sum = 0.0;
+  var squares = 0.0;
+  for (var index = start; index < end; index++) {
+    let value = source[index];
+    low = min(low, value);
+    high = max(high, value);
+    sum += value;
+    let away = value - settings.center;
+    squares += away * away;
+  }
+  chunks[chunk * 4u] = low;
+  chunks[chunk * 4u + 1u] = high;
+  chunks[chunk * 4u + 2u] = sum;
+  chunks[chunk * 4u + 3u] = squares;
+}
+`
+);
 
 // src/slidingWindow.ts
 var CUBE_SETTINGS = (
@@ -8496,7 +8567,7 @@ async function slidingWindow(device2, volume, session2, cubeSize, overlap) {
 }
 
 // src/softmax.ts
-var WGSL3 = (
+var WGSL4 = (
   /* wgsl */
   `
 struct Settings { voxelCount: u32, classes: u32 }
@@ -8525,12 +8596,12 @@ function softmax(device2, volume) {
   const voxels = voxelCount(volume.header);
   const classes = volume.header.channels;
   const result = createBuffer(device2, voxels * classes * 4);
-  runKernel(device2, WGSL3, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
+  runKernel(device2, WGSL4, new Uint32Array([voxels, classes]).buffer, [volume.buffer, result], voxels);
   return { header: volume.header, buffer: result };
 }
 
 // src/argmax.ts
-var WGSL4 = (
+var WGSL5 = (
   /* wgsl */
   `
 struct Settings { voxelCount: u32, classes: u32 }
@@ -8557,9 +8628,12 @@ fn apply(voxel: u32) {
 function argmax(device2, volume) {
   const voxels = voxelCount(volume.header);
   const result = createBuffer(device2, voxels * 4);
-  runKernel(device2, WGSL4, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
+  runKernel(device2, WGSL5, new Uint32Array([voxels, volume.header.channels]).buffer, [volume.buffer, result], voxels);
   return { header: { ...volume.header, channels: 1 }, buffer: result };
 }
+
+// src/engine/onnxModel.ts
+var text = new TextDecoder();
 
 // src/nifti.ts
 var nifti = __toESM(require_nifti(), 1);
@@ -8591,15 +8665,16 @@ async function loadNifti(file) {
   if (header.dims[0] > 3 && header.dims[4] > 1) throw new Error("only 3D volumes are supported");
   const Type = TYPES[header.datatypeCode];
   if (!Type) throw new Error(`NIfTI datatype ${header.datatypeCode} is not supported`);
-  const data = Float32Array.from(new Type(nifti.readImage(header, bytes)));
+  const image = nifti.readImage(header, bytes);
+  const data = Type === Float32Array ? new Float32Array(image) : new Float32Array(new Type(image));
   const slope = header.scl_slope;
-  if (Number.isFinite(slope) && slope !== 0) {
-    const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  const intercept = Number.isFinite(header.scl_inter) ? header.scl_inter : 0;
+  if (Number.isFinite(slope) && slope !== 0 && (slope !== 1 || intercept !== 0)) {
     for (let n = 0; n < data.length; n++) data[n] = data[n] * slope + intercept;
   }
   const affine = new Float64Array(16);
   for (let row = 0; row < 3; row++) {
-    for (let column = 0; column < 4; column++) affine[row * 4 + column] = header.affine[row][column];
+    for (let column2 = 0; column2 < 4; column2++) affine[row * 4 + column2] = header.affine[row][column2];
   }
   affine[15] = 1;
   const shape = [header.dims[1], header.dims[2], header.dims[3]];
@@ -8624,10 +8699,10 @@ picker.onchange = async () => {
   const started = performance.now();
   const scan = await loadNifti(await picker.files[0].arrayBuffer());
   let volume = upload(device, scan);
-  const next = (newer) => {
+  function next(newer) {
     volume.buffer.destroy();
     volume = newer;
-  };
+  }
   next(orient(device, volume, "RAS"));
   next(spacing(device, volume, [1.5, 1.5, 2], "bilinear"));
   next(scaleIntensity(device, volume, { aMin: -57, aMax: 164, bMin: 0, bMax: 1, clip: true }));
@@ -8638,9 +8713,8 @@ picker.onchange = async () => {
   const mask = await readback(device, volume);
   volume.buffer.destroy();
   const affine = mask.header.affine;
-  const voxelSize = [0, 1, 2].map((axis) => Math.hypot(affine[axis], affine[4 + axis], affine[8 + axis]));
   const spleenVoxels = mask.data.filter((label) => label === 1).length;
-  const milliliters = spleenVoxels * voxelSize[0] * voxelSize[1] * voxelSize[2] / 1e3;
+  const milliliters = spleenVoxels * voxelSize(affine, 0) * voxelSize(affine, 1) * voxelSize(affine, 2) / 1e3;
   const seconds = (performance.now() - started) / 1e3;
   status.textContent = `spleen is ${milliliters.toFixed(1)} mL and took ${seconds.toFixed(1)} s`;
 };
