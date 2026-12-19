@@ -73547,14 +73547,16 @@ async function readback(device, volume) {
   readable.destroy();
   return { header: volume.header, data };
 }
-var compiled = /* @__PURE__ */ new Map();
+var compiled = /* @__PURE__ */ new WeakMap();
 function runKernel(device, wgsl, settings, buffers, count, encoder) {
   const code = wgsl + MAIN;
-  let pipeline = compiled.get(code);
+  if (!compiled.has(device)) compiled.set(device, /* @__PURE__ */ new Map());
+  const pipelines = compiled.get(device);
+  let pipeline = pipelines.get(code);
   if (!pipeline) {
     const shader = device.createShaderModule({ code });
     pipeline = device.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
-    compiled.set(code, pipeline);
+    pipelines.set(code, pipeline);
   }
   const settingsBuffer = device.createBuffer({
     size: Math.ceil(settings.byteLength / 16) * 16,
@@ -75021,32 +75023,42 @@ async function show(file) {
   status.textContent = `${scan.name} ready to segment`;
   button.disabled = false;
 }
+var runs = 0;
 async function run() {
   const chosen = engine.value;
   const name = engine.selectedOptions[0].text;
   button.disabled = true;
+  download.hidden = true;
+  await viewer.loadVolumes([{ url: scan, name: scan.name }]);
   status.textContent = `segmenting ${scan.name} with ${name}`;
-  const started = performance.now();
-  const mask = await segment(CONTRACT, scan, { engine: chosen });
-  const seconds = (performance.now() - started) / 1e3;
-  status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
-  const maskFile = new File([toNifti(mask)], "mask.nii");
-  download.href = URL.createObjectURL(maskFile);
-  download.hidden = false;
-  await viewer.loadVolumes([
-    { url: scan, name: scan.name },
-    { url: maskFile, name: maskFile.name, colormap: "red", opacity: 0.5 }
-  ]);
+  try {
+    const started = performance.now();
+    const mask = await segment(CONTRACT, scan, { engine: chosen });
+    const seconds = (performance.now() - started) / 1e3;
+    status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
+    runs++;
+    const maskFile = new File([toNifti(mask)], `mask_${runs}.nii`);
+    download.href = URL.createObjectURL(maskFile);
+    download.hidden = false;
+    await viewer.loadVolumes([
+      { url: scan, name: scan.name },
+      { url: maskFile, name: maskFile.name, colormap: "red", opacity: 0.5 }
+    ]);
+  } catch (error) {
+    status.textContent = `${name} failed: ${error}`;
+    console.error(error);
+  }
   button.disabled = false;
 }
 picker.onchange = () => show(picker.files[0]);
 button.onclick = run;
 status.textContent = "loading the sample scan";
-await show(new File([await (await fetch(SAMPLE)).blob()], "spleen_3.nii.gz"));
+var sample = new File([await (await fetch(SAMPLE)).blob()], "spleen_3.nii.gz");
+await show(sample);
 button.disabled = true;
 status.textContent = "getting the agate engine ready";
-await segment(CONTRACT, scan, { engine: "agate" });
-status.textContent = `${scan.name} ready to segment`;
+await segment(CONTRACT, sample, { engine: "agate" });
+status.textContent = `${sample.name} ready to segment`;
 button.disabled = false;
 /*! Bundled license information:
 

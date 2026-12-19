@@ -30,27 +30,40 @@ async function show(file: File) {
   button.disabled = false;
 }
 
+// counts runs so every mask gets its own name and NiiVue never reuses an old one
+let runs = 0;
+
 async function run() {
   const chosen = engine.value as 'agate' | 'onnxruntime';
   const name = engine.selectedOptions[0].text;
   button.disabled = true;
+  download.hidden = true;
+
+  // take the old mask off first so the new one is clearly the new run
+  await viewer.loadVolumes([{ url: scan, name: scan.name }]);
   status.textContent = `segmenting ${scan.name} with ${name}`;
-  const started = performance.now();
 
-  // agate is warmed up when the page opens but the first ONNX Runtime run also loads its model so it takes longer
-  const mask = await segment(CONTRACT, scan, { engine: chosen });
+  try {
+    const started = performance.now();
+    // agate is warmed up when the page opens but the first ONNX Runtime run also loads its model so it takes longer
+    const mask = await segment(CONTRACT, scan, { engine: chosen });
+    const seconds = (performance.now() - started) / 1000;
+    status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
 
-  const seconds = (performance.now() - started) / 1000;
-  status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
-
-  const maskFile = new File([toNifti(mask)], 'mask.nii');
-  // lets you save the mask to open it somewhere else
-  download.href = URL.createObjectURL(maskFile);
-  download.hidden = false;
-  await viewer.loadVolumes([
-    { url: scan, name: scan.name },
-    { url: maskFile, name: maskFile.name, colormap: 'red', opacity: 0.5 },
-  ]);
+    runs++;
+    const maskFile = new File([toNifti(mask)], `mask_${runs}.nii`);
+    // lets you save the mask to open it somewhere else
+    download.href = URL.createObjectURL(maskFile);
+    download.hidden = false;
+    await viewer.loadVolumes([
+      { url: scan, name: scan.name },
+      { url: maskFile, name: maskFile.name, colormap: 'red', opacity: 0.5 },
+    ]);
+  } catch (error) {
+    // show the problem on the page instead of leaving the button stuck
+    status.textContent = `${name} failed: ${error}`;
+    console.error(error);
+  }
   button.disabled = false;
 }
 

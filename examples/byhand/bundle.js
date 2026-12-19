@@ -8067,14 +8067,16 @@ async function readback(device2, volume) {
   readable.destroy();
   return { header: volume.header, data };
 }
-var compiled = /* @__PURE__ */ new Map();
+var compiled = /* @__PURE__ */ new WeakMap();
 function runKernel(device2, wgsl, settings, buffers, count, encoder) {
   const code = wgsl + MAIN;
-  let pipeline = compiled.get(code);
+  if (!compiled.has(device2)) compiled.set(device2, /* @__PURE__ */ new Map());
+  const pipelines = compiled.get(device2);
+  let pipeline = pipelines.get(code);
   if (!pipeline) {
     const shader = device2.createShaderModule({ code });
     pipeline = device2.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
-    compiled.set(code, pipeline);
+    pipelines.set(code, pipeline);
   }
   const settingsBuffer = device2.createBuffer({
     size: Math.ceil(settings.byteLength / 16) * 16,

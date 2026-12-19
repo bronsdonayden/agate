@@ -44,18 +44,21 @@ export async function readback(device: GPUDevice, volume: Volume): Promise<HostV
   return { header: volume.header, data };
 }
 
-// each WGSL compiles once
-const compiled = new Map<string, GPUComputePipeline>();
+// each WGSL compiles once per GPU device because a pipeline only works on the device that made it
+// agate's engine and ONNX Runtime each have their own device so one page can need both
+const compiled = new WeakMap<GPUDevice, Map<string, GPUComputePipeline>>();
 
 // settings go to binding 0 and the buffers go to binding 1 and up in order
 // pass an encoder to record into it so many kernels reach the GPU in one submit
 export function runKernel(device: GPUDevice, wgsl: string, settings: ArrayBuffer, buffers: GPUBuffer[], count: number, encoder?: GPUCommandEncoder): void {
   const code = wgsl + MAIN;
-  let pipeline = compiled.get(code);
+  if (!compiled.has(device)) compiled.set(device, new Map());
+  const pipelines = compiled.get(device)!;
+  let pipeline = pipelines.get(code);
   if (!pipeline) {
     const shader = device.createShaderModule({ code });
     pipeline = device.createComputePipeline({ layout: 'auto', compute: { module: shader, entryPoint: 'main' } });
-    compiled.set(code, pipeline);
+    pipelines.set(code, pipeline);
   }
 
   const settingsBuffer = device.createBuffer({
