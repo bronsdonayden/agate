@@ -2,8 +2,10 @@
 # Runs the real MONAI version of a model's contract on every scan that model is tested on
 # python test/monai_masks.py spleen_ct
 # python test/monai_masks.py spleen_ct spleen_18 runs only that scan and saves what every step made in data/steps
+# python test/monai_masks.py spleen_ct cpu runs the model on the CPU into data/masks/<model>/monai_cpu to see how much MONAI disagrees with itself
 # test/models.json says which scans each model uses
 # the masks land in data/masks/<model>/monai and scans that already have a mask get skipped
+# it also saves a tie map in data/masks/<model>/ties of the voxels where the top two classes were nearly equal
 
 import json
 import sys
@@ -38,9 +40,14 @@ if model_name not in models:
 contract_path = root / "models" / model_name / "contract.json"
 contract = json.loads(contract_path.read_text())
 scans = root / "data/scans" / models[model_name]
-out = root / "data/masks" / model_name / "monai"
+cpu = len(sys.argv) > 2 and sys.argv[2] == "cpu"
+only = sys.argv[2] if len(sys.argv) > 2 and not cpu else None
+out = root / "data/masks" / model_name / ("monai_cpu" if cpu else "monai")
 out.mkdir(parents=True, exist_ok=True)
-only = sys.argv[2] if len(sys.argv) > 2 else None
+ties = root / "data/masks" / model_name / "ties"
+ties.mkdir(parents=True, exist_ok=True)
+# two classes closer than this are a tie and float noise on any machine can pick either one
+TIE = 1e-3
 steps = root / "data/steps" / model_name / "monai" / str(only)
 
 
@@ -81,11 +88,12 @@ if window["step"] != "slidingWindow":
 inferer = SlidingWindowInferer(roi_size=window["cubeSize"], sw_batch_size=1, overlap=window["overlap"])
 
 # the GPU build of onnxruntime needs NVIDIA's CUDA and cuDNN files loaded before the model
-if "CUDAExecutionProvider" in ort.get_available_providers():
+if "CUDAExecutionProvider" in ort.get_available_providers() and not cpu:
     ort.preload_dlls(directory="")
 
 # the same model file the browser uses so any difference comes from the steps
-session = ort.InferenceSession(str(contract_path.parent / contract["model"]), providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
+providers = ["CPUExecutionProvider"] if cpu else ["CUDAExecutionProvider", "CPUExecutionProvider"]
+session = ort.InferenceSession(str(contract_path.parent / contract["model"]), providers=providers)
 print("model runs on", session.get_providers()[0])
 
 
@@ -109,9 +117,10 @@ def save_step(number, name, volume):
 
 for scan_path in sorted(scans.glob("*.nii.gz")):
     mask_path = out / scan_path.name.replace(".nii.gz", ".nii")
+    tie_path = ties / scan_path.name
     if only and scan_path.name != f"{only}.nii.gz":
         continue
-    if not only and mask_path.exists():
+    if not only and mask_path.exists() and (cpu or tie_path.exists()):
         continue
     print("segmenting", scan_path.name)
 
@@ -129,10 +138,21 @@ for scan_path in sorted(scans.glob("*.nii.gz")):
     number += 1
     save_step(number, window["step"], data["pred"])
 
+    tie = None
     for transform, step in zip(post.transforms, contract["post"]):
+        if step["step"] == "argmax":
+            # the gap between the best and second best class at every voxel
+            top = torch.topk(torch.as_tensor(np.asarray(data["pred"])), 2, dim=0).values
+            tie = {"image": data["image"], "pred": MetaTensor((top[0] - top[1] < TIE)[None].float(), affine=data["pred"].affine)}
+        elif tie and step["step"] == "resample":
+            # the ties go back to the scan's grid the same way the labels do so a voxel blended from a tie counts as one
+            tie = transform(tie)
         data = transform(data)
         number += 1
         save_step(number, step["step"], data["pred"])
 
+    affine = nib.load(scan_path).affine
     mask = np.asarray(data["pred"][0])
-    nib.save(nib.Nifti1Image(mask.astype(np.float32), nib.load(scan_path).affine), mask_path)
+    nib.save(nib.Nifti1Image(mask.astype(np.float32), affine), mask_path)
+    if tie and not cpu:
+        nib.save(nib.Nifti1Image((np.asarray(tie["pred"][0]) > 1e-6).astype(np.uint8), affine), tie_path)

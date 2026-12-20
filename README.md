@@ -45,7 +45,7 @@ For more control, `runContract(device, session, contract, scan)` runs a contract
 const mask = await segment('/models/spleen_ct/contract.json', file, { engine: 'agate' });
 ```
 
-runs the model on agate's own WebGPU convolution kernels instead of ONNX Runtime. ONNX Runtime's WebGPU Conv3D does one output value per thread ([issue 34087](https://github.com/microsoft/onnxruntime/issues/34087)), while agate's runs the convolution as a tiled matrix multiply. On an RTX 2060 the spleen UNet's convolutions run about 12x faster per patch. It lives in `src/engine` and reads the graph straight out of `model.onnx` and knows Conv, ConvTranspose, BatchNormalization, PRelu, Add and Concat, so it covers MONAI's UNet but not every model.
+runs the model on agate's own WebGPU convolution kernels instead of ONNX Runtime. ONNX Runtime's WebGPU Conv3D does one output value per thread ([issue 34087](https://github.com/microsoft/onnxruntime/issues/34087)), while agate's runs the convolution as a tiled matrix multiply. On an RTX 2060 a whole scan, from reading the file to the finished mask, takes 1.3 s instead of 13.7 s for spleen CT and 3.0 s instead of 39.5 s for prostate MRI (see the table below). It lives in `src/engine` and reads the graph straight out of `model.onnx` and knows Conv, ConvTranspose, BatchNormalization, PRelu, Add and Concat, so it covers MONAI's UNet but not every model.
 
 ## Where the model comes from
 
@@ -63,7 +63,9 @@ This downloads the bundle into `data/bundles`, writes `models/spleen_ct/model.on
 
 Every test script takes a model folder name from `models/`. Scans live in `data/scans/<dataset>` and masks in `data/masks/<model>`, and `test/models.json` says which dataset each model is tested on.
 
-The test runs a model's contract through real MONAI and through agate in your browser, then checks that no voxel of any mask is more than 0.01 away from MONAI. It needs Python 3.12 and a browser with WebGPU.
+The test runs a model's contract through real MONAI and through agate in your browser, then compares every voxel of every mask. It needs Python 3.12 and a browser with WebGPU.
+
+Exact matching isn't a fair target, because the same model on two kinds of hardware adds floats in a different order. Where the model's top two classes are nearly tied, that alone can flip a voxel, and MONAI on CPU and MONAI on GPU disagree with each other that way too. So `monai_masks.py` also saves a tie map of the voxels where MONAI's top two classes were within 0.001 of each other, and `check.py` allows a voxel to differ only there. A voxel more than 0.01 away from MONAI anywhere else fails the test.
 
 ```
 py -3.12 -m venv .venv
@@ -71,19 +73,27 @@ py -3.12 -m venv .venv
 pip install -r test/requirements.txt
 
 python test/get_data.py spleen          # downloads the spleen scans once and keeps 20 plus flipped and swapped copies (or prostate)
-python test/monai_masks.py spleen_ct    # MONAI masks into data/masks/spleen_ct/monai
-node test/agate_masks.mjs spleen_ct     # opens a browser tab and saves agate masks into data/masks/spleen_ct/agate
-python test/check.py spleen_ct          # PASS or FAIL for every scan
+python test/monai_masks.py spleen_ct      # MONAI masks and tie maps into data/masks/spleen_ct
+node test/agate_masks.mjs spleen_ct       # opens a browser tab and saves agate masks into data/masks/spleen_ct/agate
+python test/check.py spleen_ct            # same, ties or FAIL for every scan
+python test/monai_masks.py spleen_ct cpu  # optional: MONAI on the CPU to see how much MONAI disagrees with itself
+python test/check.py spleen_ct monai_cpu  # checks MONAI on the CPU against MONAI on the GPU
 ```
 
-Each dataset has 20 scans plus 10 flipped or axis swapped copies. Results on an RTX 2060:
+Each dataset has 20 scans plus 10 flipped or axis swapped copies. Results on an RTX 2060, every mask compared with MONAI on the GPU:
 
-| Model | Scans that match MONAI | The rest | agate engine per scan |
-|---|---|---|---|
-| spleen_ct (CT) | 29 of 30 | 1 voxel on the edge of the spleen | 2 s |
-| prostate_mri (MRI) | 26 of 30 | 2 to 4 voxels where two labels meet | 5 s |
+| Model | Run | Voxels that differ from MONAI | Not at a tie | Time per scan |
+|---|---|---|---|---|
+| spleen_ct (CT) | agate engine | 1 of 696,778,752 | 0 | 1.30 s |
+| | ONNX Runtime WebGPU | 0 | 0 | 13.70 s |
+| | MONAI on the CPU | 1 | 0 | |
+| prostate_mri (MRI) | agate engine | 10 of 57,688,064 | 0 | 2.95 s |
+| | ONNX Runtime WebGPU | 10 | 0 | 39.46 s |
+| | MONAI on the CPU | 0 | 0 | |
 
-The leftover voxels sit right at a 50/50 call between two labels, where tiny float differences tip them either way. MONAI on CPU and MONAI on GPU disagree on spleen_19 the same way. The test scans come from the same datasets the models were trained on, which is fine here because the test checks that agate matches MONAI, not how accurate the model is.
+Every scan passes, and every voxel that differs sits at a tie. agate's engine disagrees with MONAI about as much as MONAI disagrees with itself when it moves from GPU to CPU. On prostate, ONNX Runtime and the agate engine differ on the same 10 voxels, so those come from agate's steps around the model, not from the engine. The times cover the whole scan from reading the file to the finished mask and leave out the first scan, which also loads the model.
+
+The test scans come from the same datasets the models were trained on, which is fine here because the test checks that agate matches MONAI, not how accurate the model is.
 
 To find the step where one scan goes wrong, run just that scan on both sides and compare what every step made:
 
@@ -95,4 +105,4 @@ python test/check_steps.py prostate_mri prostate_18
 
 Run `node test/agate_masks.mjs spleen_ct agate` to make the agate masks with the faster engine instead. Both print how long each scan took.
 
-`monai_masks.py` skips scans that already have a mask, so delete `data/masks/spleen_ct/monai` after changing the contract. To run MONAI's side on an NVIDIA GPU, swap in the GPU build of ONNX Runtime, which brings NVIDIA's CUDA and cuDNN files along with it: `python -m pip uninstall -y onnxruntime` then `python -m pip install "onnxruntime-gpu[cuda,cudnn]"`.
+`monai_masks.py` skips scans that already have a mask and a tie map, so delete `data/masks/spleen_ct/monai` after changing the contract. To run MONAI's side on an NVIDIA GPU, swap in the GPU build of ONNX Runtime, which brings NVIDIA's CUDA and cuDNN files along with it: `python -m pip uninstall -y onnxruntime` then `python -m pip install "onnxruntime-gpu[cuda,cudnn]"`.

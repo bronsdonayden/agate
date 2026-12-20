@@ -16,6 +16,12 @@ const button = document.getElementById('segment') as HTMLButtonElement;
 const status = document.getElementById('status')!;
 const download = document.getElementById('download') as HTMLAnchorElement;
 
+// anything that goes wrong while the page starts shows up here instead of only in the console
+const showError = (error: unknown) => (status.textContent = `something went wrong: ${error}`);
+addEventListener('error', (event) => showError(event.error ?? event.message));
+addEventListener('unhandledrejection', (event) => showError(event.reason));
+if (!navigator.gpu) throw new Error('this browser has no WebGPU, try a recent Chrome or Edge');
+
 const viewer = new NiiVue({ backend: 'webgpu' });
 await viewer.attachToCanvas(document.getElementById('viewer') as HTMLCanvasElement);
 
