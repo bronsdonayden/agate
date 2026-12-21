@@ -75013,19 +75013,34 @@ var engine = document.getElementById("engine");
 var button = document.getElementById("segment");
 var status = document.getElementById("status");
 var download = document.getElementById("download");
+var gpuLine = document.getElementById("gpu");
+var table = document.getElementById("timings");
+var copy6 = document.getElementById("copy");
 var showError = (error) => status.textContent = `something went wrong: ${error}`;
 addEventListener("error", (event) => showError(event.error ?? event.message));
 addEventListener("unhandledrejection", (event) => showError(event.reason));
 if (!navigator.gpu) throw new Error("this browser has no WebGPU, try a recent Chrome or Edge");
+var info = (await navigator.gpu.requestAdapter())?.info;
+var gpu = info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") : "unknown GPU";
+gpuLine.textContent = `GPU: ${gpu}`;
 var viewer = new $7({ backend: "webgpu" });
 await viewer.attachToCanvas(document.getElementById("viewer"));
 var scan;
+var timings = {};
 async function show(file) {
   scan = file;
   download.hidden = true;
   await viewer.loadVolumes([{ url: scan, name: scan.name }]);
   status.textContent = `${scan.name} ready to segment`;
   button.disabled = false;
+}
+function showTimings() {
+  const engines = Object.keys(timings);
+  const steps = [...new Set(engines.flatMap((name) => Object.keys(timings[name])))];
+  const cell = (ms3) => ms3 === void 0 ? "" : `${Math.round(ms3)} ms`;
+  const total = (name) => Object.values(timings[name]).reduce((sum, ms3) => sum + ms3, 0);
+  table.innerHTML = `<tr><th>step</th>${engines.map((name) => `<th>${name}</th>`).join("")}</tr>` + steps.map((step) => `<tr><td>${step}</td>${engines.map((name) => `<td>${cell(timings[name][step])}</td>`).join("")}</tr>`).join("") + `<tr><th>total</th>${engines.map((name) => `<th>${cell(total(name))}</th>`).join("")}</tr>`;
+  copy6.hidden = false;
 }
 var runs = 0;
 async function run() {
@@ -75036,10 +75051,25 @@ async function run() {
   await viewer.loadVolumes([{ url: scan, name: scan.name }]);
   status.textContent = `segmenting ${scan.name} with ${name}`;
   try {
+    const steps = {};
+    let number = 0;
+    let last = performance.now();
+    const options = {
+      engine: chosen,
+      onStep: async (step, _volume, device) => {
+        await device.queue.onSubmittedWorkDone();
+        number++;
+        steps[`${number}_${step.step}`] = performance.now() - last;
+        last = performance.now();
+      }
+    };
     const started = performance.now();
-    const mask = await segment(CONTRACT, scan, { engine: chosen });
+    const mask = await segment(CONTRACT, scan, options);
+    steps["readback"] = performance.now() - last;
     const seconds = (performance.now() - started) / 1e3;
     status.textContent = `${name} segmented ${scan.name} in ${seconds.toFixed(1)} s`;
+    timings[name] = steps;
+    showTimings();
     runs++;
     const maskFile = new File([toNifti(mask)], `mask_${runs}.nii`);
     download.href = URL.createObjectURL(maskFile);
@@ -75054,6 +75084,12 @@ async function run() {
   }
   button.disabled = false;
 }
+copy6.onclick = async () => {
+  const rows = [...table.rows].map((row) => [...row.cells].map((cell) => cell.textContent).join("	"));
+  await navigator.clipboard.writeText([`GPU: ${gpu}`, `browser: ${navigator.userAgent}`, `scan: ${scan.name}`, ...rows].join("\n"));
+  copy6.textContent = "copied";
+  setTimeout(() => copy6.textContent = "copy timings", 1500);
+};
 picker.onchange = () => show(picker.files[0]);
 button.onclick = run;
 status.textContent = "loading the sample scan";
