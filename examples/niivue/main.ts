@@ -119,7 +119,7 @@ async function run() {
 
 // plain text of the GPU, browser, scan and the timing table for pasting into a message
 copy.onclick = async () => {
-  const rows = [...table.rows].map((row) => [...row.cells].map((cell) => cell.textContent).join('\t'));
+  const rows = Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent).join('\t'));
   await navigator.clipboard.writeText([`GPU: ${gpu}`, `browser: ${navigator.userAgent}`, `scan: ${scan.name}`, ...rows].join('\n'));
   copy.textContent = 'copied';
   setTimeout(() => (copy.textContent = 'copy timings'), 1500);

@@ -75085,7 +75085,7 @@ async function run() {
   button.disabled = false;
 }
 copy6.onclick = async () => {
-  const rows = [...table.rows].map((row) => [...row.cells].map((cell) => cell.textContent).join("	"));
+  const rows = Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent).join("	"));
   await navigator.clipboard.writeText([`GPU: ${gpu}`, `browser: ${navigator.userAgent}`, `scan: ${scan.name}`, ...rows].join("\n"));
   copy6.textContent = "copied";
   setTimeout(() => copy6.textContent = "copy timings", 1500);
