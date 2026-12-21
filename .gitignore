@@ -2,6 +2,7 @@
 # installed packages and test data stay out of git
 
 node_modules/
+dist/
 .venv/
 data/
 test/bundle.js

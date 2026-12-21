@@ -1,20 +1,48 @@
 {
-  "name": "agate",
-  "version": "0.0.1",
-  "description": "WebGPU steps for running medical segmentation models in the browser",
+  "name": "@bronsdonayden/agate",
+  "version": "0.1.0",
+  "description": "Run medical image segmentation models in the browser with WebGPU, matching their MONAI pipeline",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bronsdonayden/agate.git"
+  },
+  "homepage": "https://bronsdonayden.github.io/agate/examples/niivue/",
+  "keywords": [
+    "webgpu",
+    "medical-imaging",
+    "segmentation",
+    "monai",
+    "onnx",
+    "nifti",
+    "niivue"
+  ],
   "scripts": {
     "start": "esbuild examples/niivue/main.ts examples/byhand/main.ts --bundle --format=esm --sourcemap --outdir=examples --entry-names=[dir]/bundle --servedir=. --serve=8000",
     "build": "esbuild examples/niivue/main.ts examples/byhand/main.ts --bundle --format=esm --outdir=examples --entry-names=[dir]/bundle",
-    "check": "tsc --noEmit"
+    "build:lib": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "prepublishOnly": "npm run check && npm run build:lib"
   },
   "dependencies": {
-    "@niivue/niivue": "^1.0.0-rc.14",
+    "@webgpu/types": "^0.1.40",
     "nifti-reader-js": "^0.6.0",
     "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
-    "@webgpu/types": "^0.1.40",
+    "@niivue/niivue": "^1.0.0-rc.14",
     "esbuild": "^0.24.0",
     "typescript": "^5.6.0"
   },

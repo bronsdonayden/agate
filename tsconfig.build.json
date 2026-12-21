@@ -1,0 +1,12 @@
+// tsconfig.build.json
+// Settings for building the library into dist with npm run build:lib, which npm publish runs by itself
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

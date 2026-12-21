@@ -2,6 +2,22 @@
 
 agate runs medical image segmentation models in the browser with WebGPU and ONNX Runtime Web. It gives you simple GPU functions for the usual preprocessing and postprocessing steps, like orient, resample, scale, sliding window and argmax, so you can line them up to match whatever pipeline your model was trained with.
 
+## Install
+
+```
+npm install @bronsdonayden/agate
+```
+
+It needs a browser with WebGPU, such as a recent Chrome or Edge. Models and contracts aren't part of the package: host your own `model.onnx` and `contract.json` next to each other, or use the ones in `models/` here.
+
+```ts
+import { segment, toNifti } from '@bronsdonayden/agate';
+
+const mask = await segment('/models/spleen_ct/contract.json', file, { engine: 'agate' });
+```
+
+## Examples
+
 There are two spleen CT examples. Try them live or run them yourself with `npm install` then `npm start` and open the same paths on http://127.0.0.1:8000
 
 - [examples/niivue](https://bronsdonayden.github.io/agate/examples/niivue/) segments a scan with one `segment` call and draws the mask over it in NiiVue
@@ -29,7 +45,7 @@ As of right now this is a super early version. You can hand agate a contract.jso
 Then one call segments a scan:
 
 ```ts
-import { segment, toNifti } from './src/index.js';
+import { segment, toNifti } from '@bronsdonayden/agate';
 
 const mask = await segment('/models/spleen_ct/contract.json', file);
 const maskFile = new File([toNifti(mask)], 'mask.nii');
