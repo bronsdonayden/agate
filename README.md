@@ -1,5 +1,9 @@
 # agate
 
+![agate segmenting a spleen CT, then the segmented spleen in 3D](assets/teaser.gif)
+
+**[Try the live demo](https://bronsdonayden.github.io/agate/examples/niivue/)** in a browser with WebGPU, like a recent Chrome or Edge.
+
 agate runs medical image segmentation models in the browser with WebGPU and ONNX Runtime Web. It gives you simple GPU functions for the usual preprocessing and postprocessing steps, like orient, resample, scale, sliding window and argmax, so you can line them up to match whatever pipeline your model was trained with.
 
 ## Install
