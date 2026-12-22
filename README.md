@@ -122,3 +122,11 @@ python test/check_steps.py prostate_mri prostate_18
 Run `node test/agate_masks.mjs spleen_ct agate` to make the agate masks with the faster engine instead. Both print how long each scan took.
 
 `monai_masks.py` skips scans that already have a mask and a tie map, so delete `data/masks/spleen_ct/monai` after changing the contract. To run MONAI's side on an NVIDIA GPU, swap in the GPU build of ONNX Runtime, which brings NVIDIA's CUDA and cuDNN files along with it: `python -m pip uninstall -y onnxruntime` then `python -m pip install "onnxruntime-gpu[cuda,cudnn]"`.
+
+## Acknowledgements
+
+- **Models:** MONAI Model Zoo [spleen_ct_segmentation](https://github.com/Project-MONAI/model-zoo/tree/dev/models/spleen_ct_segmentation) and [prostate_mri_anatomy](https://github.com/Project-MONAI/model-zoo/tree/dev/models/prostate_mri_anatomy) (Apache-2.0). agate did not train either one, and each `contract.json` is that bundle's `inference.json` rewritten in agate's step names.
+- **Data:** [Medical Segmentation Decathlon](http://medicaldecathlon.com/) (Antonelli et al., Nature Communications 2022), CC-BY-SA 4.0. The test scans come from Task09 Spleen and Task05 Prostate, and `examples/niivue/spleen_3.nii.gz` is one of the spleen scans, unchanged.
+- **MONAI:** agate's steps are written from scratch to reproduce what MONAI's transforms do (Apache-2.0), and the tests compare against MONAI itself.
+- **Libraries:** [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT), [NiiVue](https://github.com/niivue/niivue) (BSD-2-Clause), [nifti-reader-js](https://github.com/rii-mango/NIFTI-Reader-JS) (MIT), [esbuild](https://esbuild.github.io/) (MIT) and TypeScript (Apache-2.0). The `bundle.js` files in `examples/` include ONNX Runtime Web, NiiVue and nifti-reader-js code built with esbuild.
+- **AI assistance:** much of the code was written with Claude (Anthropic) under my direction.
