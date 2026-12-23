@@ -14,6 +14,9 @@
 // piece         one share of the terms when a small layer splits its terms across workgroups
 // part          for a transposed convolution the voxels that all use the same kernel offsets
 
+// main idea 
+// 1. Each output voxel is responsible for calculating its own value by taking in its input voxels, multiplying the weights by these voxels, summing them, to get the out voxel
+
 import { createBuffer, runKernel } from '../gpu.js';
 
 // these are fixed when the shader is built so the compiler drops the branch a layer never takes
@@ -40,7 +43,7 @@ struct Shape {
 // a normal convolution has one part that is the whole output
 // a stride 2 transposed one has 8 parts one for each even or odd pattern of z y x
 struct Part {
-  firstOffset: vec3u,
+  firstOffset: vec3u, // Don't confuse with stride, essentially where you are within the filter
   offsetCount: vec3u,
   firstVoxel: vec3u,
   voxelCount: vec3u,
@@ -68,8 +71,8 @@ fn makePart(index: u32) -> Part {
     part.voxelCount = select(vec3u(0u), (outSize - part.firstVoxel + vec3u(s - 1u)) / vec3u(s), part.firstVoxel < outSize);
     part.spacing = s;
   }
-  part.termCount = shape.inChannels * part.offsetCount.x * part.offsetCount.y * part.offsetCount.z;
-  part.voxelTotal = part.voxelCount.x * part.voxelCount.y * part.voxelCount.z;
+  part.termCount = shape.inChannels * part.offsetCount.x * part.offsetCount.y * part.offsetCount.z; // not just multiplied by KENREL_SIZE because of tranposed bullshit
+  part.voxelTotal = part.voxelCount.x * part.voxelCount.y * part.voxelCount.z; // total of voxels output
   return part;
 }
 
@@ -77,8 +80,12 @@ fn makePart(index: u32) -> Part {
 fn channelAndOffset(part: Part, term: u32) -> vec4u {
   if (!TRANSPOSED) {
     let k = KERNEL_SIZE;
-    let rest = term % (k * k * k);
-    return vec4u(term / (k * k * k), rest / (k * k), (rest / k) % k, rest % k);
+    let rest = term % (k * k * k);  // Computes which cube you are in
+    let currentChannelNum = term / (k*k*k);
+    let currentX = rest % k;
+    let currentY = (rest / k) % k;  // Your current offset within the channel, think of it like a coordinate position 
+    let currentZ = rest / (k * k);
+    return vec4u(currentChannelNum, currentZ, currentY, currentX); 
   }
   let perChannel = part.offsetCount.x * part.offsetCount.y * part.offsetCount.z;
   let rest = term % perChannel;
@@ -88,39 +95,61 @@ fn channelAndOffset(part: Part, term: u32) -> vec4u {
 
 // z y x of a part's voxel in the output volume
 fn voxelPosition(part: Part, voxel: u32) -> vec3u {
-  let grid = vec3u(voxel / (part.voxelCount.y * part.voxelCount.z), (voxel / part.voxelCount.z) % part.voxelCount.y, voxel % part.voxelCount.z);
+
+  // remember the vec3 slots hold z y x so voxelCount.z is the x count. frankly never touch this piece of code again unless absolutely necessary, because the reverse naming is a mind fuck
+  let gridZ = voxel / (part.voxelCount.y * part.voxelCount.z);
+  let gridY = (voxel / part.voxelCount.z) % part.voxelCount.y;
+  let gridX = voxel % part.voxelCount.z;
+  let grid = vec3u(gridZ, gridY, gridX);
+
+  // a normal conv one part is the whole output, so the grid is the position
+  if (!TRANSPOSED) { return grid; }
+
+  // a transposed part covers every spacing-th voxel starting at firstVoxel. So that just means if spacing is 2 it goes 0 2 4 6 etc. (if firstVoxel is 0)
   return part.firstVoxel + grid * part.spacing;
 }
 
-fn loadWeight(part: Part, outChannel: u32, term: u32) -> f32 {
-  if (outChannel >= shape.outChannels || term >= part.termCount) { return 0.0; }
+// loads a single weight, for one filter, and one term. 
+// weights[] is a 1D array that contains all of the weight for all of the filters within this current conv layer
+fn loadWeight(part: Part, outChannel: u32, term: u32) -> f32 {  
+
+  if (outChannel >= shape.outChannels || term >= part.termCount) { return 0.0; } // out of bounds check 
+
   // a normal convolution stores each filter's terms in the same order the terms are counted
   if (!TRANSPOSED) { return weights[outChannel * part.termCount + term]; }
+
+
+  // stuff for when it is transposed!
   let source = channelAndOffset(part, term);
   let k = KERNEL_SIZE;
   return weights[(source.x * shape.outChannels + outChannel) * k * k * k + (source.y * k + source.z) * k + source.w];
 }
 
-// the input value a term needs for the output voxel at position or zero in the padding
+// the input value a term needs for the output voxel at a specific position or zero if that spot is part of the padding
 fn loadInput(part: Part, term: u32, position: vec3i) -> f32 {
-  if (term >= part.termCount) { return 0.0; }
-  let source = channelAndOffset(part, term);
-  let offset = vec3i(source.yzw);
-  var at: vec3i;
+  if (term >= part.termCount) { return 0.0; } // oob check
+
+  let source = channelAndOffset(part, term); // which channel you are in, and where you are within that channel
+  let offset = vec3i(source.yzw); // your offset in z y x
+  var inputPosition: vec3i;
   if (!TRANSPOSED) {
-    at = position * i32(STRIDE) + offset - i32(PAD);
+    inputPosition = position * i32(STRIDE) + offset - i32(PAD);
   } else {
     // the parts are chosen so this always divides exactly
-    at = (position + i32(PAD) - offset) / i32(STRIDE);
+    inputPosition = (position + i32(PAD) - offset) / i32(STRIDE);
   }
-  if (any(at < vec3i(0)) || any(at >= vec3i(i32(shape.inZ), i32(shape.inY), i32(shape.inX)))) { return 0.0; }
-  return input[((source.x * shape.inZ + u32(at.x)) * shape.inY + u32(at.y)) * shape.inX + u32(at.z)];
+  if (any(inputPosition < vec3i(0)) || any(inputPosition >= vec3i(i32(shape.inZ), i32(shape.inY), i32(shape.inX)))) { return 0.0; }
+
+  // this is the same as return input[source.x * (shape.inZ * shape.inY * shape.inX) + u32(inputPosition.x) * (shape.inY * shape.inX) + u32(inputPosition.y) * shape.inX + u32(inputPosition.z)];
+  // ik this is annoying to read so hopefully the top is better / easier to understand, it just first figures out the channel, so if you are in channel 10 it would be 10 * 48^3, which gets you to the start of channel 10
+  // then you have to figure out what slice you are in, because z is the slowest axis z * 48^2 (1 slice) figures that out, and then y * 48 gets you to the correct row within that slice, and then plus x gets you to the correct spot in that row
+  return input[((source.x * shape.inZ + u32(inputPosition.x)) * shape.inY + u32(inputPosition.y)) * shape.inX + u32(inputPosition.z)];
 }
 `;
 
 // every thread makes 4 filters by 4 voxels so it does 16 multiply adds for every 8 numbers it reads
 // a workgroup is rows by columns threads so its tile is 4 times rows filters by 4 times columns voxels
-function tiledShader(rows: number, columns: number, layer: ConvShape) {
+function tiledShader(rows: number , columns: number, layer: ConvShape) { // rows is the number of thread rows, cols is num thread cols
   return /* wgsl */ `
 ${commonCode(layer)}
 const FILTERS_PER_THREAD = 4u;
