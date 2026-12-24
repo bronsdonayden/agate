@@ -2,23 +2,46 @@
 
 ![agate segmenting a spleen CT, then the segmented spleen in 3D](assets/teaser.gif)
 
-**[Try the live demo](https://bronsdonayden.github.io/agate/examples/niivue/)** in a browser with WebGPU, like a recent Chrome or Edge.
+**[Try the live demo](https://bronsdonayden.github.io/agate/examples/niivue/)** in a browser with WebGPU, like a recent Chrome or Edge. The write up with figures and results is at [aydenbronsdon.com/agate.html](https://aydenbronsdon.com/agate.html).
 
 agate runs medical image segmentation models in the browser with WebGPU and ONNX Runtime Web. It gives you simple GPU functions for the usual preprocessing and postprocessing steps, like orient, resample, scale, sliding window and argmax, so you can line them up to match whatever pipeline your model was trained with.
 
-## Install
+## Quick start
 
 ```
 npm install @bronsdonayden/agate
 ```
 
-It needs a browser with WebGPU, such as a recent Chrome or Edge. Models and contracts aren't part of the package: host your own `model.onnx` and `contract.json` next to each other, or use the ones in `models/` here.
+It needs a browser with WebGPU, such as a recent Chrome or Edge. Models and contracts aren't part of the package. Copy a model folder from `models/` here (spleen CT or prostate MRI) next to your page, or host your own `model.onnx` and `contract.json` side by side.
+
+Segment a scan and save the mask:
 
 ```ts
 import { segment, toNifti } from '@bronsdonayden/agate';
 
-const mask = await segment('/models/spleen_ct/contract.json', file, { engine: 'agate' });
+// file is a .nii or .nii.gz, as a File from an <input type="file"> or an ArrayBuffer
+const mask = await segment('/models/spleen_ct/contract.json', file);
+const maskFile = new File([toNifti(mask)], 'mask.nii');
 ```
+
+Or draw it over the scan in [NiiVue](https://github.com/niivue/niivue):
+
+```ts
+import NiiVue from '@niivue/niivue';
+import { segment, toNifti } from '@bronsdonayden/agate';
+
+const viewer = new NiiVue();
+await viewer.attachToCanvas(document.querySelector('canvas')!);
+
+const mask = await segment('/models/spleen_ct/contract.json', file);
+const maskFile = new File([toNifti(mask)], 'mask.nii');
+await viewer.loadVolumes([
+  { url: file, name: file.name },
+  { url: maskFile, name: maskFile.name, colormap: 'red', opacity: 0.5 },
+]);
+```
+
+Add `{ engine: 'agate' }` as the third argument to `segment` to run the model on agate's faster engine (see below).
 
 ## Examples
 
@@ -126,6 +149,14 @@ python test/check_steps.py prostate_mri prostate_18
 Run `node test/agate_masks.mjs spleen_ct agate` to make the agate masks with the faster engine instead. Both print how long each scan took.
 
 `monai_masks.py` skips scans that already have a mask and a tie map, so delete `data/masks/spleen_ct/monai` after changing the contract. To run MONAI's side on an NVIDIA GPU, swap in the GPU build of ONNX Runtime, which brings NVIDIA's CUDA and cuDNN files along with it: `python -m pip uninstall -y onnxruntime` then `python -m pip install "onnxruntime-gpu[cuda,cudnn]"`.
+
+## What's next
+
+- [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) and [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) models, read from their own plans files and checked voxel by voxel against the originals the same way as MONAI
+- InstanceNormalization and LeakyRelu in the faster engine, which nnU-Net needs
+- Numbers from GPUs other than one RTX 2060
+
+If agate doesn't run your model or gets a different answer than MONAI, open an issue with the model and the step where it goes wrong.
 
 ## Acknowledgements
 

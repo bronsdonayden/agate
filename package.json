@@ -2,6 +2,7 @@
   "name": "@bronsdonayden/agate",
   "version": "0.1.0",
   "description": "Run medical image segmentation models in the browser with WebGPU, matching their MONAI pipeline",
+  "author": "Ayden Bronsdon (https://aydenbronsdon.com)",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,7 +20,10 @@
     "type": "git",
     "url": "git+https://github.com/bronsdonayden/agate.git"
   },
-  "homepage": "https://bronsdonayden.github.io/agate/examples/niivue/",
+  "homepage": "https://aydenbronsdon.com/agate.html",
+  "bugs": {
+    "url": "https://github.com/bronsdonayden/agate/issues"
+  },
   "keywords": [
     "webgpu",
     "medical-imaging",
@@ -27,7 +31,14 @@
     "monai",
     "onnx",
     "nifti",
-    "niivue"
+    "niivue",
+    "browser",
+    "medical-image-segmentation",
+    "3d-unet",
+    "ct",
+    "mri",
+    "wgsl",
+    "onnxruntime-web"
   ],
   "scripts": {
     "start": "esbuild examples/niivue/main.ts examples/byhand/main.ts --bundle --format=esm --sourcemap --outdir=examples --entry-names=[dir]/bundle --servedir=. --serve=8000",
