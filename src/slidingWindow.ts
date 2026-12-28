@@ -63,14 +63,16 @@ ${CUBE_SETTINGS}
 fn apply(index: u32) {
   let cubeVoxels = settings.cubeX * settings.cubeY * settings.cubeZ;
   if (index >= cubeVoxels) { return; }
-  let z = index % settings.cubeZ;
-  let y = (index / settings.cubeZ) % settings.cubeY;
-  let x = index / (settings.cubeZ * settings.cubeY);
+  // threads walk the cube in volume order with x fastest so the writes to sums and counts sit next to each other
+  let x = index % settings.cubeX;
+  let y = (index / settings.cubeX) % settings.cubeY;
+  let z = index / (settings.cubeX * settings.cubeY);
+  let cubeIndex = z + settings.cubeZ * (y + settings.cubeY * x);
   let voxel = volumeIndex(x, y, z);
   if (voxel < 0) { return; }
   let volumeVoxels = settings.volumeX * settings.volumeY * settings.volumeZ;
   for (var c = 0u; c < settings.classes; c++) {
-    sums[u32(voxel) + volumeVoxels * c] += output[index + cubeVoxels * c];
+    sums[u32(voxel) + volumeVoxels * c] += output[cubeIndex + cubeVoxels * c];
   }
   counts[u32(voxel)] += 1.0;
 }
