@@ -75,8 +75,11 @@ export async function requestDevice(): Promise<GPUDevice> {
     requiredLimits: {
       maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
       maxBufferSize: adapter.limits.maxBufferSize,
+
     },
+    requiredFeatures: ["timestamp-query"]
   });
+
 }
 
 function upload(device: GPUDevice, data: Float32Array<ArrayBuffer>): GPUBuffer {
@@ -87,9 +90,16 @@ function upload(device: GPUDevice, data: Float32Array<ArrayBuffer>): GPUBuffer {
 
 export async function createEngine(device: GPUDevice, bytes: ArrayBuffer): Promise<Model> {
   const onnx = readOnnx(new Uint8Array(bytes));
+  
+  //start timestamp stuff
+  const querySet = device.createQuerySet({type : "timestamp", count : 256 });
+  let timestampCounter = 0;
+    // End timestamp stuff
+
   const weightsNamed = (name: string) => {
     const found = onnx.weights.get(name);
     if (!found) throw new Error(`model is missing the weights ${name}`);
+    
     return found;
   };
 
@@ -155,7 +165,16 @@ export async function createEngine(device: GPUDevice, bytes: ArrayBuffer): Promi
     if (!convs.has(key)) convs.set(key, createConv3d(device, shape));
     const conv = convs.get(key)!;
     const output = take(conv.count * 4);
-    conv.run(encoder, input.buffer, gpuWeights.get(node.inputs[1])!, bias, output);
+
+    const timestampWrites = {
+      querySet, 
+      beginningOfPassWriteIndex: timestampCounter,
+      endOfPassWriteIndex: timestampCounter + 1,
+    };
+
+    conv.run(encoder, input.buffer, gpuWeights.get(node.inputs[1])!, bias, output, timestampWrites );
+    timestampCounter = timestampCounter + 2; 
+
     return { buffer: output, channels: outChannels, size: conv.outSize };
   }
 
@@ -202,6 +221,9 @@ export async function createEngine(device: GPUDevice, bytes: ArrayBuffer): Promi
 
   // runs the whole model on one cube the same way session.run does
   async function run(feeds: Record<string, ort.Tensor>): Promise<Record<string, ort.Tensor>> {
+
+    timestampCounter = 0;
+
     const cube = feeds[inputName];
     const [, channels, z, y, x] = cube.dims;
     const layers = new Map<string, Layer>([[inputName, { buffer: cube.gpuBuffer as unknown as GPUBuffer, channels, size: [z, y, x] }]]);
@@ -223,12 +245,45 @@ export async function createEngine(device: GPUDevice, bytes: ArrayBuffer): Promi
       }
     }
 
+    
+    //timing stuff start
+    const size = timestampCounter * BigInt64Array.BYTES_PER_ELEMENT;
+    const resolveBuffer = device.createBuffer({
+      size, 
+      usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
+    });
+    
+
+    encoder.resolveQuerySet(querySet, 0 , timestampCounter, resolveBuffer, 0);
+
+    const resultBuffer = device.createBuffer({
+      size, 
+      usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+    });
+    encoder.copyBufferToBuffer(resolveBuffer, 0, resultBuffer, 0 , size);
+    //timing stuff end
+    
     device.queue.submit([encoder.finish()]);
+
+
+    await resultBuffer.mapAsync(GPUMapMode.READ);
+
+    const times = new BigInt64Array(resultBuffer.getMappedRange());
+    let total = 0; 
+    for(let i = 0; i < timestampCounter; i = i +2){
+      console.log(`Compute pass duration:  ${Number(times[i+1] - times[i]) / 1000000}ms `);
+      total += Number(times[i+1] - times[i]) / 1000000
+
+    }
+    console.log(total);
+
+
     const result = layers.get(outputName)!;
     const tensor = ort.Tensor.fromGpuBuffer(result.buffer as unknown as ort.Tensor.GpuBufferType, {
       dataType: 'float32',
       dims: [1, result.channels, ...result.size],
       dispose: () => give(result.buffer),
+
     });
     return { [outputName]: tensor };
   }

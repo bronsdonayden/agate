@@ -324,7 +324,7 @@ export interface ConvShape {
 export interface Conv3d {
   outSize: [number, number, number];
   count: number;
-  run(encoder: GPUCommandEncoder, input: GPUBuffer, weights: GPUBuffer, bias: GPUBuffer, output: GPUBuffer): void;
+  run(encoder: GPUCommandEncoder, input: GPUBuffer, weights: GPUBuffer, bias: GPUBuffer, output: GPUBuffer, timestampWrites?: GPUComputePassTimestampWrites): void;
 }
 
 export function outputSize(size: number, shape: ConvShape): number {
@@ -366,10 +366,11 @@ export function createConv3d(device: GPUDevice, shape: ConvShape): Conv3d {
     ? [Math.ceil(partVoxels / 256), parts, 1]
     : [Math.ceil(partVoxels / tileVoxels), Math.ceil(outChannels / tileFilters), parts * pieces];
 
-  function run(encoder: GPUCommandEncoder, input: GPUBuffer, weights: GPUBuffer, bias: GPUBuffer, output: GPUBuffer) {
+  function run(encoder: GPUCommandEncoder, input: GPUBuffer, weights: GPUBuffer, bias: GPUBuffer, output: GPUBuffer, timestampWrites?: GPUComputePassTimestampWrites) {
     // the direct shader never touches pieceSums so its layout has no slot for it
     const buffers = direct ? [settings, input, weights, bias, output] : [settings, input, weights, bias, output, pieceSums];
-    const pass = encoder.beginComputePass();
+    const pass = encoder.beginComputePass({timestampWrites});
+
     pass.setPipeline(pipeline);
     pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })) }));
     pass.dispatchWorkgroups(dispatch[0], dispatch[1], dispatch[2]);
